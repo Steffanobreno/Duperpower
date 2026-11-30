@@ -1,6 +1,6 @@
 # Pendências do Fino
 
-Atualizado em 2026-11-21. Última publicação na master: 2026-11-25 (PR #8: tela Pending, repetir com outro horário, Payment received, pets na visita). Antes: 2026-11-23 (PR #7: pedidos online que sumiam, escolher quem recebe no Send to all), 2026-11-22 (PR #6: Abandonados com 20 mensagens, Limpar recuperados, aviso de horário estimado, cópia do banco corrigida). Antes: 2026-11-21 (PR #5, sem tempo de deslocamento), 2026-11-21 (PR #4), 2026-11-20 (PR #3) e 2026-11-15 (a Onda 1, o modo de teste dos pagamentos, as correções jurídicas, o limite por tempo de carro e o botão de voltar). Marque com [x] o que for feito.
+Atualizado em 2026-11-21. Última publicação na master: 2026-11-30 (PR #9: relatórios contam o dinheiro no dia da visita). Antes: 2026-11-25 (PR #8: tela Pending, repetir com outro horário, Payment received, pets na visita), 2026-11-23 (PR #7: pedidos online que sumiam, escolher quem recebe no Send to all), 2026-11-22 (PR #6: Abandonados com 20 mensagens, Limpar recuperados, aviso de horário estimado, cópia do banco corrigida). Antes: 2026-11-21 (PR #5, sem tempo de deslocamento), 2026-11-21 (PR #4), 2026-11-20 (PR #3) e 2026-11-15 (a Onda 1, o modo de teste dos pagamentos, as correções jurídicas, o limite por tempo de carro e o botão de voltar). Marque com [x] o que for feito.
 
 ## 🆕 Publicado em 2026-11-20 e 2026-11-21
 
@@ -113,6 +113,24 @@ Design: `docs/superpowers/specs/2026-11-24-repetir-pagamento-pets-design.md`.
 - [ ] **Netlify → Deploys:** confirmar que o deploy do PR #8 terminou **verde**.
 - [ ] Receber um pagamento e ver a tela "Payment received"; a seta ← leva para Today.
 - [ ] Abrir Pending (menu) e conferir as pendências da semana.
+
+## 🆕 Publicado em 2026-11-30 (PR #9): relatórios contam o dinheiro no dia da visita
+- **Problema:** ao fechar visitas antigas (por exemplo, pela tela Pending), o pagamento entrava no dia em que foi registrado. A terça mostrava $3.005 recebidos com só $943 de visitas, misturando clientes da semana anterior, e a quinta mostrava $803 sem nenhuma visita.
+- **Agora:** o pagamento conta no **dia da visita**, mesmo quando é pago depois. Vale para:
+  - Collected, gorjetas, formas de pagamento, a tabela por dia/semana/mês e o Top clients;
+  - o PDF/Excel exportado;
+  - o painel de indicadores;
+  - as gorjetas da folha de pagamento.
+
+  Um pagamento sem visita, como um recibo avulso, continua no dia em que foi registrado.
+- Teste novo: `reports-by-visit.mjs`. O `slice.mjs` foi ajustado para a regra nova.
+- **Teste completo (2026-11-26):**
+  - Bateria isolada: 59 passaram. Falham do mesmo jeito que antes: app-open, offline, remove-client, security, today-map e worldwide.
+  - `finish-direct` falhava porque marca "daqui a 3 dias", o que hoje cai num domingo e abre o "Book anyway". O teste agora responde a esse aviso.
+  - `abandoned-send-all` estava instável: conferia a tela antes de ela terminar de aparecer. Agora espera.
+  - O build de produção passou. No modo de produção, passaram: reports-by-visit, report-export, kpis, paid-screen e pending.
+- [ ] **Netlify → Deploys:** confirmar que o deploy do PR #9 terminou **verde**.
+- [ ] Abrir Reports em 24/11: só os valores e as gorjetas das visitas daquele dia.
 
 ## Cliente que viu "not taking online requests" (2026-11-25)
 - A varredura recriou o caso (cliente antigo, Oakland 94611, Baloo X-Large, Bath X-Large + De-shedding, contrato não assinado): o app novo reconhece, mostra horários e grava o pedido. O texto citado não existe no app novo; o mais provável é um link antigo do MoeGo.
