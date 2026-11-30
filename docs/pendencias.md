@@ -138,6 +138,14 @@ Design: `docs/superpowers/specs/2026-11-24-repetir-pagamento-pets-design.md`.
 - [ ] Perfil da Woofers no Google: o botão de agendar deve apontar para o link de Ajustes → Agendamento online, não para o MoeGo.
 - [ ] Site: todos os "Book Now" com esse mesmo link.
 
+**Os 6 testes antigos que falhavam (investigados em 2026-11-30): nenhum era defeito do app.**
+- `security`: aqui o Stripe não está configurado, então o servidor recusa o aviso falso com 503 em vez de 400. Os dois recusam, e o teste agora aceita os dois.
+- `app-open` e `offline`: precisam do build de produção. No modo de desenvolvimento, o servidor não pré-carrega as abas e bloqueia o retransmissor do teste. No build de produção, os dois passam.
+- `remove-client`: precisa rodar depois do `booking.mjs`, como o cabeçalho dele pede. Assim passa.
+- `today-map`: sem chave do Google, as visitas do teste não tinham coordenadas e o mapa ficava sem pinos. O teste agora grava coordenadas, e o pino certo acende ao trocar de cartão.
+- `worldwide`: procurava o campo "Max km between a day's stops", que virou minutos de carro em 14/11. Agora usa "Service area (km from home)".
+- O jeito certo de rodar cada teste está no README (seção Run locally).
+
 Testes que falham também no código do `master`, sem esta mudança (falha do ambiente de teste ou antiga; não mexidos):
 - [ ] `calendar-pick.mjs`: "no dot for the day with Maria's visit".
 - [ ] `fill-gap.mjs`: "Lou (San Lorenzo) fits the gap and should not be marked".
@@ -319,10 +327,10 @@ O que precisa de você:
 - [ ] **Boletim e observação da tosa:** a observação da tosa aparece no boletim do cliente. O formulário agora avisa embaixo do campo ("O cliente vê esta nota no relatório de banho e tosa."). Uma observação separada, só para o groomer, ficou para depois.
 
 Problemas antigos encontrados nos testes (já existiam antes da Onda 1, não foram mexidos). Estes cinco testes já falhavam no começo da branch (`614a5b8`), do mesmo jeito:
-- [ ] **Hoje no modo mapa, teste do pino da rota:** o teste `today-map.mjs` falha no passo em que o cartão da 2ª visita deveria destacar o pino 2 (`.route-pin-active`).
+- [x] (2026-11-30: era o ambiente de teste; passa) **Hoje no modo mapa, teste do pino da rota:** o teste `today-map.mjs` falha no passo em que o cartão da 2ª visita deveria destacar o pino 2 (`.route-pin-active`).
 - [x] (2026-11-21: passa agora) **Agendamento abandonado:** `abandoned.mjs` não encontra "Abandoned step: Address" no cartão da cliente (ela aparece como "Contacted").
 - [ ] **Clientes por perto:** `nearby.mjs` espera a ⭐ logo depois da visita das 9–11 e recebe "⭐ 7:00 AM, ⭐ 11:00 AM".
-- [ ] **Sem internet:** `offline.mjs` não chega ao /today no login pelo endereço alternativo (127.0.0.1:3099). Parece coisa do ambiente de teste.
+- [x] (2026-11-30: era o ambiente de teste; passa) **Sem internet:** `offline.mjs` não chega ao /today no login pelo endereço alternativo (127.0.0.1:3099). Parece coisa do ambiente de teste.
 - [ ] **Equipe e backup:** `team-backup.mjs` falha em "Today defaults to your own route (1 stop)".
 - [ ] **Hoje no modo mapa, "Cancelado ou faltou":** essa seção fica por cima dos cartões das visitas. Precisa de ajuste de layout.
 
