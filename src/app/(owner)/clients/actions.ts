@@ -82,7 +82,8 @@ export async function createClientAction(_: FormState, form: FormData): Promise<
     const lbs = weightIn(String(form.get("pet_weight") ?? ""), rg.kg);
     const size = String(form.get("pet_size") ?? "");
     const sizeClass = rg.sizeBy === "weight" && lbs ? sizeFromWeight(lbs) : SIZES.some((s) => s.value === size) ? size : null;
-    await sql`insert into pets (client_id, name, size_class, weight_lbs) values (${id}, ${petName}, ${sizeClass}, ${lbs})`;
+    await sql`insert into pets (client_id, name, breed, size_class, weight_lbs)
+              values (${id}, ${petName}, ${text(form, "pet_breed")}, ${sizeClass}, ${lbs})`;
     redirect(`/clients/${id}`, RedirectType.replace);
   }
   redirect(`/clients/${id}/pets/new?first=1`, RedirectType.replace);

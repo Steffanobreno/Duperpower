@@ -1862,4 +1862,6 @@ export const tr: string[] = ["Yarım kalan randevu",
 "Bu dönemdeki ziyaretler için 1 ödeme",
 "Bu dönemdeki ziyaretler için {n} ödeme",
 "Tahsilat, ödeme ekranında kaydedilen ödemeleri ziyaret gününde sayar (sonradan ödense bile). Önceki uygulamadan aktarılan ziyaretlerin burada ödemesi yoktur.",
-"Sitenizin menüsünün altındaki ekranı doldurur: 80px'i menünüzün yüksekliğiyle değiştirin. O sayfada ekranın altında sabit bir şey bırakmayın (arama çubuğu, sohbet balonu), yoksa rezervasyonu kapatır."];
+"Sitenizin menüsünün altındaki ekranı doldurur: 80px'i menünüzün yüksekliğiyle değiştirin. O sayfada ekranın altında sabit bir şey bırakmayın (arama çubuğu, sohbet balonu), yoksa rezervasyonu kapatır.",
+"Çoğu {breeds} Büyük veya Çok büyük boydadır.",
+"Aşılar, notlar ve diğer hayvanlar sonra eklenebilir."];

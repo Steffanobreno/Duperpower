@@ -67,7 +67,23 @@ export async function optionLabels(businessId: string, kind: OptionKind) {
   return (await allOptions(businessId))[kind].map((o) => o.label);
 }
 
-export type PetCode = { id: string; label: string; color: string; description: string | null };
+/** The business's Extra breeds list, read without seeding (for the public booking page). */
+export async function extraBreeds(businessId: string) {
+  const rows = await sql<{ label: string }[]>`
+    select label from option_lists where business_id = ${businessId} and kind = 'breed' order by sort_order, label`;
+  return rows.map((r) => r.label);
+}
+
+/** The breeds the business's pets already have, most common first: suggested so its wording stays the same. */
+export async function clientBreeds(businessId: string) {
+  const rows = await sql<{ breed: string }[]>`
+    select min(trim(p.breed)) as breed from pets p join clients c on c.id = p.client_id
+    where c.business_id = ${businessId} and length(trim(p.breed)) between 1 and 60
+    group by lower(trim(p.breed)) order by count(*) desc, min(trim(p.breed)) limit 300`;
+  return rows.map((r) => r.breed);
+}
+
+export type PetCode ={ id: string; label: string; color: string; description: string | null };
 
 export async function listPetCodes(businessId: string) {
   return sql<PetCode[]>`select id, label, color, description from pet_codes

@@ -1862,4 +1862,6 @@ export const es: string[] = ["Reserva abandonada",
 "1 pago de las visitas de este período",
 "{n} pagos de las visitas de este período",
 "Cobrado cuenta los pagos registrados al cerrar, en el día de la visita (aunque se paguen después). Las visitas importadas de la app anterior no tienen pagos aquí.",
-"Ocupa la pantalla debajo del menú de tu sitio: cambia 80px por la altura de tu menú. En esa página, no dejes nada fijo abajo de la pantalla (barra de llamada, burbuja de chat), o tapará la reserva."];
+"Ocupa la pantalla debajo del menú de tu sitio: cambia 80px por la altura de tu menú. En esa página, no dejes nada fijo abajo de la pantalla (barra de llamada, burbuja de chat), o tapará la reserva.",
+"La mayoría de los {breeds} son Grande o Extra grande.",
+"Vacunas, notas y más mascotas se pueden agregar después."];

@@ -4,7 +4,8 @@ import { useRef, useState, useTransition, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { StepCard } from "@/components/client-shell";
-import { DOG_BREEDS, isBigBreed } from "@/lib/breeds";
+import { isBigBreed, pluralBreed } from "@/lib/breeds";
+import { BreedField } from "@/components/breed-field";
 import { minutesLabel, sizesFor } from "@/lib/format";
 import { blobToDataUrl, resizeImage } from "@/lib/resize-image";
 import type { DaySlots } from "@/lib/booking";
@@ -92,7 +93,10 @@ export function BookingWizard({
   slug = null,
   preferredDate = null,
   groomers = [],
+  breeds = [],
 }: {
+  /** The business's own breeds (Settings → Extra breeds), suggested first. */
+  breeds?: string[];
   /** The groomers clients can book online (the first is picked to start with). */
   groomers?: { id: string; name: string; photo?: string | null }[];
   /** The business's booking link (/book/<slug>); null on the plain /book. */
@@ -474,7 +478,9 @@ export function BookingWizard({
               <span className={labelClass}>{t("Type")}</span>
               <span className="inline-flex rounded-full bg-brand px-7 py-2.5 font-semibold text-on-brand">{t("Dog")}</span>
             </div>
-            <BreedSearch value={draft.breed} onChange={(breed) => setDraft({ ...draft, breed })} />
+            <BreedField label={t("Breed")} placeholder={t("Search breed (or Mixed)")} icon={<Search />} own={breeds}
+              className="block" labelClassName={labelClass} inputClassName={`${inputClass} pl-12`}
+              value={draft.breed} onChange={(breed) => setDraft({ ...draft, breed })} />
             <label className="block">
               <span className={labelClass}>{t("Name")}</span>
               <input aria-label={t("Pet's name")} autoComplete="off" placeholder={t("Your pet's name")} className={inputClass}
@@ -868,9 +874,6 @@ function PetTabs({ pets, current, hint }: { pets: Pet[]; current: number; hint: 
   );
 }
 
-/** "Goldendoodle" → "Goldendoodles", "Doodle Mix" → "Doodle Mixes" (English; other languages keep the name). */
-const pluralBreed = (b: string) => (/(s|x|sh|ch)$/i.test(b) ? `${b}es` : `${b}s`);
-
 function SizePicker({ breed, value, onChange }: { breed?: string; value: string; onChange: (size: string) => void }) {
   const { t } = useT();
   const region = useRegion();
@@ -920,44 +923,6 @@ function SizePicker({ breed, value, onChange }: { breed?: string; value: string;
         <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t("Size")}>{sizes.map((s) => option(s))}</div>
       )}
       <p className="mt-2 text-xs text-muted">{t("We check the size at the visit and adjust the price if it's different.")}</p>
-    </div>
-  );
-}
-
-function BreedSearch({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const { t } = useT();
-  const [open, setOpen] = useState(false);
-  const q = value.trim().toLowerCase();
-  const matches = q
-    ? DOG_BREEDS.filter((b) => b.toLowerCase().includes(q))
-        .sort((a, b) => Number(!a.toLowerCase().startsWith(q)) - Number(!b.toLowerCase().startsWith(q)))
-        .slice(0, 6)
-    : [];
-  const exact = DOG_BREEDS.some((b) => b.toLowerCase() === q);
-  return (
-    <div className="relative">
-      <label className="block">
-        <span className={labelClass}>{t("Breed")}</span>
-        <span className="relative block">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
-          <input aria-label={t("Breed")} autoComplete="off" placeholder={t("Search breed (or Mixed)")} className={`${inputClass} pl-12`}
-            role="combobox" aria-expanded={open && matches.length > 0 && !exact} aria-controls="breed-list"
-            value={value} onFocus={() => setOpen(true)} onChange={(e) => { onChange(e.target.value); setOpen(true); }}
-            onBlur={() => setTimeout(() => setOpen(false), 150)} />
-        </span>
-      </label>
-      {open && matches.length > 0 && !exact && (
-        <ul id="breed-list" role="listbox" className="absolute inset-x-0 z-10 mt-1 overflow-hidden rounded-2xl border border-line bg-surface shadow-lg">
-          {matches.map((b) => (
-            <li key={b} role="option" aria-selected={false}>
-              <button type="button" className="block w-full px-4 py-3 text-left hover:bg-brand-soft"
-                onMouseDown={(e) => e.preventDefault()} onClick={() => { onChange(b); setOpen(false); }}>
-                {b}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
     </div>
   );
 }

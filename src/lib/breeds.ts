@@ -323,3 +323,36 @@ export function isBigBreed(breed: string | null | undefined) {
   if (!b || /\b(mini|miniature|toy|petite|teacup|micro)\b/.test(b)) return false;
   return /doodle/.test(b) || BIG_BREEDS.some((x) => b.includes(x));
 }
+
+/** "Goldendoodle" → "Goldendoodles", "Doodle Mix" → "Doodle Mixes" (English; other languages keep the name). */
+export const pluralBreed = (b: string) => (/(s|x|sh|ch)$/i.test(b) ? `${b}es` : `${b}s`);
+
+// Lowercase without accents, so "espanol" finds "Alano Español".
+const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+
+/**
+ * The breeds to suggest for what was typed: every typed word must appear somewhere in the name
+ * ("doodle" finds "Goldendoodle", "lab mix" finds "Labrador Mix"). The business's own breeds
+ * come first, then names starting with what was typed.
+ */
+export function breedSuggestions(typed: string, own: readonly string[] = [], limit = 6): string[] {
+  const words = fold(typed).split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const seen = new Set<string>();
+  const found: { name: string; rank: number }[] = [];
+  for (const [i, name] of [...own, ...DOG_BREEDS].entries()) {
+    const f = fold(name);
+    if (!f || seen.has(f)) continue;
+    seen.add(f);
+    if (!words.every((w) => f.includes(w))) continue;
+    const start = f.startsWith(words[0]) ? 0 : f.split(/[\s-]+/).some((p) => p.startsWith(words[0])) ? 1 : 2;
+    found.push({ name, rank: (i < own.length ? 0 : 3) + start });
+  }
+  return found.sort((a, b) => a.rank - b.rank).slice(0, limit).map((x) => x.name);
+}
+
+/** True when the typed text is exactly one of the known breeds (nothing left to suggest). */
+export function isKnownBreed(typed: string, own: readonly string[] = []) {
+  const q = fold(typed);
+  return !!q && [...own, ...DOG_BREEDS].some((b) => fold(b) === q);
+}
