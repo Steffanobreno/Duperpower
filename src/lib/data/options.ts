@@ -83,7 +83,7 @@ export async function clientBreeds(businessId: string) {
   return rows.map((r) => r.breed);
 }
 
-export type PetCode ={ id: string; label: string; color: string; description: string | null };
+export type PetCode = { id: string; label: string; color: string; description: string | null };
 
 export async function listPetCodes(businessId: string) {
   return sql<PetCode[]>`select id, label, color, description from pet_codes
