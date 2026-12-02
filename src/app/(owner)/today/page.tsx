@@ -1,11 +1,12 @@
-import { msg } from "@/lib/i18n";
+import { msg, type T } from "@/lib/i18n";
+import { Suspense } from "react";
 import { getOwnerI18n } from "@/lib/i18n/server";
 import type { Metadata } from "next";
 import Link from "@/components/app-link";
 import { Toast } from "@/components/toast";
 import { requireStaff } from "@/lib/auth";
 import { sql } from "@/lib/db";
-import { closesOnlineBooking, listDay, listRange } from "@/lib/data/appointments";
+import { closesOnlineBooking, listDay, listDots } from "@/lib/data/appointments";
 import { directionsUrl, routeUrl } from "@/lib/directions";
 import { addDaysYmd, isYmd, longDayLabel, minutesLabel, money, timeLabel, todayYmd, ymd, zonedToUtc } from "@/lib/format";
 import { ButtonLink, Empty, Notice, Page, PageHeader, StatusBadge } from "@/components/ui";
@@ -26,7 +27,7 @@ import { PetCodeChips } from "@/components/chips";
 import { GoldBanner } from "@/components/gold-banner";
 import { waitlistOpenings } from "@/lib/data/waitlist";
 import { fillSummary } from "@/lib/data/fill-gap";
-import { todayKpis } from "@/lib/data/kpis";
+import { todayKpis, type Kpi } from "@/lib/data/kpis";
 import { KpiTiles } from "@/components/kpi-tiles";
 import { pendingCount } from "@/lib/data/pending";
 
@@ -62,28 +63,19 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
   const tz = staff.timezone;
   const today = todayYmd(tz);
   const date = isYmd(sp.date) ? sp.date : today;
-  // Everything that only needs the date, in one go (each trip to the database costs time).
-  const [day, [{ requests }], groomers, closed, [clock], routeEnds, month, openings, [start], fill, kpis, pending] = await Promise.all([
+  // Everything that only needs the date, in one go. Each query is a trip to the database, and
+  // through the host's connection pooler each connection takes one query at a time: fewer
+  // queries, sooner the day shows.
+  const [day, [{ requests, ...start }], groomers, closed, routeEnds, month, openings, pending] = await Promise.all([
     listDay(staff, date),
-    sql<{ requests: number }[]>`
-      select count(*)::int as requests from appointments
-      where business_id = ${staff.businessId} and status = 'requested' and start_at > now()`,
-    listGroomers(staff, { activeOnly: true }),
-    closedDays(staff.businessId, date, date),
-    sql<{ enabled: boolean; since: Date | null }[]>`
-      select b.clock_enabled as enabled,
-             (select e.in_at from clock_entries e where e.staff_id = ${staff.staffId} and e.out_at is null) as since
-      from businesses b where b.id = ${staff.businessId}`,
-    // Where each groomer's day starts and ends: Settings → Team → Van and route.
-    sql<{ id: string; start_address: string | null; end_address: string | null }[]>`
-      select id, start_address, end_address from staff where business_id = ${staff.businessId}`,
-    // Dots: visits on each day of the month grid around the date (it contains the date's week).
-    listRange(staff, monthGridStart(date), 42),
-    // Spots that opened for someone on the waitlist.
-    waitlistOpenings(staff),
-    // A new account: the first steps, until it has a few visits.
-    sql<{ fresh: boolean; logo: boolean; visits: number; setup: boolean; prices: boolean; hours: boolean; shared: boolean; clients: boolean }[]>`
-      select b.created_at > now() - interval '30 days' as fresh, b.onboarded_at is null as setup,
+    // The small things in one trip: booking requests waiting, the time clock, and for a new
+    // account, the first steps (until it has a few visits).
+    sql<{ requests: number; clock_enabled: boolean; clocked_since: Date | null; fresh: boolean; logo: boolean; visits: number; setup: boolean; prices: boolean; hours: boolean; shared: boolean; clients: boolean }[]>`
+      select (select count(*)::int from appointments a
+              where a.business_id = b.id and a.status = 'requested' and a.start_at > now()) as requests,
+             b.clock_enabled,
+             (select e.in_at from clock_entries e where e.staff_id = ${staff.staffId} and e.out_at is null) as clocked_since,
+             b.created_at > now() - interval '30 days' as fresh, b.onboarded_at is null as setup,
              exists (select 1 from business_logos l where l.business_id = b.id) as logo,
              -- Done for real: prices or hours saved after signup, a booking from the page, a client added.
              exists (select 1 from services s where s.business_id = b.id and s.updated_at > b.created_at + interval '1 minute') as prices,
@@ -93,10 +85,15 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
              exists (select 1 from clients c where c.business_id = b.id) as clients,
              (select count(*)::int from appointments a where a.business_id = b.id) as visits
       from businesses b where b.id = ${staff.businessId}`,
-    // Free time on a day that hasn't passed, and how many clients could fill it.
-    fillSummary(staff, date),
-    // The month's revenue, the week's occupancy and overdue clients: on today's date, for those who see Reports.
-    staff.can.reports && date === today ? todayKpis(staff, today) : null,
+    listGroomers(staff, { activeOnly: true }),
+    closedDays(staff.businessId, date, date),
+    // Where each groomer's day starts and ends: Settings → Team → Van and route.
+    sql<{ id: string; start_address: string | null; end_address: string | null }[]>`
+      select id, start_address, end_address from staff where business_id = ${staff.businessId}`,
+    // Dots: visits on each day of the month grid around the date (it contains the date's week).
+    listDots(staff, monthGridStart(date), 42),
+    // Spots that opened for someone on the waitlist.
+    waitlistOpenings(staff),
     staff.can.payments ? pendingCount(staff) : 0,
   ]);
   // A route is one groomer's day: yours unless another one (or all) is picked.
@@ -143,7 +140,6 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
   const driveTo = (i: number) => (legs ? legs[i + (ends?.start_address ? 1 : 0) - 1] ?? null : null);
   const driving = legs?.reduce((a, b) => a + b, 0) ?? null;
   const view = sp.view === "list" ? "list" : "map";
-  const fillLink = fill && t("{n} free slots · {m} clients nearby", { n: fill.slots, m: fill.nearby });
   // The dates on top: one week, or the whole month when opened (▾).
   const monthOpen = sp.cal === "1";
   const shown = month
@@ -175,10 +171,13 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
       warning: closesOnlineBooking(s) ? noZip : null,
     };
   });
-  const tiles = kpis && (
-    <section aria-label={t("Your numbers")}>
-      <KpiTiles kpis={kpis} t={t} today={today} labels={{ occupancy: msg("Occupancy this week") }} />
-    </section>
+  // The free slots and the numbers take a few more trips to the database: they start once the
+  // day's own queries are done (not competing with them for connections) and stream in after.
+  const fill = fillSummary(staff, date);
+  const kpis = staff.can.reports && date === today ? todayKpis(staff, today) : Promise.resolve(null);
+  for (const p of [fill, kpis]) p.catch(() => null); // (a failure shows where they're drawn)
+  const tiles = (className?: string) => (
+    <Suspense fallback={null}><Tiles kpis={kpis} t={t} today={today} className={className} /></Suspense>
   );
   const expected = stops.reduce((sum, s) => sum + s.total_cents, 0);
   const done = stops.filter((s) => s.status === "completed").length;
@@ -190,11 +189,11 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
         action={<ButtonLink href={`/appointments/new?date=${date}`}>{t("Book")}</ButtonLink>}
       />
       <Page>
-        {clock.enabled && date === today && (
+        {start.clock_enabled && date === today && (
           <form action={toggleClockAction} className="flex items-center justify-between gap-3 rounded-2xl bg-surface px-4 py-2.5 shadow-[var(--shadow-card)]">
-            <span className="text-sm">{clock.since ? <>{t("Clocked in since")}{" "} <strong>{timeLabel(clock.since, tz)}</strong></> : t("Not clocked in")}</span>
-            <button type="submit" className={`rounded-full px-4 py-2 text-sm font-bold ${clock.since ? "bg-navy text-white" : "bg-success text-white"}`}>
-              {clock.since ? t("Clock out") : t("Clock in")}
+            <span className="text-sm">{start.clocked_since ? <>{t("Clocked in since")}{" "} <strong>{timeLabel(start.clocked_since, tz)}</strong></> : t("Not clocked in")}</span>
+            <button type="submit" className={`rounded-full px-4 py-2 text-sm font-bold ${start.clocked_since ? "bg-navy text-white" : "bg-success text-white"}`}>
+              {start.clocked_since ? t("Clock out") : t("Clock in")}
             </button>
           </form>
         )}
@@ -280,9 +279,11 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
         )}
         {sp.reordered === "1" && <Toast>{t("The visits are in the new order, with their new times.")}</Toast>}
         {/* In map mode the map fills the screen down to the tab bar, so the tiles go under it (see below). */}
-        {(stops.length === 0 || view === "list") && tiles}
-        {fillLink && (stops.length === 0 || view === "list") && (
-          <Link href={`/fill/${date}`} className="card block px-4 py-3 text-sm font-semibold text-brand">{fillLink} ›</Link>
+        {(stops.length === 0 || view === "list") && (
+          <>
+            {tiles()}
+            <Suspense fallback={null}><FillLink fill={fill} date={date} t={t} /></Suspense>
+          </>
         )}
         {canOptimize && sp.optimize !== "1" && (
           <Link href={q({ optimize: "1" })}
@@ -345,10 +346,10 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
           <>
             <div className="-mx-4 -mb-24">
               <DayMap stops={cards} path={road?.path} route={route} compact={monthOpen}
-                overlay={fillLink && <Link href={`/fill/${date}`} className="min-w-0 truncate rounded-full bg-surface px-3 py-2 text-sm font-bold text-brand shadow-lg">{fillLink} ›</Link>} />
+                overlay={<Suspense fallback={<span />}><FillLink fill={fill} date={date} t={t} overlay /></Suspense>} />
             </div>
             {/* Below the map, a scroll away: the map's -mb-24 would put them over the visit cards, hence mt-28. */}
-            {tiles && <div className="mt-28">{tiles}</div>}
+            {tiles("mt-28")}
           </>
         ) : (
           <>
@@ -455,6 +456,29 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
       </Page>
     </>
   );
+}
+
+// The month's revenue, the week's occupancy and overdue clients: on today's date, for those who see Reports.
+async function Tiles({ kpis, t, today, className }: { kpis: Promise<Kpi[] | null>; t: T; today: string; className?: string }) {
+  const list = await kpis;
+  if (!list) return null;
+  return (
+    <section aria-label={t("Your numbers")} className={className}>
+      <KpiTiles kpis={list} t={t} today={today} labels={{ occupancy: msg("Occupancy this week") }} />
+    </section>
+  );
+}
+
+// Free time on a day that hasn't passed, and how many clients could fill it: a card, or a pill on the map.
+async function FillLink({ fill, date, t, overlay = false }: {
+  fill: Promise<{ slots: number; nearby: number } | null>; date: string; t: T; overlay?: boolean;
+}) {
+  const f = await fill;
+  if (!f) return overlay ? <span /> : null;
+  const text = t("{n} free slots · {m} clients nearby", { n: f.slots, m: f.nearby });
+  return overlay
+    ? <Link href={`/fill/${date}`} className="min-w-0 truncate rounded-full bg-surface px-3 py-2 text-sm font-bold text-brand shadow-lg">{text} ›</Link>
+    : <Link href={`/fill/${date}`} className="card block px-4 py-3 text-sm font-semibold text-brand">{text} ›</Link>;
 }
 
 function Stat({ label, value }: { label: string; value: string }) {

@@ -1,4 +1,4 @@
-import { isAdmin, requireStaff } from "@/lib/auth";
+import { isAdminEmail, requireStaff } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { TabBar } from "@/components/tab-bar";
 import { SideMenu } from "@/components/side-menu";
@@ -16,8 +16,9 @@ import { pendingCount } from "@/lib/data/pending";
 export default async function OwnerLayout({ children }: LayoutProps<"/">) {
   const staff = await requireStaff();
   const { lang, messages, dir, t } = await getOwnerI18n();
-  // One trip: the requests badge, whether the app lock is on, and the logo's version.
-  const [[{ requests, lock, logo, plan_status, trial_ends_at }], admin] = await Promise.all([sql<{ requests: number; lock: boolean; logo: string | null; plan_status: string; trial_ends_at: Date | null }[]>`
+  // One trip: the requests badge, whether the app lock is on, the logo's version, the plan and
+  // the login email (for the app owner's dashboard link). Alongside it, the pending visits.
+  const [[{ requests, lock, logo, plan_status, trial_ends_at, email }], pending] = await Promise.all([sql<{ requests: number; lock: boolean; logo: string | null; plan_status: string; trial_ends_at: Date | null; email: string | null }[]>`
     select (select count(*)::int from appointments
             where business_id = ${staff.businessId}
               and ((status = 'requested' and start_at > now())
@@ -25,10 +26,10 @@ export default async function OwnerLayout({ children }: LayoutProps<"/">) {
            (select pin_hash is not null from staff where id = ${staff.staffId}) as lock,
            (select extract(epoch from updated_at)::bigint::text from business_logos where business_id = ${staff.businessId}) as logo,
            (select plan_status from businesses where id = ${staff.businessId}) as plan_status,
-           (select trial_ends_at from businesses where id = ${staff.businessId}) as trial_ends_at`,
-    // Alongside, not after: one wait for both.
-    isAdmin(staff.staffId)]);
-  const pending = staff.can.payments ? await pendingCount(staff) : 0;
+           (select trial_ends_at from businesses where id = ${staff.businessId}) as trial_ends_at,
+           (select u.email from staff s join users u on u.id = s.user_id where s.id = ${staff.staffId}) as email`,
+    staff.can.payments ? pendingCount(staff) : 0]);
+  const admin = isAdminEmail(email);
   // The plan: once the trial is over (or the plan cancelled), only the billing page opens.
   const access = accessOf({ plan_status, trial_ends_at });
   if (billingOn() && access.locked) redirect("/billing");
