@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import type { StaffContext } from "../auth";
 import { sql } from "../db";
 
@@ -48,8 +49,8 @@ export async function pendingBefore(staff: StaffContext, before: Date) {
   return r;
 }
 
-/** All pending visits, for the badge in the menu and on Today. */
-export async function pendingCount(staff: StaffContext) {
+/** All pending visits, for the badge in the menu and on Today (asked once per request). */
+export const pendingCount = cache(async (staff: StaffContext) => {
   const [r] = await sql<{ n: number }[]>`select count(*)::int as n from appointments a where ${pendingWhere(staff)}`;
   return r.n;
-}
+});

@@ -9,7 +9,10 @@ const globalForDb = globalThis as unknown as { sql?: postgres.Sql };
 export const sql =
   globalForDb.sql ??
   postgres(dbConfig().url, {
-    max: 5,
+    // Through the host's pooler each connection runs one query at a time (two trips each:
+    // without prepared statements the driver asks for the parameter types first), so Today's
+    // dozen queries go out on ten connections at once rather than queue on five.
+    max: 10,
     // The free database sleeps after a few idle minutes; give it time to wake up.
     connect_timeout: 15,
     prepare: dbConfig().prepare,
