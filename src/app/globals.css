@@ -58,6 +58,11 @@ a, button, input, label, select, textarea, summary, [role="button"], [role="radi
   touch-action: manipulation;
 }
 
+/* Pressed: links and buttons answer the touch at once, before the next screen arrives. */
+:is(a[href], button:not(:disabled), summary, [role="button"]):active {
+  opacity: 0.7;
+}
+
 /* Visible focus for keyboard users everywhere. */
 :focus-visible {
   outline: 3px solid var(--color-brand);
