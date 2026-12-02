@@ -7,7 +7,8 @@ import { useActionState, useState } from "react";
 import { AddressAutocomplete } from "@/components/address-autocomplete";
 import { Button, Field, Input, Select, Textarea } from "@/components/ui";
 import { sizesFor, weightOut } from "@/lib/format";
-import { BreedOptions } from "@/components/breed-options";
+import { BreedField } from "@/components/breed-field";
+import { isBigBreed, pluralBreed } from "@/lib/breeds";
 import type { FormState } from "./actions";
 
 type Action = (state: FormState, form: FormData) => Promise<FormState>;
@@ -97,8 +98,17 @@ function ListSelect({ name, options, value, empty }: { name: string; options: st
   );
 }
 
-export function ClientForm({ action, initial, submitLabel, options }: {
+/** Under the size: a breed that's almost always big (as online booking hints), unless the size already says so. */
+function BigBreedHint({ breed, size }: { breed: string; size: string }) {
+  const { t } = useT();
+  if (!isBigBreed(breed) || size === "large" || size === "xlarge") return null;
+  return <span className="block text-sm font-semibold text-brand-strong">{t("Most {breeds} are Large or X-Large.", { breeds: pluralBreed(breed.trim()) })}</span>;
+}
+
+export function ClientForm({ action, initial, submitLabel, options, breeds = [] }: {
   action: Action; initial?: ClientValues; submitLabel: string; options: ClientOptions;
+  /** The business's own breeds, suggested first for the new client's pet. */
+  breeds?: string[];
 }) {
   const { t } = useT();
   const region = useRegion();
@@ -106,6 +116,8 @@ export function ClientForm({ action, initial, submitLabel, options }: {
   // A new client: their first pet on the same screen, and the rarely needed fields folded away.
   const isNew = !initial;
   const [petName, setPetName] = useState("");
+  const [petBreed, setPetBreed] = useState("");
+  const [petSize, setPetSize] = useState("");
   const more = (
     <>
       <Field label={t("Parking and access notes")} hint={t("Gate code, where to park the van, water or power outlet.")}>
@@ -152,14 +164,16 @@ export function ClientForm({ action, initial, submitLabel, options }: {
               </Field>
             ) : (
               <Field label={t("Size")}>
-                <Select name="pet_size" defaultValue="">
+                <Select name="pet_size" value={petSize} onChange={(e) => setPetSize(e.target.value)}>
                   <option value="">{t("Not set")}</option>
                   {sizesFor(region).map((s) => <option key={s.value} value={s.value}>{t(s.label)}</option>)}
                 </Select>
               </Field>
             )}
           </div>
-          <p className="text-xs text-muted">{t("Breed, vaccines, notes and more pets can be added later.")}</p>
+          <BreedField name="pet_breed" label={t("Breed")} placeholder={t("Start typing…")} own={breeds} value={petBreed} onChange={setPetBreed} />
+          {region.sizeBy !== "weight" && <BigBreedHint breed={petBreed} size={petSize} />}
+          <p className="text-xs text-muted">{t("Vaccines, notes and more pets can be added later.")}</p>
         </fieldset>
       )}
       {isNew ? (
@@ -206,21 +220,19 @@ export function PetForm({
   const { t } = useT();
   const region = useRegion();
   const [state, formAction, pending] = useActionState(action, undefined);
+  const [breed, setBreed] = useState(initial?.breed ?? "");
+  const [size, setSize] = useState(initial?.size_class ?? "");
   return (
     <ActionForm action={formAction} className="space-y-4">
       <FormPopup state={state} />
-      <div className="grid grid-cols-2 gap-3">
-        <Field label={t("Pet name")}>
-          <Input name="name" defaultValue={initial?.name} required autoComplete="off" />
-        </Field>
-        <Field label={t("Breed")}>
-          <Input name="breed" defaultValue={initial?.breed ?? ""} list="dog-breeds" autoComplete="off" placeholder={t("Start typing…")} />
-          <BreedOptions extra={options.breeds} />
-        </Field>
-      </div>
+      <Field label={t("Pet name")}>
+        <Input name="name" defaultValue={initial?.name} required autoComplete="off" />
+      </Field>
+      {/* A full row: the suggestions need the width for long names. */}
+      <BreedField name="breed" label={t("Breed")} placeholder={t("Start typing…")} own={options.breeds} value={breed} onChange={setBreed} />
       <Field label={region.sizeBy === "weight" ? t("Size") : t("Size (height at the shoulder)")}
         hint={region.sizeBy === "weight" ? t("Comes from the weight when you type it. Picks the right price when booking.") : t("Picks the right price when booking.")}>
-        <Select name="size_class" defaultValue={initial?.size_class ?? ""}>
+        <Select name="size_class" value={size} onChange={(e) => setSize(e.target.value)}>
           <option value="">{t("Not set")}</option>
           {sizesFor(region).map((s) => (
             <option key={s.value} value={s.value}>
@@ -228,6 +240,7 @@ export function PetForm({
             </option>
           ))}
         </Select>
+        <BigBreedHint breed={breed} size={size} />
       </Field>
       <div className="grid grid-cols-3 gap-3">
         <Field label={region.kg ? t("Weight (kg)") : t("Weight (lb)")}>

@@ -1862,4 +1862,6 @@ export const pt: string[] = ["Agendamento abandonado",
 "1 pagamento das visitas deste período",
 "{n} pagamentos das visitas deste período",
 "Recebido conta os pagamentos registrados no checkout, no dia da visita (mesmo quando pagos depois). As visitas importadas do app anterior não têm pagamentos aqui.",
-"Ocupa a tela abaixo do menu do seu site: troque 80px pela altura do seu menu. Nessa página, não deixe nada fixo no pé da tela (barra de ligação, bolha de chat), senão cobre o agendamento."];
+"Ocupa a tela abaixo do menu do seu site: troque 80px pela altura do seu menu. Nessa página, não deixe nada fixo no pé da tela (barra de ligação, bolha de chat), senão cobre o agendamento.",
+"A maioria dos {breeds} é Grande ou Extra grande.",
+"Vacinas, observações e mais pets dá para colocar depois."];

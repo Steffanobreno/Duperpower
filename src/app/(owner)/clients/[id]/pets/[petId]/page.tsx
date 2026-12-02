@@ -5,7 +5,7 @@ import { requireStaff } from "@/lib/auth";
 import { getPet } from "@/lib/data/clients";
 import { Card, Notice, Page, PageHeader } from "@/components/ui";
 import { addVaccineAction, cancelOnlyPetVisitsAction, deletePetPriceAction, deleteVaccineAction, savePetAction, savePetPriceAction, setPetCodesAction, setPetPassedAction } from "../../../actions";
-import { allOptions, listPetCodes, petCodesFor } from "@/lib/data/options";
+import { allOptions, clientBreeds, listPetCodes, petCodesFor } from "@/lib/data/options";
 import { petOptions } from "../../../options";
 import Link from "@/components/app-link";
 import { listServices } from "@/lib/data/services";
@@ -30,9 +30,10 @@ export default async function EditPetPage({ params, searchParams }: PageProps<"/
   const staff = await requireStaff();
   const { id, petId } = await params;
   const sp = await searchParams;
-  const [pet, vaccines, services, own, lists, codes, petCodes, grooms] = await Promise.all([
+  const [pet, vaccines, services, own, lists, codes, petCodes, grooms, breeds] = await Promise.all([
     getPet(staff, petId), listVaccines(staff, petId), listServices(staff), petPrices([petId]),
     allOptions(staff.businessId), listPetCodes(staff.businessId), petCodesFor([petId]), petGrooms(staff, petId),
+    clientBreeds(staff.businessId),
   ]);
   // Passed away: what happened to its upcoming visits, and the ones it was alone on (to cancel).
   const alone = pet?.deceased_at ? (await upcomingWithPet(staff.businessId, petId)).filter((v) => v.pets === 1) : [];
@@ -105,7 +106,7 @@ export default async function EditPetPage({ params, searchParams }: PageProps<"/
           )}
         </Card>
         <Card>
-          <PetForm action={savePetAction.bind(null, id, petId)} initial={pet} options={petOptions(lists)} />
+          <PetForm action={savePetAction.bind(null, id, petId)} initial={pet} options={petOptions(lists, breeds)} />
         </Card>
         <Card className="space-y-3" id="prices">
           <div>
