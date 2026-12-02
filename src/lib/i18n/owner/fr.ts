@@ -1861,4 +1861,5 @@ export const fr: string[] = ["Réservation abandonnée",
 "Aucun message n'est envoyé au client.",
 "1 paiement pour les visites de cette période",
 "{n} paiements pour les visites de cette période",
-"L'encaissé compte les paiements enregistrés au passage en caisse, le jour de la visite (même payés plus tard). Les visites importées de l'ancienne app n'ont pas de paiements ici."];
+"L'encaissé compte les paiements enregistrés au passage en caisse, le jour de la visite (même payés plus tard). Les visites importées de l'ancienne app n'ont pas de paiements ici.",
+"Il remplit l'écran sous le menu de votre site : remplacez 80px par la hauteur de votre menu. Sur cette page, ne laissez rien de fixe en bas de l'écran (barre d'appel, bulle de chat), sinon il cache la réservation."];

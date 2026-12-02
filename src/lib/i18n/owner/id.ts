@@ -1861,4 +1861,5 @@ export const id: string[] = ["Pemesanan yang ditinggalkan",
 "Tidak ada pesan yang dikirim ke klien.",
 "1 pembayaran untuk kunjungan di periode ini",
 "{n} pembayaran untuk kunjungan di periode ini",
-"Terkumpul menghitung pembayaran yang dicatat saat checkout, pada hari kunjungan (meski dibayar belakangan). Kunjungan dari aplikasi sebelumnya tidak punya pembayaran di sini."];
+"Terkumpul menghitung pembayaran yang dicatat saat checkout, pada hari kunjungan (meski dibayar belakangan). Kunjungan dari aplikasi sebelumnya tidak punya pembayaran di sini.",
+"Mengisi layar di bawah menu situs Anda: ganti 80px dengan tinggi menu Anda. Di halaman itu, jangan ada yang menempel di bawah layar (bar telepon, gelembung chat), atau akan menutupi pemesanan."];

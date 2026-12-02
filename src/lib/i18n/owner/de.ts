@@ -1861,4 +1861,5 @@ export const de: string[] = ["Abgebrochene Buchung",
 "Der Kunde erhält keine Nachricht.",
 "1 Zahlung für Termine in diesem Zeitraum",
 "{n} Zahlungen für Termine in diesem Zeitraum",
-"Kassiert zählt die beim Abschluss erfassten Zahlungen am Tag des Termins (auch wenn später bezahlt). Aus der alten App importierte Termine haben hier keine Zahlungen."];
+"Kassiert zählt die beim Abschluss erfassten Zahlungen am Tag des Termins (auch wenn später bezahlt). Aus der alten App importierte Termine haben hier keine Zahlungen.",
+"Es füllt den Bildschirm unter dem Menü Ihrer Website: Ersetzen Sie 80px durch die Höhe Ihres Menüs. Lassen Sie auf dieser Seite unten nichts Fixiertes (Anrufleiste, Chat-Blase), sonst verdeckt es die Buchung."];

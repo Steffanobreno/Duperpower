@@ -32,7 +32,10 @@ export default async function BookingSettingsPage() {
     QRCode.toString(bookUrl, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#0b1f3a", light: "#ffffff" } }),
     logoUrl(staff.businessId),
   ]);
-  const embed = t("<iframe src=\"{bookUrl}\" title=\"Book a visit\" style=\"width:100%;min-height:1400px;border:0\"></iframe>", { bookUrl });
+  // Inside a site: the page without its own header and footer (?embed=1), as tall as the screen
+  // below the site's menu, scrolling inside. Its sheets (times, agreement) then always open in view,
+  // which a frame as tall as the whole page wouldn't do.
+  const embed = `<iframe src="${bookUrl}?embed=1" title="Book a visit" style="display:block;width:100%;height:calc(100dvh - 80px);min-height:560px;border:0"></iframe>`;
   return (
     <>
       <PageHeader title={t("Online booking")} back="/settings" />
@@ -41,6 +44,7 @@ export default async function BookingSettingsPage() {
           <h2 className="font-bold">{t("Your booking page")}</h2>
           <CopyField label={t("Link for the Book Now button")} value={bookUrl} />
           <CopyField label={t("Or embed it inside a page of your site")} value={embed} />
+          <p className="-mt-1 text-xs text-muted">{t("It fills the screen below your site's menu: change 80px to your menu's height. On that page, keep nothing fixed at the bottom of the screen (a call bar, a chat bubble), or it covers the booking.")}</p>
           <CopyField label={t("New client form (pet and contact info, no booking)")} value={`${appUrl}/intake/${staff.bookingSlug}`} />
         </Card>
         <Card className="space-y-3">

@@ -1861,4 +1861,5 @@ export const es: string[] = ["Reserva abandonada",
 "No se envía ningún mensaje al cliente.",
 "1 pago de las visitas de este período",
 "{n} pagos de las visitas de este período",
-"Cobrado cuenta los pagos registrados al cerrar, en el día de la visita (aunque se paguen después). Las visitas importadas de la app anterior no tienen pagos aquí."];
+"Cobrado cuenta los pagos registrados al cerrar, en el día de la visita (aunque se paguen después). Las visitas importadas de la app anterior no tienen pagos aquí.",
+"Ocupa la pantalla debajo del menú de tu sitio: cambia 80px por la altura de tu menú. En esa página, no dejes nada fijo abajo de la pantalla (barra de llamada, burbuja de chat), o tapará la reserva."];

@@ -1863,5 +1863,6 @@ export const OWNER_KEYS: string[] = [
  "No message is sent to the client.",
  "1 payment for visits in this period",
  "{n} payments for visits in this period",
- "Collected counts payments recorded at checkout, on the day of the visit (even when paid later). Visits imported from the old app have no payments here."
+ "Collected counts payments recorded at checkout, on the day of the visit (even when paid later). Visits imported from the old app have no payments here.",
+ "It fills the screen below your site's menu: change 80px to your menu's height. On that page, keep nothing fixed at the bottom of the screen (a call bar, a chat bubble), or it covers the booking."
 ];

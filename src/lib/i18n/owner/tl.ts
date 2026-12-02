@@ -1861,4 +1861,5 @@ export const tl: string[] = ["Naiwang booking",
 "Walang mensaheng ipinapadala sa kliyente.",
 "1 bayad para sa mga bisita sa panahong ito",
 "{n} bayad para sa mga bisita sa panahong ito",
-"Ang nakolekta ay ang mga bayad na naitala sa checkout, sa araw ng bisita (kahit binayaran pagkatapos). Ang mga bisitang galing sa dating app ay walang bayad dito."];
+"Ang nakolekta ay ang mga bayad na naitala sa checkout, sa araw ng bisita (kahit binayaran pagkatapos). Ang mga bisitang galing sa dating app ay walang bayad dito.",
+"Pinupuno nito ang screen sa ilalim ng menu ng site mo: palitan ang 80px ng taas ng menu mo. Sa page na iyon, walang dapat nakapirmi sa ibaba ng screen (call bar, chat bubble), o matatakpan nito ang booking."];

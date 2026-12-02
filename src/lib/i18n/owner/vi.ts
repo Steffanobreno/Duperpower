@@ -1861,4 +1861,5 @@ export const vi: string[] = ["Lịch đặt bị bỏ dở",
 "Không gửi tin nhắn nào cho khách.",
 "1 khoản thanh toán cho các lượt trong khoảng này",
 "{n} khoản thanh toán cho các lượt trong khoảng này",
-"Đã thu tính các khoản thanh toán ghi khi tính tiền, vào ngày của lượt hẹn (kể cả khi trả sau). Các lượt nhập từ ứng dụng cũ không có thanh toán ở đây."];
+"Đã thu tính các khoản thanh toán ghi khi tính tiền, vào ngày của lượt hẹn (kể cả khi trả sau). Các lượt nhập từ ứng dụng cũ không có thanh toán ở đây.",
+"Lấp đầy màn hình bên dưới menu trang của bạn: đổi 80px thành chiều cao menu. Trên trang đó, đừng để gì cố định ở cuối màn hình (thanh gọi, bong bóng chat), nếu không sẽ che phần đặt lịch."];

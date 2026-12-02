@@ -132,6 +132,16 @@ Design: `docs/superpowers/specs/2026-11-24-repetir-pagamento-pets-design.md`.
 - [ ] **Netlify → Deploys:** confirmar que o deploy do PR #9 terminou **verde**.
 - [ ] Abrir Reports em 24/11: só os valores e as gorjetas das visitas daquele dia.
 
+## ⏳ Pronto, esperando "pode publicar": código de embutir o agendamento no site (2026-12-02)
+- O agendamento ficava cortado embaixo dentro do woofersdogspa.com. Resolvido no próprio site, pelo Lovable: o quadro ocupa a tela abaixo do menu e nada fica fixo no pé da tela. O dono testou no celular e funcionou.
+- Em **Ajustes → Agendamento online**, o código "Or embed it inside a page of your site" passou a usar esse formato:
+  - `?embed=1`, que tira o cabeçalho e o rodapé do app. Antes faltava;
+  - altura da tela menos o menu, `calc(100dvh - 80px)`, com rolagem dentro, no lugar dos 1400 px fixos;
+  - um aviso para trocar 80px pela altura do menu do site e não deixar nada fixo no pé da tela.
+- Conferido numa página que imita o site, em tamanho de iPhone: o botão "Continue" e a janela de horários ficam inteiros na tela.
+- Teste: `online-booking-settings.mjs` confere o código novo. Tradução nos 19 idiomas.
+- [ ] Sai na próxima publicação. O site da Woofers já está certo e não depende dela.
+
 ## Cliente que viu "not taking online requests" (2026-11-25)
 - A varredura recriou o caso (cliente antigo, Oakland 94611, Baloo X-Large, Bath X-Large + De-shedding, contrato não assinado): o app novo reconhece, mostra horários e grava o pedido. O texto citado não existe no app novo; o mais provável é um link antigo do MoeGo.
 - [ ] Ver em Abandonados se há cartão dele (sem cartão = nunca entrou na nossa página).

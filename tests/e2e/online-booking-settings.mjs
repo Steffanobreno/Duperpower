@@ -1,6 +1,6 @@
 // Online booking settings, end to end. Run after slice.mjs (Maria Lopez, 650-555-0142, Biscuit),
 // with DATABASE_URL set.
-// QR code poster and image · automation "book clients I know right away": Maria books online and
+// QR code poster and image · the embed code (?embed=1, screen height) · automation "book clients I know right away": Maria books online and
 // is booked (not a request), and the "booked" message says the time is an arrival window and an
 // estimate (45-minute window set for the test) · the new client form adds a client and two pets, and is translated.
 // Usage: node tests/e2e/online-booking-settings.mjs [baseUrl] [screenshotDir]
@@ -46,6 +46,14 @@ const download = await page.request.get(`${BASE}/settings/booking/qr?download`);
 if (!/attachment/.test(download.headers()["content-disposition"] ?? "")) fail("Save image should download");
 if (SHOTS) await page.screenshot({ path: `${SHOTS}/B01-booking-settings.png`, fullPage: true });
 step("QR code poster on the page; PNG to share or save");
+
+// The code to embed the booking page in a site: the page without its own header (?embed=1), the
+// height of the screen below the site's menu (it scrolls inside), with a note about the bottom.
+const embed = await page.getByLabel("Or embed it inside a page of your site").inputValue();
+if (!/\/book\/[a-z0-9-]+\?embed=1"/.test(embed)) fail(`the embed code should use ?embed=1: ${embed}`);
+if (!/height:calc\(100dvh - 80px\)/.test(embed) || /min-height:1400px/.test(embed)) fail(`the embed code should fit the screen: ${embed}`);
+await page.getByText(/change 80px to your menu's height/).waitFor();
+step("the embed code fits the screen below the site's menu, without the app's own header");
 
 // Automation: clients already on file are booked right away.
 await page.getByText("Book clients I already know right away").click();
