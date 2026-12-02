@@ -2,6 +2,7 @@
 import Link from "@/components/app-link";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { isTaskStep, pathOf, taskEnd } from "@/lib/task-screens";
 import { useT } from "./i18n";
 
 // The header's back arrow. It goes back in the browser history to the previous screen of the
@@ -15,6 +16,11 @@ import { useT } from "./i18n";
 // Back, Forward, a gesture or a reload, history.state says exactly where we are; nothing is counted.
 // Back looks for the closest earlier entry with a different URL (a save that redirects leaves the
 // same page twice in a row) and jumps there with history.go.
+//
+// A finished task leaves its forms behind: when a step of a task (lib/task-screens) is replaced by
+// its result (a save's redirect, a router.replace), NavDepth steps back over the task's entries to
+// the screen the task started from and shows the result there. ← and the phone's back then both go
+// to the screen before it, never into a form already submitted.
 
 const URLS = "fino:navUrls";
 type Stamp = { idx: number; gen: string };
@@ -137,10 +143,40 @@ export function NavDepth() {
       const l = readList();
       if (!isObject(data) || !cur || l?.gen !== cur.gen) return replace(data, unused, url);
       // Same entry, same position; it may show another URL now (a redirect after a save).
-      l.urls[cur.idx] = screenOf(url);
+      const before = l.urls[cur.idx];
+      const after = screenOf(url);
+      l.urls[cur.idx] = after;
       writeList(l);
       replace({ ...(data as object), __finoIdx: cur.idx, __finoGen: cur.gen }, unused, url);
+      // A task finished: a step replaced by a screen that isn't one (or a screen sent elsewhere, like
+      // a removed client to the list). Filters and refreshes keep the same screen and don't count.
+      if (!before || !after || before === after || isTaskStep(after)) return;
+      if (!isTaskStep(before) && pathOf(before) === pathOf(after)) return;
+      const to = taskEnd(l.urls, cur.idx, after);
+      if (to < cur.idx) leaveTask(cur, to);
     };
+
+    // Going back to entry `to` and showing the result there. The move is the browser's (history.go),
+    // but the screen is already the result: its popstate is kept from the router (which would show
+    // the old entry), and the entry then takes the result's URL and router state.
+    let leaving: { gen: string; to: number; data: object; url: string } | null = null;
+    function leaveTask(from: Stamp, to: number) {
+      // After this render's own history writes, with the result's latest router state.
+      setTimeout(() => {
+        const now = stampOf(h.state);
+        if (!now || now.gen !== from.gen || now.idx !== from.idx) return; // moved on meanwhile
+        leaving = { gen: from.gen, to, data: { ...h.state }, url: window.location.href };
+        h.go(to - from.idx);
+      }, 0);
+    }
+    window.addEventListener("popstate", (e) => {
+      const l = leaving;
+      leaving = null;
+      const at = stampOf(e.state);
+      if (!l || !at || at.gen !== l.gen || at.idx !== l.to) return;
+      e.stopImmediatePropagation();
+      h.replaceState(l.data, "", l.url);
+    }, true);
   }, []);
 
   return null;

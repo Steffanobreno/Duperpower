@@ -76,5 +76,5 @@ export async function emailStandaloneReceiptAction(invoiceId: string) {
   const staff = await requirePermission("payments");
   const result = await emailReceipt(staff.businessId, invoiceId);
   revalidatePath(`/receipts/${invoiceId}`);
-  redirect(`/receipts/${invoiceId}?receipt=${result}`);
+  redirect(`/receipts/${invoiceId}?receipt=${result}`, RedirectType.replace);
 }

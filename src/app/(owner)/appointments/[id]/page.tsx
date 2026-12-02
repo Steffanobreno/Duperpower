@@ -127,6 +127,10 @@ export default async function AppointmentPage({ params, searchParams }: PageProp
       <PageHeader title={t("Appointment")} back={`/today?date=${ymd(appt.start_at, tz)}`} />
       <Page>
         {sp.booked === "1" && <Toast>{t("Appointment booked.")}</Toast>}
+        {/* Booking is done: one tap home (replacing this screen, like Payment received). */}
+        {sp.booked === "1" && (
+          <Link href="/today" replace className="block text-center text-sm font-semibold text-brand">{t("Back to Today")}</Link>
+        )}
         {picked && canMove && (
           <section className="card space-y-3 border-2 border-brand p-4" aria-label={t("Move this visit")}>
             <p className="font-bold">

@@ -176,7 +176,7 @@ export async function setStatusAction(appointmentId: string, status: string) {
       where id = ${appointmentId} and business_id = ${staff.businessId}`;
   } catch (e) {
     // Re-opening a cancelled visit can collide with a booking made in its place.
-    if (isExclusionViolation(e)) redirect(`/appointments/${appointmentId}?conflict=1`);
+    if (isExclusionViolation(e)) redirect(`/appointments/${appointmentId}?conflict=1`, RedirectType.replace);
     throw e;
   }
   // Tell the client when it affects them. An accepted online request gets the "booked"
@@ -407,7 +407,7 @@ export async function emailReceiptAction(appointmentId: string) {
   const [inv] = await sql`select id from invoices where appointment_id = ${appointmentId} and business_id = ${staff.businessId}`;
   const result = inv ? await emailReceipt(staff.businessId, inv.id) : "failed";
   revalidatePath(`/appointments/${appointmentId}/checkout`);
-  redirect(`/appointments/${appointmentId}/checkout?receipt=${result}`);
+  redirect(`/appointments/${appointmentId}/checkout?receipt=${result}`, RedirectType.replace);
 }
 
 /** "Email receipt" from the Payment received screen: sends it, and stays there. */
@@ -557,11 +557,11 @@ export async function assignGroomerAction(appointmentId: string, form: FormData)
     where a.staff_id = ${to} and a.id <> x.id and a.business_id = ${staff.businessId}
       and a.status in ('requested', 'unconfirmed', 'confirmed', 'en_route', 'in_progress', 'completed')
       and a.start_at < x.end_at and a.end_at > x.start_at limit 1`;
-  if (busy) redirect(`/appointments/${appointmentId}?groomerBusy=1`);
+  if (busy) redirect(`/appointments/${appointmentId}?groomerBusy=1`, RedirectType.replace);
   try {
     await sql`update appointments set staff_id = ${to}, updated_at = now() where id = ${appointmentId} and business_id = ${staff.businessId}`;
   } catch (e) {
-    if (isExclusionViolation(e)) redirect(`/appointments/${appointmentId}?groomerBusy=1`);
+    if (isExclusionViolation(e)) redirect(`/appointments/${appointmentId}?groomerBusy=1`, RedirectType.replace);
     throw e;
   }
   revalidatePath("/today");

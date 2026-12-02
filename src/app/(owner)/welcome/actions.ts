@@ -1,5 +1,5 @@
 "use server";
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requirePermission } from "@/lib/auth";
 import { sql } from "@/lib/db";
@@ -59,5 +59,6 @@ export async function welcomeHoursAction(state: WelcomeState, form: FormData): P
 export async function finishWelcomeAction() {
   const staff = await requirePermission("settings");
   await sql`update businesses set onboarded_at = coalesce(onboarded_at, now()) where id = ${staff.businessId}`;
-  redirect("/today?welcome=1");
+  // Setup is done: its steps leave the history.
+  redirect("/today?welcome=1", RedirectType.replace);
 }

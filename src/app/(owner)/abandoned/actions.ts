@@ -1,5 +1,5 @@
 "use server";
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireStaff } from "@/lib/auth";
 import { sql } from "@/lib/db";
@@ -12,7 +12,7 @@ export async function deleteDraftAction(id: string) {
   await sql`update booking_drafts set dismissed_at = now() where id = ${id} and business_id = ${staff.businessId}`;
   revalidatePath("/abandoned");
   revalidatePath("/requests");
-  redirect("/abandoned");
+  redirect("/abandoned", RedirectType.replace);
 }
 
 /** Takes everyone who booked since off the list; the 30-day numbers keep counting them. */

@@ -1,5 +1,5 @@
 "use server";
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireStaff } from "@/lib/auth";
 import { isExclusionViolation, sql } from "@/lib/db";
@@ -56,11 +56,11 @@ export async function applyRouteOrderAction(date: string, form: FormData) {
     });
   } catch (e) {
     // Another visit (outside this route) is in the way of a new time.
-    if (isExclusionViolation(e)) redirect(`/today?date=${date}&optimize=1&clash=1`);
+    if (isExclusionViolation(e)) redirect(`/today?date=${date}&optimize=1&clash=1`, RedirectType.replace);
     throw e;
   }
   if (notify) for (const p of plan) if (p.moved) await notifyAppointment(p.id, "booked");
   revalidatePath("/today");
   revalidatePath("/calendar");
-  redirect(`/today?date=${date}&reordered=1`);
+  redirect(`/today?date=${date}&reordered=1`, RedirectType.replace);
 }

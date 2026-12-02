@@ -76,5 +76,5 @@ export async function deleteBlockAction(id: string, form: FormData) {
     await sql`delete from time_off where id = ${id} and staff_id in (select id from staff where business_id = ${staff.businessId})`;
   }
   revalidatePath("/calendar");
-  redirect(`/calendar?date=${String(form.get("date") ?? "")}`);
+  redirect(`/calendar?date=${String(form.get("date") ?? "")}`, RedirectType.replace);
 }
