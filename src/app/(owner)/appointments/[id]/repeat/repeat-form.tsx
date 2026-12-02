@@ -77,7 +77,9 @@ export function RepeatForm({ appointmentId, clientId, first, time, clock, nextCl
             </ul>
           </Card>
         )}
-        <Link href={`/appointments/${appointmentId}`} className="block rounded-xl bg-brand py-3.5 text-center font-semibold text-on-brand">{tr("Done")}</Link>
+        {/* Replace: the repeat form leaves the history (Back from the visit never reopens it). */}
+        <Link href={`/appointments/${appointmentId}`} replace className="block rounded-xl bg-brand py-3.5 text-center font-semibold text-on-brand">{tr("Done")}</Link>
+        <Link href="/today" replace className="block text-center text-sm font-semibold text-brand">{tr("Back to Today")}</Link>
       </div>
     );
   }

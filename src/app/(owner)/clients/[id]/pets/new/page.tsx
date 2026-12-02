@@ -23,7 +23,8 @@ export default async function NewPetPage({ params, searchParams }: PageProps<"/c
   if (!client) notFound();
   return (
     <>
-      <PageHeader title={t("New pet for {name}", { name: fullName(client) })} back={`/clients/${id}`} />
+      {/* Right after a new client: the client is saved, so ← goes to them (never the new client form). */}
+      <PageHeader title={t("New pet for {name}", { name: fullName(client) })} back={`/clients/${id}`} home={first ? `/clients/${id}` : undefined} />
       <Page>
         {first && <Notice kind="success">{t("Client saved. Now add their pet.")}</Notice>}
         <Card>
