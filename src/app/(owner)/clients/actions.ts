@@ -362,7 +362,7 @@ export async function deleteClientAction(clientId: string) {
   revalidatePath("/calendar");
   revalidatePath("/today");
   revalidatePath("/reports");
-  redirect("/clients?removed=1");
+  redirect("/clients?removed=1", RedirectType.replace);
 }
 
 /** Puts the chosen codes on a pet (replacing the old ones). */
@@ -400,5 +400,5 @@ export async function emailSignLinkAction(clientId: string) {
       result = "sent";
     } catch {}
   }
-  redirect(`/clients/${clientId}?signLink=${result}`);
+  redirect(`/clients/${clientId}?signLink=${result}`, RedirectType.replace);
 }
