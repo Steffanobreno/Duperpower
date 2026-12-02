@@ -18,11 +18,15 @@ export function OfflineSupport() {
   const [notice, setNotice] = useState<Notice>(null);
   const [refreshing, startRefresh] = useTransition();
   const goingLive = useRef(false);
+  // The URL of this screen when it is a saved copy: kept outside the effect, which can run again
+  // (its listener would then forget it and ignore the service worker's "live" answer).
+  const savedUrlRef = useRef<string | null>(null);
 
   // The live screen is in: the notice goes.
   useEffect(() => {
     if (refreshing || !goingLive.current) return;
     goingLive.current = false;
+    savedUrlRef.current = null;
     setNotice(null);
   }, [refreshing]);
 
@@ -40,7 +44,8 @@ export function OfflineSupport() {
     const w = window as { __woofersSavedCopy?: { at: string | null; offline: boolean } };
     const saved = w.__woofersSavedCopy;
     delete w.__woofersSavedCopy;
-    const savedUrl = saved ? location.href : null;
+    if (saved) savedUrlRef.current = location.href;
+    const savedUrl = savedUrlRef.current;
     if (saved) {
       const offline = saved.offline;
       // eslint-disable-next-line react-hooks/set-state-in-effect -- only known in the browser, after hydration
@@ -51,15 +56,25 @@ export function OfflineSupport() {
         else goLive();
       }
     }
+    let retried = false;
     const onMessage = (e: MessageEvent) => {
       const m = e.data as { type?: string; url?: string };
-      if (!savedUrl || m?.url !== savedUrl) return;
+      if (!savedUrlRef.current || m?.url !== savedUrlRef.current) return;
       if (m.type === "live" || m.type === "unknown") goLive();
-      if (m.type === "offline") setNotice((n) => n && { ...n, offline: true, updating: false });
+      if (m.type === "offline") {
+        // The network failed once while the phone says it's online (a dropped connection on a weak
+        // signal): try again shortly instead of staying on the saved copy until "online" fires.
+        if (navigator.onLine && !retried) {
+          retried = true;
+          setTimeout(() => { if (savedUrlRef.current) goLive(); }, 3000);
+        } else {
+          setNotice((n) => n && { ...n, offline: true, updating: false });
+        }
+      }
     };
     const onOffline = () => setNotice((n) => n ?? { offline: true, at: null });
     const onOnline = () => {
-      if (savedUrl) goLive();
+      if (savedUrlRef.current) goLive();
       else {
         setNotice(null);
         router.refresh();

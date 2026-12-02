@@ -28,16 +28,28 @@ const signal = (on) => new Promise((done) => {
     const up = net.connect(Number(TARGET.port || 80), TARGET.hostname);
     sockets.add(c).add(up);
     c.pipe(up);
-    let last = 0;
-    up.on("data", (d) => {
-      const at = Math.max(Date.now(), wakeAt, last);
-      last = at;
-      if (at <= Date.now()) c.write(d);
-      else setTimeout(() => !c.destroyed && c.write(d), at - Date.now());
-    });
+    // The server's answer is held in one queue and passed on in order once it's "awake" (separate
+    // timers firing in the same millisecond can run out of order and scramble the answer). The
+    // browser's side closes only after the queue is empty, or a held answer would be cut off.
+    const queue = [];
+    let timer = null;
+    let upDone = false;
     const end = () => { c.destroy(); up.destroy(); };
+    const flush = () => {
+      timer = null;
+      if (Date.now() < wakeAt) { timer = setTimeout(flush, wakeAt - Date.now()); return; }
+      while (queue.length && !c.destroyed) c.write(queue.shift());
+      if (upDone) end();
+    };
+    up.on("data", (d) => {
+      queue.push(d);
+      if (!timer) flush();
+    });
     c.on("error", end).on("close", end);
-    up.on("error", end).on("close", end);
+    up.on("error", end).on("close", () => {
+      upDone = true;
+      if (!timer) flush();
+    });
   }).listen(PORT, "127.0.0.1", () => done());
 });
 await signal(true);

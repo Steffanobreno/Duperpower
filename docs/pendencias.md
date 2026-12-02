@@ -132,6 +132,25 @@ Design: `docs/superpowers/specs/2026-11-24-repetir-pagamento-pets-design.md`.
 - [ ] **Netlify → Deploys:** confirmar que o deploy do PR #9 terminou **verde**.
 - [ ] Abrir Reports em 24/11: só os valores e as gorjetas das visitas daquele dia.
 
+## ⏳ Pronto, esperando "pode publicar": app mais rápido e sem voltar para formulários (#10: #11, #12 e #13) (2026-12-03)
+Especificação: issue #10 no GitHub, dividida em #11, #12, #13 e #14. Três agentes trabalharam em paralelo; o visual (#14) vem depois.
+- **#11 Voltar depois de terminar uma tarefa:** depois de salvar um cliente ou um pet, marcar uma visita, editar serviços, remarcar, repetir, salvar ajustes ou pôr na lista de espera, a ← e o voltar do celular levam para onde a tarefa começou, nunca para o formulário já salvo. A visita recém-marcada e o resultado do Repeat ganham "Back to Today".
+- **#12 Raça em todo lugar:** a lista de raças aparece no iPhone ao editar o pet, ao adicionar um pet e no cliente novo, e o agendamento online usa o mesmo campo. Basta parte do nome. As raças da empresa aparecem primeiro, e qualquer texto pode ser salvo. O cliente novo também passou a salvar a raça.
+- **#13 Abrir o app na hora:**
+  - Espera de 1,2 s pela rede, em vez de 4 s.
+  - A cópia salva aparece só com rede lenta ou sem rede, marcada com o horário e utilizável, e é trocada pela tela ao vivo sem recarregar.
+  - A tela Hoje faz menos idas ao banco (cerca de 520 ms → 145 ms no teste).
+  - O código das visitas salvas para o modo sem internet agora é guardado de fato; antes, um erro impedia isso.
+- **Ajustes na junção:**
+  - A troca da cópia salva pela tela ao vivo às vezes não acontecia: a marca de "cópia salva" se perdia quando o código rodava de novo. Agora fica guardada.
+  - Se a busca da tela ao vivo falha uma vez com o celular online, o app tenta de novo depois de 3 s, em vez de ficar na cópia salva.
+  - O retransmissor do teste `offline` embaralhava e cortava respostas atrasadas. Corrigido: o teste passou 5 vezes seguidas.
+  - O teste `breed-field` agora espera o histórico assentar depois de salvar.
+- **Testes:**
+  - Bateria isolada na junção: 65 passaram. app-open, offline e remove-client passaram rodados do jeito certo (produção, ou depois do booking).
+  - Build de produção ok. Em produção passaram: offline (5×), app-open, back-after-tasks, breed-field, paid-screen, pending e today-map.
+- [ ] Dizer **"pode publicar"**, ou esperar o visual (#14) para publicar tudo junto.
+
 ## ⏳ Pronto, esperando "pode publicar": código de embutir o agendamento no site (2026-12-02)
 - O agendamento ficava cortado embaixo dentro do woofersdogspa.com. Resolvido no próprio site, pelo Lovable: o quadro ocupa a tela abaixo do menu e nada fica fixo no pé da tela. O dono testou no celular e funcionou.
 - Em **Ajustes → Agendamento online**, o código "Or embed it inside a page of your site" passou a usar esse formato:

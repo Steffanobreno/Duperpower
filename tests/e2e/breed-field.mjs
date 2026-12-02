@@ -35,6 +35,12 @@ await page.fill('input[name="email"]', "owner@example.com");
 await page.fill('input[name="password"]', "correct horse battery");
 await page.click('button[type="submit"]');
 await page.waitForURL(/\/today/);
+// After a save the app steps the history back to where the task started (a few ms later): let it
+// finish before going elsewhere, as a person always does.
+const settle = async () => {
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(300);
+};
 
 const breed = () => page.getByRole("combobox", { name: "Breed" });
 const list = () => page.getByRole("listbox");
@@ -73,6 +79,7 @@ await shot("BF01-edit-pet-list");
 await pick("Maltese x Yorkie");
 await page.getByRole("button", { name: "Save pet" }).tap();
 await page.waitForURL(new RegExp(`/clients/${maria.id}$`));
+await settle();
 if ((await savedBreed("Biscuit")) !== "Maltese x Yorkie") fail(`Biscuit's breed not saved: ${await savedBreed("Biscuit")}`);
 step("edit pet: \"malt\" lists the business's breeds first, picked one is saved");
 
@@ -83,6 +90,7 @@ if ((await breed().inputValue()) !== "Maltese x Yorkie") fail("the saved breed s
 await breed().fill("Shelter mix, part terrier");
 await page.getByRole("button", { name: "Save pet" }).tap();
 await page.waitForURL(new RegExp(`/clients/${maria.id}$`));
+await settle();
 if ((await savedBreed("Biscuit")) !== "Shelter mix, part terrier") fail("free text breed not saved");
 step("edit pet: a breed that isn't on the list still saves");
 
@@ -97,6 +105,7 @@ await page.getByText("Most Goldendoodles are Large or X-Large.").waitFor();
 await shot("BF02-add-pet");
 await page.getByRole("button", { name: "Save pet" }).tap();
 await page.waitForURL(new RegExp(`/clients/${maria.id}$`));
+await settle();
 if ((await savedBreed("Teddy")) !== "Goldendoodle") fail(`Teddy's breed not saved: ${await savedBreed("Teddy")}`);
 step("add pet: \"doodle\" matches inside words, Goldendoodle hints Large/X-Large and is saved");
 
@@ -112,6 +121,7 @@ await shot("BF03-new-client");
 await pick("Maltichon");
 await page.getByRole("button", { name: "Save client and pet" }).tap();
 await page.waitForURL(/\/clients\/[0-9a-f-]+$/);
+await settle();
 await page.getByRole("link", { name: /Mochi/ }).first().waitFor();
 if ((await savedBreed("Mochi")) !== "Maltichon") fail(`Mochi's breed not saved: ${await savedBreed("Mochi")}`);
 step("new client: the pet's breed picked from the list and saved");
