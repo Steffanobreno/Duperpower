@@ -4,6 +4,7 @@
 // Booking page: typing "1 Main" suggests addresses; picking one fills street, city and ZIP ·
 // the owner's client form does the same · Today shows driving times between stops.
 // Needs DATABASE_URL (to find the visit's day). Usage: node tests/e2e/google-maps.mjs [baseUrl] [screenshotDir]
+import { bookedVisit } from "./_visit.mjs";
 import { chromium } from "playwright";
 import postgres from "postgres";
 
@@ -118,7 +119,7 @@ step("Today: 10 min from home, 20 min back, 30 min driving in total; the Google 
     await sel.selectOption(await sel.locator("option", { hasText: "Bath - Medium" }).getAttribute("value"));
     await owner.getByLabel(/Send the confirmation/).uncheck();
     await owner.getByRole("button", { name: "Book appointment" }).click();
-    await owner.waitForURL(/\?booked=1/);
+    await bookedVisit(owner, BASE);
     ids.push(owner.url().split("/").pop().split("?")[0]);
   }
   await owner.goto(`${BASE}/today?date=${day}`);

@@ -2,6 +2,7 @@
 // Book a visit at 11:00 → Repeat → every 2 weeks, 3 times, the next visits at 2:00 PM → 2 more
 // visits at 14:00, this one still at 11:00 → reopening Repeat shows 2:00 PM.
 // Usage: node tests/e2e/repeat-time.mjs [baseUrl]
+import { bookedVisit } from "./_visit.mjs";
 import { chromium } from "playwright";
 import postgres from "postgres";
 
@@ -34,10 +35,10 @@ await page.getByLabel(/Send the confirmation/).uncheck();
 await page.getByRole("button", { name: "Book appointment" }).click();
 // The day may be outside the hours (a weekend): the warning window offers "Book anyway".
 await Promise.race([
-  page.waitForURL(/\?booked=1/),
+  page.waitForURL((u) => u.pathname === "/today" && !u.search),
   page.getByRole("button", { name: "Book anyway" }).click(),
 ]);
-await page.waitForURL(/\?booked=1/);
+await bookedVisit(page, BASE);
 const id = page.url().split("/").pop().split("?")[0];
 
 await page.getByRole("link", { name: /Repeat this appointment/ }).click();
@@ -53,7 +54,7 @@ if ((await list.getByText("2:00 PM").count()) !== 2) fail("the next two visits s
 await shot("RT01-repeat-time");
 step("Repeat every 2 weeks: the next visits' time can be changed (2:00 PM), shown in the list");
 await page.getByRole("button", { name: "Save and book 2 more" }).click();
-await page.getByText(/Booked 2 more visits/).waitFor();
+await page.waitForURL((u) => u.pathname === "/today" && !u.search); // saved: home with a toast
 const copies = await db`
   select to_char(start_at at time zone 'America/Los_Angeles', 'HH24:MI') as at from appointments
   where series_id = (select series_id from appointments where id = ${id}) and id <> ${id} order by start_at`;
@@ -62,7 +63,7 @@ const [own] = await db`select to_char(start_at at time zone 'America/Los_Angeles
 if (own.at !== "11:00") fail("this visit keeps its own time");
 step("the 2 more visits are booked at 2:00 PM; this visit stays at 11:00 AM");
 
-await page.getByRole("link", { name: "Done" }).click();
+await page.goto(`${BASE}/appointments/${id}`);
 await page.getByRole("link", { name: /Repeat appointment/ }).click();
 await page.waitForURL(/\/repeat$/);
 if ((await page.getByLabel("Time for the next visits").inputValue()) !== "14:00") fail("reopening Repeat should show 2:00 PM");

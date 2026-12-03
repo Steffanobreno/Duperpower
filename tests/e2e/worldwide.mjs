@@ -77,7 +77,7 @@ if (!(await page.getByRole("option", { name: "Small (30 cm or less)" }).count())
 await page.getByLabel("Pet name").fill("Bolinha");
 await page.getByLabel("Weight (kg)").fill("8,5");
 await page.getByRole("button", { name: "Save pet" }).click();
-await page.waitForURL(/\/clients\/[0-9a-f-]+$/);
+await page.waitForURL(/\/clients\/[0-9a-f-]+(\?saved=1)?$/);
 await page.getByText(/\(21\) 99876-5432/).first().waitFor();
 await page.getByRole("link", { name: /Bolinha/ }).first().click();
 await page.getByLabel("Weight (kg)").waitFor();

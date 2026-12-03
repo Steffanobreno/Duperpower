@@ -3,6 +3,7 @@
 // add a service after it was paid → the bill asks for the rest → collect it; a $0 visit finishes
 // without a charge; "pay later" leaves it unpaid.
 // Usage: node tests/e2e/finish-order.mjs [baseUrl] [screenshotDir]
+import { bookedVisit } from "./_visit.mjs";
 import { chromium } from "playwright";
 
 const BASE = process.argv[2] ?? "http://localhost:3000";
@@ -23,7 +24,7 @@ await page.click('button[type="submit"]');
 await page.waitForURL(/\/today/);
 await page.goto(`${BASE}/clients?q=Maria`);
 await page.getByRole("link", { name: /Maria/ }).first().click();
-await page.waitForURL(/\/clients\/[0-9a-f-]+$/);
+await page.waitForURL(/\/clients\/[0-9a-f-]+(\?saved=1)?$/);
 const clientId = page.url().split("/").pop();
 
 const d = new Date();
@@ -36,7 +37,7 @@ async function book(time) {
   const select = page.locator('select[name^="svc:"]');
   await select.selectOption(await select.locator("option", { hasText: "Bath - Medium" }).getAttribute("value"));
   await page.getByRole("button", { name: "Book appointment" }).click();
-  await page.waitForURL(/\?booked=1/);
+  await bookedVisit(page, BASE);
   return page.url().split("?")[0];
 }
 async function runTheDay() {
@@ -62,7 +63,7 @@ await setFirstPrice(120);
 const add = page.getByLabel("Add a service for Biscuit");
 await add.selectOption(await add.locator("option", { hasText: "De-shedding" }).getAttribute("value"));
 await page.getByRole("button", { name: "Save changes" }).click();
-await page.waitForURL(apptUrl);
+await page.waitForURL((u) => u.pathname === new URL(apptUrl).pathname);
 await page.getByRole("link", { name: /Collect payment \$165\.00/ }).click();
 await page.getByText("Biscuit").first().waitFor();
 await page.getByText("$120.00").first().waitFor();
@@ -83,7 +84,7 @@ await page.getByText(/This visit is paid/).waitFor();
 const add2 = page.getByLabel("Add a service for Biscuit");
 await add2.selectOption(await add2.locator("option", { hasText: "Nail painting" }).getAttribute("value"));
 await page.getByRole("button", { name: "Save changes" }).click();
-await page.waitForURL(apptUrl);
+await page.waitForURL((u) => u.pathname === new URL(apptUrl).pathname);
 await page.getByRole("link", { name: /Collect payment \$15\.00/ }).click();
 await page.getByRole("button", { name: "No tip" }).click();
 await page.getByRole("button", { name: "Zelle" }).click();

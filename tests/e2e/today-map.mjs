@@ -4,6 +4,7 @@
 // three cards; swiping the cards changes the highlighted pin; Contact shows Call and Text; the
 // card's next step moves the visit along; the List view still has the list.
 // Usage: node tests/e2e/today-map.mjs [baseUrl] [screenshotDir]
+import { bookedVisit } from "./_visit.mjs";
 import { chromium } from "playwright";
 import postgres from "postgres";
 
@@ -36,7 +37,7 @@ for (const time of ["13:00", "15:30"]) {
   await sel.selectOption(await sel.locator("option", { hasText: "Bath - Medium" }).getAttribute("value"));
   await page.getByLabel(/Send the confirmation/).uncheck();
   await page.getByRole("button", { name: "Book appointment" }).click();
-  await page.waitForURL(/\/appointments\/[0-9a-f-]+\?booked=1/);
+  await bookedVisit(page, BASE);
 }
 
 // Without a Google key the test server can't place addresses: give the day's visits the coordinates

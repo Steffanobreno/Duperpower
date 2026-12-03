@@ -24,7 +24,7 @@ await page.waitForURL(/\/today/);
 for (const name of ["Maria Lopez", "Ana Silva"]) {
   await page.goto(`${BASE}/clients?q=${encodeURIComponent(name.split(" ")[0])}`);
   await page.getByRole("link", { name: new RegExp(name) }).first().click();
-  await page.waitForURL(/\/clients\/[0-9a-f-]+$/);
+  await page.waitForURL(/\/clients\/[0-9a-f-]+(\?saved=1)?$/);
   await page.getByText("Remove client").click();
   await page.getByText(/can't be undone/).waitFor();
   await page.getByRole("button", { name: /forever/ }).click();

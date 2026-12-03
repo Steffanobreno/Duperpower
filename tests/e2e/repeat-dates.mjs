@@ -3,6 +3,7 @@
 // 2 more visits booked on exactly those days, same time → the visit says "On 3 chosen dates" →
 // reopening Repeat shows the two days picked.
 // Usage: node tests/e2e/repeat-dates.mjs [baseUrl] [screenshotDir]
+import { bookedVisit } from "./_visit.mjs";
 import { chromium } from "playwright";
 import postgres from "postgres";
 
@@ -34,10 +35,10 @@ await page.getByLabel(/Send the confirmation/).uncheck();
 await page.getByRole("button", { name: "Book appointment" }).click();
 // The day may be outside the hours (a weekend): the warning window offers "Book anyway".
 await Promise.race([
-  page.waitForURL(/\?booked=1/),
+  page.waitForURL((u) => u.pathname === "/today" && !u.search),
   page.getByRole("button", { name: "Book anyway" }).click(),
 ]);
-await page.waitForURL(/\?booked=1/);
+await bookedVisit(page, BASE);
 const id = page.url().split("/").pop().split("?")[0];
 
 await page.getByRole("link", { name: /Repeat this appointment/ }).click();
@@ -63,14 +64,14 @@ await page.getByLabel(`Time on ${short(picks[1])}`).selectOption("14:30");
 await page.getByText("2:30 PM", { exact: true }).last().waitFor();
 if (SHOTS) await page.screenshot({ path: `${SHOTS}/P01-repeat-pick-dates.png`, fullPage: true });
 await page.getByRole("button", { name: "Save and book 2 more" }).click();
-await page.getByText(/Booked 2 more visits: on 3 chosen dates/).waitFor();
+await page.waitForURL((u) => u.pathname === "/today" && !u.search); // saved: home with a toast
 const copies = await db`
   select to_char(start_at at time zone 'America/Los_Angeles', 'YYYY-MM-DD HH24:MI') as at from appointments
   where series_id = (select series_id from appointments where id = ${id}) and id <> ${id} order by start_at`;
 if (copies.map((c) => c.at).join() !== [`${picks[0]} 11:00`, `${picks[1]} 14:30`].join()) fail(`copies should be on the picked days and times: ${copies.map((c) => c.at)}`);
 step("Pick dates: two days next month, the second at 2:30 PM → 2 more visits on exactly those days and times");
 
-await page.getByRole("link", { name: "Done" }).click();
+await page.goto(`${BASE}/appointments/${id}`);
 await page.getByText("On 3 chosen dates · 2 more after this one").waitFor();
 await page.getByRole("link", { name: /Repeat appointment/ }).click();
 await page.getByRole("button", { name: `Remove ${short(picks[0])}` }).waitFor();

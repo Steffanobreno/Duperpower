@@ -32,7 +32,7 @@ await page.getByLabel("Pet name").fill("Biscotti");
 await page.getByLabel("Size").selectOption("medium");
 if (SHOTS) await page.screenshot({ path: `${SHOTS}/Q01-quick-add.png`, fullPage: true });
 await page.getByRole("button", { name: "Save client and pet" }).click();
-await page.waitForURL(/\/clients\/[0-9a-f-]+$/);
+await page.waitForURL(/\/clients\/[0-9a-f-]+(\?saved=1)?$/);
 await page.getByRole("link", { name: /Biscotti/ }).first().waitFor();
 step("client and pet on one screen → the client page with Biscotti");
 
