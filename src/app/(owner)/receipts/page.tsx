@@ -6,6 +6,7 @@ import { requirePermission } from "@/lib/auth";
 import { listReceipts } from "@/lib/data/receipts";
 import { addDaysYmd, dayLabel, isYmd, money, todayYmd, zonedToUtc } from "@/lib/format";
 import { ButtonLink, Empty, Page, PageHeader } from "@/components/ui";
+import { buttonClass } from "@/components/button-styles";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getOwnerI18n();
@@ -29,12 +30,12 @@ export default async function ReceiptsPage({ searchParams }: PageProps<"/receipt
         <form className="card grid grid-cols-[1fr_1fr_auto] items-end gap-2 p-3">
           <label className="text-xs font-semibold text-muted">{t("From")}<DateField name="from" defaultValue={from} /></label>
           <label className="text-xs font-semibold text-muted">{t("To")}<DateField name="to" defaultValue={to} /></label>
-          <button type="submit" className="rounded-xl bg-navy px-4 py-2.5 font-semibold text-white">{t("Show")}</button>
+          <button type="submit" className={buttonClass("primary")}>{t("Show")}</button>
         </form>
         <div className="flex items-center justify-between px-1 text-sm">
           <span className="font-semibold">{t("{n} receipt", { n: list.length })}{list.length === 1 ? "" : "s"} · {money(total)}</span>
           {list.length > 0 && (
-            <a href={`/receipts/pdf?from=${from}&to=${to}`} className="rounded-full bg-brand px-4 py-2 font-bold text-white">
+            <a href={`/receipts/pdf?from=${from}&to=${to}`} className={buttonClass("primary")}>
               {t("Download all (PDF)")}
             </a>
           )}

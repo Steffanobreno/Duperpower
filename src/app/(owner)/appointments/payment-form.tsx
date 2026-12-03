@@ -7,6 +7,7 @@ import { ArrowLeft, ChevronRight } from "@/components/icons";
 
 import { PAYMENT_METHODS } from "@/lib/payment-methods";
 import type { FormState } from "./actions";
+import { buttonClass } from "@/components/button-styles";
 
 // Taking payment in three short steps, like at the counter:
 // 1. tip (a percent of the services, a custom amount, or none);
@@ -79,7 +80,7 @@ export function PaymentForm({
                 <input autoFocus inputMode="decimal" aria-label={t("Tip amount")} value={customTip} onChange={(e) => setCustomTip(e.target.value)}
                   className="w-full bg-transparent py-3 font-bold outline-none" placeholder="0.00" />
               </label>
-              <button type="button" className="rounded-full bg-brand px-6 font-bold text-white" onClick={() => setStep("method")}>{t("Next")}</button>
+              <button type="button" className={buttonClass("primary", "px-6")} onClick={() => setStep("method")}>{t("Next")}</button>
             </div>
           )}
           <button type="button" className="block w-full py-3 text-center font-semibold text-muted" onClick={() => { setTip(0); setCustomTip(null); setStep("method"); }}>
@@ -151,7 +152,7 @@ export function PaymentForm({
           <textarea name="note" rows={3} placeholder={t("Description")} aria-label={t("Description")}
             className="card block w-full px-4 py-3 outline-none focus:border-brand" />
           <button type="submit" disabled={pending || charge <= 0}
-            className="block w-full rounded-full bg-brand py-4 text-lg font-bold text-white shadow-[0_6px_16px_rgb(11_31_58/0.3)] disabled:opacity-40">
+            className={buttonClass("primary", "w-full py-4 text-lg")}>
             {pending ? t("Saving…") : t("Charge {amount}", { amount: money(charge) })}
           </button>
         </div>

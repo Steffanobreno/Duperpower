@@ -8,6 +8,7 @@ import { pendingBefore, pendingIn, type PendingVisit } from "@/lib/data/pending"
 import { addDaysYmd, dayLabel, dayRangeUtc, isRealYmd, money, timeLabel, todayYmd, weekdayOf, ymd } from "@/lib/format";
 import { Card, Empty, Page, PageHeader } from "@/components/ui";
 import { setStatusAction } from "../appointments/actions";
+import { buttonClass } from "@/components/button-styles";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getOwnerI18n();
@@ -119,7 +120,7 @@ export default async function PendingPage({ searchParams }: PageProps<"/pending"
           <>
             {group(t("To close"), t("Over, but not marked done."), close, (v) => (
               <form action={setStatusAction.bind(null, v.id, "completed")}>
-                <button type="submit" className="shrink-0 rounded-xl bg-navy px-3 py-2 text-sm font-semibold text-white">{t("Mark done")}</button>
+                <button type="submit" className={buttonClass("primary", "shrink-0 !px-3 !py-2")}>{t("Mark done")}</button>
               </form>
             ))}
             {group(t("To collect"), t("Done, but no payment recorded."), collect, (v) => (
