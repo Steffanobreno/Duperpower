@@ -132,7 +132,31 @@ Design: `docs/superpowers/specs/2026-11-24-repetir-pagamento-pets-design.md`.
 - [ ] **Netlify → Deploys:** confirmar que o deploy do PR #9 terminou **verde**.
 - [ ] Abrir Reports em 24/11: só os valores e as gorjetas das visitas daquele dia.
 
-## ⏳ Pronto, esperando "pode publicar": app mais rápido e sem voltar para formulários (#10: #11, #12 e #13) (2026-12-03)
+## ⏳ Pronto, esperando "pode publicar": visual novo (#14), volta para Hoje (opção C) e pente fino nos formulários (2026-12-03)
+- **Visual (#14), aprovado pelo dono:**
+  - botões sólidos, sem degradê nem borda dourada;
+  - sem emojis nas telas nem nas mensagens padrão aos clientes (as mensagens que o dono salvou não mudam);
+  - textos mais diretos;
+  - cerca de 20 botões feitos à mão agora usam o estilo único.
+- **Volta para Hoje (opção C):**
+  - Marcar visita, remarcar, repetir, lista de espera e bloquear horário vão direto para Hoje, com aviso ("Visit booked"…).
+  - Editar cliente, pet e serviços mostra o resultado com o botão "Done", que leva para Hoje.
+  - Um Repeat com dias que não deu para marcar continua na tela, mostrando quais faltaram.
+- **Pente fino:**
+  - botões e campos com 44 px, o tamanho de dedo recomendado pela Apple, incluindo as setas ← do cabeçalho;
+  - o campo que recebe o foco não fica atrás da barra de baixo;
+  - corrigido um erro na tela de Ajustes da empresa (moeda repetida);
+  - Ajustes → Mensagens e Agendamento online carregam mais rápido;
+  - teste permanente `forms-audit`, que cobre 19 telas.
+- **Ajustes na junção:**
+  - A barra A–Z da lista de clientes ficou de fora da regra dos 44 px, senão as letras passariam da tela.
+  - Testes atualizados para os textos sem emoji (vaccines, visit-pets, report-export) e para a volta para Hoje (slice, _visit).
+- **Teste completo:**
+  - Bateria isolada: todos passaram (app-open e offline em produção; remove-client depois do booking).
+  - Build de produção ok. Em produção passaram: app-open, offline, back-after-tasks, breed-field, paid-screen, look, forms-audit e reports-by-visit.
+- [ ] Dizer **"pode publicar"**. Sai junto com #11, #12 e #13 (abaixo) e com o código de embutir.
+
+## ⏳ Pronto (sai junto): app mais rápido e sem voltar para formulários (#10: #11, #12 e #13) (2026-12-03)
 Especificação: issue #10 no GitHub, dividida em #11, #12, #13 e #14. Três agentes trabalharam em paralelo; o visual (#14) vem depois.
 - **#11 Voltar depois de terminar uma tarefa:** depois de salvar um cliente ou um pet, marcar uma visita, editar serviços, remarcar, repetir, salvar ajustes ou pôr na lista de espera, a ← e o voltar do celular levam para onde a tarefa começou, nunca para o formulário já salvo. A visita recém-marcada e o resultado do Repeat ganham "Back to Today".
 - **#12 Raça em todo lugar:** a lista de raças aparece no iPhone ao editar o pet, ao adicionar um pet e no cliente novo, e o agendamento online usa o mesmo campo. Basta parte do nome. As raças da empresa aparecem primeiro, e qualquer texto pode ser salvo. O cliente novo também passou a salvar a raça.

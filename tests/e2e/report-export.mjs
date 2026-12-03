@@ -48,10 +48,10 @@ const checkPdf = async (pdf, label) => {
 await page.goto(`${BASE}/reports?period=year`);
 await page.getByText("Collected", { exact: true }).first().waitFor();
 if (SHOTS) await page.screenshot({ path: `${SHOTS}/R01-reports-download.png` });
-const yPdf = await download("⬇ Download PDF");
+const yPdf = await download("Download PDF");
 if (!/^report-\d{4}-01-01-to-\d{4}-12-31\.pdf$/.test(yPdf.file)) fail(`unexpected PDF name ${yPdf.file}`);
 const pages = await checkPdf(yPdf.body, "This year");
-const yCsv = await download("⬇ Excel (CSV)");
+const yCsv = await download("Excel (CSV)");
 if (!yCsv.file.endsWith(".csv")) fail(`unexpected CSV name ${yCsv.file}`);
 checkCsv(yCsv.body, "This year");
 step(`This year: PDF (${pages} pages) and CSV with summary, methods, groomers, services, payments and visits`);
@@ -65,10 +65,10 @@ await page.locator('input[name="from"]').fill(from);
 await page.locator('input[name="to"]').fill(to);
 await page.getByRole("button", { name: "Show" }).click();
 await page.waitForURL(/from=/);
-const cCsv = await download("⬇ Excel (CSV)");
+const cCsv = await download("Excel (CSV)");
 if (cCsv.file !== `report-${from}-to-${to}.csv`) fail(`the custom CSV should cover ${from} to ${to}, got ${cCsv.file}`);
 checkCsv(cCsv.body, "custom");
-await checkPdf((await download("⬇ Download PDF")).body, "custom");
+await checkPdf((await download("Download PDF")).body, "custom");
 step("a custom period downloads the same files for the days typed");
 
 // Without a login there's nothing to download.

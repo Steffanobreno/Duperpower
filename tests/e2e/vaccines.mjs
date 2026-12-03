@@ -44,17 +44,17 @@ await page.locator("li", { hasText: "Bordetella" }).getByText("Expires soon").wa
 step("pet page: Rabies expired, Bordetella expires soon");
 
 await page.goto(clientUrl);
-await page.getByText(/💉 Rabies expired/).waitFor();
-await page.getByText(/💉 Bordetella expires/).waitFor();
+await page.getByText(/Rabies expired/).waitFor();
+await page.getByText(/Bordetella expires/).waitFor();
 step("client profile shows both warnings");
 
 await page.goto(`${BASE}/appointments/new?client=${clientUrl.split("/").pop()}`);
-await page.getByText(/💉 Rabies expired/).waitFor();
+await page.getByText(/Rabies expired/).waitFor();
 step("booking form warns on the pet");
 
 // VISIT_DATE: the day of the slice visit (the machine's "today" may differ).
 await page.goto(`${BASE}/today${process.env.VISIT_DATE ? `?date=${process.env.VISIT_DATE}` : ""}`);
-await page.getByText(/💉 .*Rabies expired/).waitFor();
+await page.getByText(/Rabies expired/).waitFor();
 await page.locator('a[href^="/appointments/"]:not([href*="new"])').first().click();
 await page.getByText(/Rabies expired .* ask for the new certificate/).waitFor();
 step("Today stop and the visit show the warning");
@@ -63,7 +63,7 @@ step("Today stop and the visit show the warning");
 await page.goto(petUrl);
 await add("Rabies", day(365));
 await page.goto(clientUrl);
-if (await page.getByText(/💉 Rabies/).count()) fail("renewed Rabies should clear the warning");
+if (await page.getByText(/Rabies (expired|expires)/).count()) fail("renewed Rabies should clear the warning");
 step("adding the renewed Rabies clears the warning");
 
 await page.goto(petUrl);
