@@ -39,7 +39,7 @@ export default async function OwnerLayout({ children }: LayoutProps<"/">) {
         : null;
   return (
     <I18nProvider lang={lang} messages={messages} region={staff.region}>
-     <div lang={lang} dir={dir} className="contents">
+     <div lang={lang} dir={dir} className="owner-app contents">
       {lock && <AppLock />}
       {planNote && staff.role === "owner" && (
         <a href="/billing" className="block bg-[#fdf3d7] px-4 py-2 text-center text-sm font-semibold text-[#7a5b0c]">{planNote} {t("Choose a plan")} ›</a>

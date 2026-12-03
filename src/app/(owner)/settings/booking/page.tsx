@@ -21,14 +21,14 @@ export default async function BookingSettingsPage() {
   const { t } = await getOwnerI18n();
   const staff = await requirePermission("settings");
   const rg = staff.region;
-  const [b] = await sql`
+  const appUrl = (process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
+  const bookUrl = `${appUrl}/book/${staff.bookingSlug}`;
+  const [[b], svg, logo] = await Promise.all([
+   sql`
     select online_booking_enabled, max_drive_minutes,
            service_radius_miles::float8 as service_radius_miles, min_notice_hours, booking_days_ahead,
            cancellation_hours, start_zip, slot_minutes, auto_accept, name
-    from businesses where id = ${staff.businessId}`;
-  const appUrl = (process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
-  const bookUrl = `${appUrl}/book/${staff.bookingSlug}`;
-  const [svg, logo] = await Promise.all([
+    from businesses where id = ${staff.businessId}`,
     QRCode.toString(bookUrl, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#0b1f3a", light: "#ffffff" } }),
     logoUrl(staff.businessId),
   ]);
