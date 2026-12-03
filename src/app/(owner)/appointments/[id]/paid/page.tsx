@@ -48,7 +48,7 @@ export default async function PaidPage({ params, searchParams }: PageProps<"/app
           {invoice.tip_cents > 0 && <p className="text-sm text-muted">{t("incl. {money} tip", { money: money(invoice.tip_cents) })}</p>}
           <p className="text-sm text-muted">{[fullName(c), appt.pets.map((p) => p.name).join(" & "), methods].filter(Boolean).join(" · ")}</p>
         </section>
-        <Notice kind="success">{t("Order finished · Paid in full. Thank you!")}</Notice>
+        <Notice kind="success">{t("Order finished · Paid in full")}</Notice>
 
         <nav aria-label={t("What's next")} className="grid grid-cols-2 gap-2">
           <Link href={`/calendar?view=day&date=${nextDate}&pick=book&client=${c.id}`} className={tile}>

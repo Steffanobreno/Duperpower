@@ -73,7 +73,7 @@ step("at checkout the price changed to $120 and De-shedding was added: $165 to c
 await page.getByRole("button", { name: "No tip" }).click();
 await page.getByRole("button", { name: "Check out with Cash" }).click();
 await page.getByRole("button", { name: "Charge $165.00" }).click();
-await page.getByText("Order finished · Paid in full. Thank you!").waitFor();
+await page.getByText("Order finished · Paid in full").waitFor();
 await shot("F02-order-finished");
 step("collected $165 in cash: order finished");
 
@@ -89,7 +89,7 @@ await page.getByRole("link", { name: /Collect payment \$15\.00/ }).click();
 await page.getByRole("button", { name: "No tip" }).click();
 await page.getByRole("button", { name: "Zelle" }).click();
 await page.getByRole("button", { name: "Charge $15.00" }).click();
-await page.getByText("Order finished · Paid in full. Thank you!").waitFor();
+await page.getByText("Order finished · Paid in full").waitFor();
 step("added Nail painting after paying: collected the extra $15 by Zelle");
 
 // 4. A free visit finishes without a charge.
@@ -100,7 +100,7 @@ await page.getByRole("button", { name: "Save changes" }).click();
 await page.waitForURL(freeUrl);
 await runTheDay();
 await page.getByRole("button", { name: "Finish order (nothing to charge)" }).click();
-await page.getByText("Order finished · Paid in full. Thank you!").waitFor();
+await page.getByText("Order finished · Paid in full").waitFor();
 step("a $0 visit finishes with no charge");
 
 // 5. Pay later leaves it unpaid.

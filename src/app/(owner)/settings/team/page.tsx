@@ -45,7 +45,7 @@ export default async function TeamPage() {
         <Card className="space-y-3">
           <h2 className="font-bold">{t("Add a groomer")}</h2>
           <p className="text-sm text-muted">
-            {t("Each groomer gets their own color and their own route on Today. When booking, you choose who does the visit. They start with your working hours.")}
+            {t("Each groomer has their own color and route on Today. You choose who does each visit when booking.")}
           </p>
           <GroomerForm action={addGroomerAction} colors={GROOMER_COLORS} submit={t("Add groomer")} />
         </Card>
@@ -67,7 +67,7 @@ export default async function TeamPage() {
           ))}
         </ul>
         <p className="px-1 text-xs text-muted">
-          {t("Give someone a login on their page to let them log in on their own phone. Online booking requests come to you, and you can assign them to anyone.")}
+          {t("A login lets someone use the app on their own phone. Online requests come to you; you can assign them to anyone.")}
         </p>
       </Page>
     </>

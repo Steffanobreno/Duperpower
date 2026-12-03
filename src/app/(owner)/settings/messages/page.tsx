@@ -85,7 +85,7 @@ export default async function MessagesSettingsPage() {
         <Card className="space-y-3">
           <h2 className="font-bold">{tr("Texts from your iPhone")}</h2>
           <p className="text-sm text-muted">
-            {tr("Texts go out from your own number. An automation in the Shortcuts app opens this link and sends what it gets. The setup steps are in the guide.")}
+            {tr("Texts go out from your own number through a Shortcuts automation. The setup steps are in the guide.")}
           </p>
           <CopyField label={tr("Link for the Shortcut")} value={outbox} />
           <p className="text-sm">
