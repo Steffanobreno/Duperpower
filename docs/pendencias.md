@@ -132,7 +132,7 @@ Design: `docs/superpowers/specs/2026-11-24-repetir-pagamento-pets-design.md`.
 - [ ] **Netlify → Deploys:** confirmar que o deploy do PR #9 terminou **verde**.
 - [ ] Abrir Reports em 24/11: só os valores e as gorjetas das visitas daquele dia.
 
-## ⏳ Pronto, esperando "pode publicar": visual novo (#14), volta para Hoje (opção C) e pente fino nos formulários (2026-12-03)
+## 🆕 Publicado em 2026-12-03: visual novo (#14), volta para Hoje (opção C) e pente fino nos formulários
 - **Visual (#14), aprovado pelo dono:**
   - botões sólidos, sem degradê nem borda dourada;
   - sem emojis nas telas nem nas mensagens padrão aos clientes (as mensagens que o dono salvou não mudam);
@@ -154,9 +154,10 @@ Design: `docs/superpowers/specs/2026-11-24-repetir-pagamento-pets-design.md`.
 - **Teste completo:**
   - Bateria isolada: todos passaram (app-open e offline em produção; remove-client depois do booking).
   - Build de produção ok. Em produção passaram: app-open, offline, back-after-tasks, breed-field, paid-screen, look, forms-audit e reports-by-visit.
-- [ ] Dizer **"pode publicar"**. Sai junto com #11, #12 e #13 (abaixo) e com o código de embutir.
+- [ ] **Netlify → Deploys:** confirmar que o deploy terminou **verde**.
+- [ ] No iPhone: marcar uma visita (vai para Hoje com aviso), editar um pet (lista de raças), fechar e reabrir o app (abre rápido).
 
-## ⏳ Pronto (sai junto): app mais rápido e sem voltar para formulários (#10: #11, #12 e #13) (2026-12-03)
+## 🆕 Publicado em 2026-12-03: app mais rápido e sem voltar para formulários (#10: #11, #12 e #13) (2026-12-03)
 Especificação: issue #10 no GitHub, dividida em #11, #12, #13 e #14. Três agentes trabalharam em paralelo; o visual (#14) vem depois.
 - **#11 Voltar depois de terminar uma tarefa:** depois de salvar um cliente ou um pet, marcar uma visita, editar serviços, remarcar, repetir, salvar ajustes ou pôr na lista de espera, a ← e o voltar do celular levam para onde a tarefa começou, nunca para o formulário já salvo. A visita recém-marcada e o resultado do Repeat ganham "Back to Today".
 - **#12 Raça em todo lugar:** a lista de raças aparece no iPhone ao editar o pet, ao adicionar um pet e no cliente novo, e o agendamento online usa o mesmo campo. Basta parte do nome. As raças da empresa aparecem primeiro, e qualquer texto pode ser salvo. O cliente novo também passou a salvar a raça.
@@ -175,7 +176,7 @@ Especificação: issue #10 no GitHub, dividida em #11, #12, #13 e #14. Três age
   - Build de produção ok. Em produção passaram: offline (5×), app-open, back-after-tasks, breed-field, paid-screen, pending e today-map.
 - [ ] Dizer **"pode publicar"**, ou esperar o visual (#14) para publicar tudo junto.
 
-## ⏳ Pronto, esperando "pode publicar": código de embutir o agendamento no site (2026-12-02)
+## 🆕 Publicado em 2026-12-03: código de embutir o agendamento no site
 - O agendamento ficava cortado embaixo dentro do woofersdogspa.com. Resolvido no próprio site, pelo Lovable: o quadro ocupa a tela abaixo do menu e nada fica fixo no pé da tela. O dono testou no celular e funcionou.
 - Em **Ajustes → Agendamento online**, o código "Or embed it inside a page of your site" passou a usar esse formato:
   - `?embed=1`, que tira o cabeçalho e o rodapé do app. Antes faltava;
