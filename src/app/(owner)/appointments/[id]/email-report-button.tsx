@@ -1,6 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
 import { emailReportCard } from "../report-actions";
+import { buttonClass } from "@/components/button-styles";
 
 /** "Send by email" for the report card; the error (if any) shows under the button. */
 export function EmailReportButton({ appointmentId, label, disabledReason, errors }: {
@@ -18,7 +19,7 @@ export function EmailReportButton({ appointmentId, label, disabledReason, errors
           const r = await emailReportCard(appointmentId);
           setError("error" in r ? (errors[r.error] ?? r.error) : null);
         })}
-        className="w-full rounded-full border-2 border-brand py-2.5 text-brand disabled:opacity-50">
+        className={buttonClass("secondary", "w-full")}>
         {label}
       </button>
       {disabledReason && <p id={`rc-${appointmentId}`} className="text-center text-xs text-muted">{disabledReason}</p>}

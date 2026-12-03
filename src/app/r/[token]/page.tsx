@@ -9,6 +9,7 @@ import { ShareReceiptButton } from "@/components/share-receipt";
 import { safeReferralCode } from "@/lib/discounts";
 import { getI18n } from "@/lib/i18n/server";
 import { LOCALES } from "@/lib/i18n";
+import { buttonClass } from "@/components/button-styles";
 
 export const metadata: Metadata = { title: "Your receipt", robots: { index: false } };
 
@@ -27,11 +28,11 @@ export default async function ClientReceiptPage({ params, searchParams }: PagePr
       <StepCard>
         <ReceiptView r={r} t={t} locale={LOCALES[lang]} />
         <div className="mt-6 grid grid-cols-2 gap-2">
-          <a href={`/r/${token}/pdf?download=1`} className="rounded-full border-2 border-brand py-3 text-center font-bold text-brand">
+          <a href={`/r/${token}/pdf?download=1`} className={buttonClass("secondary", "py-3")}>
             {t("Download PDF")}
           </a>
           <ShareReceiptButton pdfUrl={`/r/${token}/pdf`} fileName={`receipt-${r.number}.pdf`} busyLabel={t("Preparing…")}
-            className="rounded-full bg-brand py-3 text-center font-bold text-white">
+            className={buttonClass("primary", "py-3")}>
             {t("Share")}
           </ShareReceiptButton>
         </div>

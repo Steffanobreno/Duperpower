@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 // The texts to start from: the business's own "finish booking" message, or an apology for a
 // booking page that didn't work.
-const SORRY = "Hi {client}! This is {business} 🐾 Sorry: our booking page had a problem on the last step that kept the Submit button from working. It's fixed now! You can finish booking {pet}'s visit here: {booking_url} Or just reply with a day and time that works for you and we'll book it. Thanks for your patience!";
+const SORRY = "Hi {client}! This is {business}. Sorry: our booking page had a problem on the last step that kept the Submit button from working. It's fixed now! You can finish booking {pet}'s visit here: {booking_url} Or just reply with a day and time that works for you and we'll book it. Thanks for your patience!";
 
 export default async function SendAllPage() {
   const { t } = await getOwnerI18n();
@@ -40,7 +40,7 @@ export default async function SendAllPage() {
               email: !!p.email,
             }))}
             withEmail={emailConfigured() ? people.filter((p) => p.email).length : 0}
-            finish={tpl?.body ?? "Hi {client}! Looks like you didn't get to finish booking {pet}'s visit with {business}. Pick a time here: {booking_url} 🐾"}
+            finish={tpl?.body ?? "Hi {client}! Looks like you didn't get to finish booking {pet}'s visit with {business}. Pick a time here: {booking_url}"}
             sorry={SORRY}
             subject={tpl?.email_subject ?? "{business}"}
           />

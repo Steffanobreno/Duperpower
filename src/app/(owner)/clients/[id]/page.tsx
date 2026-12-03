@@ -74,6 +74,10 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/c
         action={<ButtonLink kind="secondary" href={`/clients/${id}/edit`}>{t("Edit")}</ButtonLink>}
       />
       <Page>
+        {/* After saving the client or a pet: Done goes home (replacing this screen). */}
+        {sp.saved === "1" && (
+          <Link href="/today" replace className="block rounded-xl bg-brand py-3.5 text-center font-semibold text-on-brand">{t("Done")}</Link>
+        )}
         <div className="card px-4 pb-4 pt-5">
           <div className="flex items-center gap-4">
             <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-navy text-xl font-bold text-white">
@@ -226,7 +230,7 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/c
           </div>
           {passed.length > 0 && (
             <p className="px-1 text-sm text-muted">
-              {t("In memory 🌈")}{" "}
+              {t("In memory")}{" "}
               {passed.map((p, i) => (
                 <span key={p.id}>{i > 0 && ", "}<Link href={`/clients/${id}/pets/${p.id}`} className="underline">{p.name}</Link></span>
               ))}
@@ -247,7 +251,7 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/c
                         <div className="mt-1 flex flex-wrap gap-1"><PetCodeChips codes={codes.get(p.id)} /><TagChips tags={p.behavior_tags} /></div>
                       )}
                       {vaccines.filter((v) => v.pet_id === p.id).map((v) => (
-                        <div key={v.name} className={`text-xs font-semibold ${v.expired ? "text-danger" : "text-warn"}`}>💉 {alertText(v)}</div>
+                        <div key={v.name} className={`text-xs font-semibold ${v.expired ? "text-danger" : "text-warn"}`}>{alertText(v)}</div>
                       ))}
                       {p.behavior && <div className="mt-1 text-sm text-warn">{p.behavior}</div>}
                       {ownPriceCount(p.id) > 0 && (

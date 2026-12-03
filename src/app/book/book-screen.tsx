@@ -11,6 +11,7 @@ import { logoUrl } from "@/lib/business-logo";
 import { safeReferralCode } from "@/lib/discounts";
 import { getStaff } from "@/lib/auth";
 import { regionForPage } from "@/lib/region-server";
+import { extraBreeds } from "@/lib/data/options";
 
 /** The booking page of one business (/book/<slug>), or of the first one (/book). */
 export async function BookScreen({ slug, query }: { slug: string | null; query: Record<string, string | string[] | undefined> }) {
@@ -20,7 +21,7 @@ export async function BookScreen({ slug, query }: { slug: string | null; query: 
   const [services, agreement, { lang, messages, t }, logo] = await Promise.all([
     onlineServices(b.id), activeAgreement(b.id), getI18n(langParam), logoUrl(b.id),
   ]);
-  const [viewer, referralCode] = await Promise.all([getStaff(), safeReferralCode(b.id)]);
+  const [viewer, referralCode, breeds] = await Promise.all([getStaff(), safeReferralCode(b.id), extraBreeds(b.id)]);
   const region = regionForPage(b, lang);
   const phone = phoneLabel(b.phone);
   return (
@@ -39,6 +40,7 @@ export async function BookScreen({ slug, query }: { slug: string | null; query: 
             agreementVersion={agreement?.version ?? null}
             slug={slug}
             groomers={b.groomers}
+            breeds={breeds}
             preferredDate={isYmd(preferredDate) ? preferredDate : null}
             initialPhone={typeof resumePhone !== "string" ? "" : b.country === "US" ? resumePhone.replace(/\D/g, "").slice(-10) : resumePhone.replace(/[^\d+]/g, "").slice(0, 16)}
           />

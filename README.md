@@ -16,6 +16,19 @@ npm run dev                     # http://localhost:3000 → create the owner log
 Checks: `npm run typecheck`, `npm run lint`, `npm run test:e2e` (needs the dev server and a
 fresh database).
 
+Each test in `tests/e2e/` says in its header what it needs. Run each on a fresh database right
+after `slice.mjs` (tests change the data: one changes the owner's password, one locks the login
+with wrong tries). A few need more:
+- `app-open.mjs` and `offline.mjs`: a production build (`npm run build && npm start`). The dev
+  server never prefetches, and it blocks its own files when opened from another address (the
+  offline test's relay on 127.0.0.1:3099).
+- `remove-client.mjs`: after `booking.mjs` too (Ana Silva comes from it).
+- `report-card.mjs`: after `grooms.mjs`.
+- Email tests (`abandoned-send-all`, `lifecycle`, `password-reset`, `receipts`): a local mail
+  catcher (`SMTP_HOST`/`SMTP_PORT` on the server, its folder as `MAIL_DIR`).
+- `billing`, `discounts`, `email-provider`, `google-maps`, `marketing`, `nearby`, `team-backup`,
+  `repeat`: their fake servers or setup, as their headers say.
+
 ## Environment
 
 | variable | needed | what for |

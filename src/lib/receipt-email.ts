@@ -22,7 +22,7 @@ export async function emailReceipt(businessId: string, invoiceId: string, { only
   const pets = r.pets.map((p) => p.name).filter(Boolean).join(" & ");
   const paidWith = [...new Set(r.payments.map((p) => p.method))].join(" + ");
   const text = [
-    `Hi ${firstName}! Thank you for choosing ${r.business.name}${pets ? ` for ${pets}` : ""}. 🐾`,
+    `Hi ${firstName}! Thank you for choosing ${r.business.name}${pets ? ` for ${pets}` : ""}.`,
     "",
     `Receipt #${r.number}: ${m(r.paid)} paid${paidWith ? ` by ${paidWith}` : ""}${r.tips ? ` (incl. ${m(r.tips)} tip)` : ""}.`,
     r.total > r.paid ? `Balance due: ${m(r.total - r.paid)}.` : "",

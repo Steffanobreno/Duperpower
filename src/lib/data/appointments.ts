@@ -76,6 +76,16 @@ export function listRange(staff: StaffContext, fromDate: string, days: number) {
   );
 }
 
+/** Just when, whose and what state, for the dots on Today's dates (no clients, pets or prices to gather). */
+export function listDots(staff: StaffContext, fromDate: string, days: number) {
+  return sql<{ start_at: Date; staff_id: string; status: string }[]>`
+    select a.start_at, a.staff_id, a.status from appointments a
+    where a.business_id = ${staff.businessId}
+      and a.start_at >= ${dayRangeUtc(fromDate, staff.timezone).start}
+      and a.start_at < ${dayRangeUtc(addDaysYmd(fromDate, days - 1), staff.timezone).end}
+      and a.status not in ('declined', 'waitlist')`;
+}
+
 export type AppointmentDetail = {
   id: string;
   start_at: Date;

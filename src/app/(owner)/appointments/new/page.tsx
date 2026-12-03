@@ -1,3 +1,4 @@
+import { Calendar } from "@/components/icons";
 import { msg } from "@/lib/i18n";
 import { getOwnerI18n } from "@/lib/i18n/server";
 import type { Metadata } from "next";
@@ -116,7 +117,7 @@ export default async function NewAppointmentPage({ searchParams }: PageProps<"/a
         </div>
         {nearby.length > 0 && pets.length > 0 && (
           <section className="card space-y-1 border-success bg-success-soft px-4 py-3">
-            <h2 className="text-sm font-bold text-success">{t("🚐 You're already near {first_name} on", { first_name: client.first_name })}</h2>
+            <h2 className="text-sm font-bold text-success">{t("You're already near {first_name} on", { first_name: client.first_name })}</h2>
             <ul className="divide-y divide-success/20 text-sm">
               {nearby.map((n) => (
                 <li key={n.date}>
@@ -137,7 +138,7 @@ export default async function NewAppointmentPage({ searchParams }: PageProps<"/a
         {pets.length > 0 && (
           <Link href={`/calendar?view=day&date=${date}&pick=book&client=${client.id}`}
             className="card flex items-center gap-3 px-4 py-3 font-semibold text-brand">
-            <span aria-hidden>📅</span>
+            <Calendar size={18} />
             <span className="flex-1">{t("Pick the day and time on the calendar")}</span>
             <span aria-hidden>›</span>
           </Link>

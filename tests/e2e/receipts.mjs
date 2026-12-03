@@ -3,6 +3,7 @@
 // Finishing an order emails the receipt with the PDF → the client's receipt page and PDF →
 // "Email again" → the receipt generator → the receipts list and the all-receipts PDF.
 // Usage: MAIL_DIR=/path node tests/e2e/receipts.mjs [baseUrl] [screenshotDir]
+import { bookedVisit } from "./_visit.mjs";
 import { readdirSync, readFileSync } from "node:fs";
 import { chromium } from "playwright";
 import { PDFDocument } from "pdf-lib";
@@ -30,14 +31,14 @@ await page.click('button[type="submit"]');
 await page.waitForURL(/\/today/);
 await page.goto(`${BASE}/clients?q=Maria`);
 await page.getByRole("link", { name: /Maria/ }).first().click();
-await page.waitForURL(/\/clients\/[0-9a-f-]+$/);
+await page.waitForURL(/\/clients\/[0-9a-f-]+(\?saved=1)?$/);
 const clientId = page.url().split("/").pop();
 
 // Maria gets an email address.
 await page.goto(`${BASE}/clients/${clientId}/edit`);
 await page.fill('input[name="email"]', "maria@example.com");
 await page.locator('button[type="submit"]').first().click();
-await page.waitForURL(new RegExp(`/clients/${clientId}$`));
+await page.waitForURL(new RegExp(`/clients/${clientId}(\\?saved=1)?$`));
 
 // Finish an order paid in full: the receipt goes out by email, with the PDF.
 const before = mails().length;
@@ -48,7 +49,7 @@ await page.goto(`${BASE}/appointments/new?client=${clientId}&date=${d.toISOStrin
 const select = page.locator('select[name^="svc:"]');
 await select.selectOption(await select.locator("option", { hasText: "Bath - Medium" }).getAttribute("value"));
 await page.getByRole("button", { name: "Book appointment" }).click();
-await page.waitForURL(/\?booked=1/);
+await bookedVisit(page, BASE);
 for (const label of ["I'm on the way", "Check in", "Finish order"]) {
   await page.getByRole("button", { name: label }).click();
   await page.waitForLoadState("networkidle");
@@ -56,7 +57,7 @@ for (const label of ["I'm on the way", "Check in", "Finish order"]) {
 await page.getByRole("button", { name: "$21.80 (20%)" }).click();
 await page.getByRole("button", { name: "Venmo" }).click();
 await page.getByRole("button", { name: "Charge $130.80" }).click();
-await page.getByText("Order finished · Paid in full. Thank you!").waitFor();
+await page.getByText("Order finished · Paid in full").waitFor();
 // The email goes out right after the payment, without holding up the screen.
 await page.getByText(/(Emailed|Sending) to maria@example\.com/).waitFor();
 for (let i = 0; i < 20 && !(await page.getByText(/Emailed to maria@example\.com/).count()); i++) {

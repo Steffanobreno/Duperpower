@@ -132,11 +132,73 @@ Design: `docs/superpowers/specs/2026-11-24-repetir-pagamento-pets-design.md`.
 - [ ] **Netlify → Deploys:** confirmar que o deploy do PR #9 terminou **verde**.
 - [ ] Abrir Reports em 24/11: só os valores e as gorjetas das visitas daquele dia.
 
+## 🆕 Publicado em 2026-12-03: visual novo (#14), volta para Hoje (opção C) e pente fino nos formulários
+- **Visual (#14), aprovado pelo dono:**
+  - botões sólidos, sem degradê nem borda dourada;
+  - sem emojis nas telas nem nas mensagens padrão aos clientes (as mensagens que o dono salvou não mudam);
+  - textos mais diretos;
+  - cerca de 20 botões feitos à mão agora usam o estilo único.
+- **Volta para Hoje (opção C):**
+  - Marcar visita, remarcar, repetir, lista de espera e bloquear horário vão direto para Hoje, com aviso ("Visit booked"…).
+  - Editar cliente, pet e serviços mostra o resultado com o botão "Done", que leva para Hoje.
+  - Um Repeat com dias que não deu para marcar continua na tela, mostrando quais faltaram.
+- **Pente fino:**
+  - botões e campos com 44 px, o tamanho de dedo recomendado pela Apple, incluindo as setas ← do cabeçalho;
+  - o campo que recebe o foco não fica atrás da barra de baixo;
+  - corrigido um erro na tela de Ajustes da empresa (moeda repetida);
+  - Ajustes → Mensagens e Agendamento online carregam mais rápido;
+  - teste permanente `forms-audit`, que cobre 19 telas.
+- **Ajustes na junção:**
+  - A barra A–Z da lista de clientes ficou de fora da regra dos 44 px, senão as letras passariam da tela.
+  - Testes atualizados para os textos sem emoji (vaccines, visit-pets, report-export) e para a volta para Hoje (slice, _visit).
+- **Teste completo:**
+  - Bateria isolada: todos passaram (app-open e offline em produção; remove-client depois do booking).
+  - Build de produção ok. Em produção passaram: app-open, offline, back-after-tasks, breed-field, paid-screen, look, forms-audit e reports-by-visit.
+- [ ] **Netlify → Deploys:** confirmar que o deploy terminou **verde**.
+- [ ] No iPhone: marcar uma visita (vai para Hoje com aviso), editar um pet (lista de raças), fechar e reabrir o app (abre rápido).
+
+## 🆕 Publicado em 2026-12-03: app mais rápido e sem voltar para formulários (#10: #11, #12 e #13) (2026-12-03)
+Especificação: issue #10 no GitHub, dividida em #11, #12, #13 e #14. Três agentes trabalharam em paralelo; o visual (#14) vem depois.
+- **#11 Voltar depois de terminar uma tarefa:** depois de salvar um cliente ou um pet, marcar uma visita, editar serviços, remarcar, repetir, salvar ajustes ou pôr na lista de espera, a ← e o voltar do celular levam para onde a tarefa começou, nunca para o formulário já salvo. A visita recém-marcada e o resultado do Repeat ganham "Back to Today".
+- **#12 Raça em todo lugar:** a lista de raças aparece no iPhone ao editar o pet, ao adicionar um pet e no cliente novo, e o agendamento online usa o mesmo campo. Basta parte do nome. As raças da empresa aparecem primeiro, e qualquer texto pode ser salvo. O cliente novo também passou a salvar a raça.
+- **#13 Abrir o app na hora:**
+  - Espera de 1,2 s pela rede, em vez de 4 s.
+  - A cópia salva aparece só com rede lenta ou sem rede, marcada com o horário e utilizável, e é trocada pela tela ao vivo sem recarregar.
+  - A tela Hoje faz menos idas ao banco (cerca de 520 ms → 145 ms no teste).
+  - O código das visitas salvas para o modo sem internet agora é guardado de fato; antes, um erro impedia isso.
+- **Ajustes na junção:**
+  - A troca da cópia salva pela tela ao vivo às vezes não acontecia: a marca de "cópia salva" se perdia quando o código rodava de novo. Agora fica guardada.
+  - Se a busca da tela ao vivo falha uma vez com o celular online, o app tenta de novo depois de 3 s, em vez de ficar na cópia salva.
+  - O retransmissor do teste `offline` embaralhava e cortava respostas atrasadas. Corrigido: o teste passou 5 vezes seguidas.
+  - O teste `breed-field` agora espera o histórico assentar depois de salvar.
+- **Testes:**
+  - Bateria isolada na junção: 65 passaram. app-open, offline e remove-client passaram rodados do jeito certo (produção, ou depois do booking).
+  - Build de produção ok. Em produção passaram: offline (5×), app-open, back-after-tasks, breed-field, paid-screen, pending e today-map.
+- [ ] Dizer **"pode publicar"**, ou esperar o visual (#14) para publicar tudo junto.
+
+## 🆕 Publicado em 2026-12-03: código de embutir o agendamento no site
+- O agendamento ficava cortado embaixo dentro do woofersdogspa.com. Resolvido no próprio site, pelo Lovable: o quadro ocupa a tela abaixo do menu e nada fica fixo no pé da tela. O dono testou no celular e funcionou.
+- Em **Ajustes → Agendamento online**, o código "Or embed it inside a page of your site" passou a usar esse formato:
+  - `?embed=1`, que tira o cabeçalho e o rodapé do app. Antes faltava;
+  - altura da tela menos o menu, `calc(100dvh - 80px)`, com rolagem dentro, no lugar dos 1400 px fixos;
+  - um aviso para trocar 80px pela altura do menu do site e não deixar nada fixo no pé da tela.
+- Conferido numa página que imita o site, em tamanho de iPhone: o botão "Continue" e a janela de horários ficam inteiros na tela.
+- Teste: `online-booking-settings.mjs` confere o código novo. Tradução nos 19 idiomas.
+- [ ] Sai na próxima publicação. O site da Woofers já está certo e não depende dela.
+
 ## Cliente que viu "not taking online requests" (2026-11-25)
 - A varredura recriou o caso (cliente antigo, Oakland 94611, Baloo X-Large, Bath X-Large + De-shedding, contrato não assinado): o app novo reconhece, mostra horários e grava o pedido. O texto citado não existe no app novo; o mais provável é um link antigo do MoeGo.
 - [ ] Ver em Abandonados se há cartão dele (sem cartão = nunca entrou na nossa página).
 - [ ] Perfil da Woofers no Google: o botão de agendar deve apontar para o link de Ajustes → Agendamento online, não para o MoeGo.
 - [ ] Site: todos os "Book Now" com esse mesmo link.
+
+**Os 6 testes antigos que falhavam (investigados em 2026-11-30): nenhum era defeito do app.**
+- `security`: aqui o Stripe não está configurado, então o servidor recusa o aviso falso com 503 em vez de 400. Os dois recusam, e o teste agora aceita os dois.
+- `app-open` e `offline`: precisam do build de produção. No modo de desenvolvimento, o servidor não pré-carrega as abas e bloqueia o retransmissor do teste. No build de produção, os dois passam.
+- `remove-client`: precisa rodar depois do `booking.mjs`, como o cabeçalho dele pede. Assim passa.
+- `today-map`: sem chave do Google, as visitas do teste não tinham coordenadas e o mapa ficava sem pinos. O teste agora grava coordenadas, e o pino certo acende ao trocar de cartão.
+- `worldwide`: procurava o campo "Max km between a day's stops", que virou minutos de carro em 14/11. Agora usa "Service area (km from home)".
+- O jeito certo de rodar cada teste está no README (seção Run locally).
 
 Testes que falham também no código do `master`, sem esta mudança (falha do ambiente de teste ou antiga; não mexidos):
 - [ ] `calendar-pick.mjs`: "no dot for the day with Maria's visit".
@@ -319,10 +381,10 @@ O que precisa de você:
 - [ ] **Boletim e observação da tosa:** a observação da tosa aparece no boletim do cliente. O formulário agora avisa embaixo do campo ("O cliente vê esta nota no relatório de banho e tosa."). Uma observação separada, só para o groomer, ficou para depois.
 
 Problemas antigos encontrados nos testes (já existiam antes da Onda 1, não foram mexidos). Estes cinco testes já falhavam no começo da branch (`614a5b8`), do mesmo jeito:
-- [ ] **Hoje no modo mapa, teste do pino da rota:** o teste `today-map.mjs` falha no passo em que o cartão da 2ª visita deveria destacar o pino 2 (`.route-pin-active`).
+- [x] (2026-11-30: era o ambiente de teste; passa) **Hoje no modo mapa, teste do pino da rota:** o teste `today-map.mjs` falha no passo em que o cartão da 2ª visita deveria destacar o pino 2 (`.route-pin-active`).
 - [x] (2026-11-21: passa agora) **Agendamento abandonado:** `abandoned.mjs` não encontra "Abandoned step: Address" no cartão da cliente (ela aparece como "Contacted").
 - [ ] **Clientes por perto:** `nearby.mjs` espera a ⭐ logo depois da visita das 9–11 e recebe "⭐ 7:00 AM, ⭐ 11:00 AM".
-- [ ] **Sem internet:** `offline.mjs` não chega ao /today no login pelo endereço alternativo (127.0.0.1:3099). Parece coisa do ambiente de teste.
+- [x] (2026-11-30: era o ambiente de teste; passa) **Sem internet:** `offline.mjs` não chega ao /today no login pelo endereço alternativo (127.0.0.1:3099). Parece coisa do ambiente de teste.
 - [ ] **Equipe e backup:** `team-backup.mjs` falha em "Today defaults to your own route (1 stop)".
 - [ ] **Hoje no modo mapa, "Cancelado ou faltou":** essa seção fica por cima dos cartões das visitas. Precisa de ajuste de layout.
 

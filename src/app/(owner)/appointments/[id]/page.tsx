@@ -2,7 +2,6 @@ import { msg } from "@/lib/i18n";
 import { getOwnerI18n } from "@/lib/i18n/server";
 import type { Metadata } from "next";
 import Link from "@/components/app-link";
-import { Toast } from "@/components/toast";
 import { clientTagsFor, petCodesFor } from "@/lib/data/options";
 import { PetCodeChips, TagChips } from "@/components/chips";
 import { notFound } from "next/navigation";
@@ -126,7 +125,10 @@ export default async function AppointmentPage({ params, searchParams }: PageProp
     <>
       <PageHeader title={t("Appointment")} back={`/today?date=${ymd(appt.start_at, tz)}`} />
       <Page>
-        {sp.booked === "1" && <Toast>{t("Appointment booked.")}</Toast>}
+        {/* After editing the services: the visit is the result, and Done goes home (replacing this screen). */}
+        {sp.saved === "1" && (
+          <Link href="/today" replace className="block rounded-xl bg-brand py-3.5 text-center font-semibold text-on-brand">{t("Done")}</Link>
+        )}
         {picked && canMove && (
           <section className="card space-y-3 border-2 border-brand p-4" aria-label={t("Move this visit")}>
             <p className="font-bold">
@@ -287,7 +289,7 @@ export default async function AppointmentPage({ params, searchParams }: PageProp
                 <div className="space-y-1 px-4 py-3">
                   {vaccines.filter((v) => v.pet_id === p.pet_id).map((v) => (
                     <Notice key={v.name} kind={v.expired ? "error" : "warn"}>
-                      💉 {alertText(v)}{v.expired ? t(" — ask for the new certificate") : ""}
+                      {alertText(v)}{v.expired ? t(" — ask for the new certificate") : ""}
                     </Notice>
                   ))}
                   <Link href={`/clients/${c.id}/pets/${p.pet_id}`} className="block text-xs font-semibold text-brand">{t("Update vaccines")}</Link>

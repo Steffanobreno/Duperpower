@@ -3,6 +3,7 @@
 // Booking confirmation by email only · arrival window in the text · 2nd reminder on with its days ·
 // receipt email switch.
 // Usage: node tests/e2e/message-settings.mjs [baseUrl] [screenshotDir]
+import { bookedVisit } from "./_visit.mjs";
 import { chromium } from "playwright";
 import postgres from "postgres";
 
@@ -67,7 +68,7 @@ await page.goto(`${BASE}/appointments/new?client=${maria.id}&date=${day(5)}&time
 const sel = page.locator('select[name^="svc:"]');
 await sel.selectOption(await sel.locator("option", { hasText: "Bath - Medium" }).getAttribute("value"));
 await page.getByRole("button", { name: "Book appointment" }).click();
-await page.waitForURL(/\/appointments\/[0-9a-f-]+\?booked=1/);
+await bookedVisit(page, BASE);
 const apptId = page.url().split("/").pop().split("?")[0];
 const sent = await db`select channel, body from messages where appointment_id = ${apptId} and template_trigger = 'booked'`;
 if (sent.length !== 1 || sent[0].channel !== "email") fail(`expected one email, got ${JSON.stringify(sent.map((m) => m.channel))}`);

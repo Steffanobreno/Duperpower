@@ -79,7 +79,7 @@ export function SideMenu({ staffName, businessName, requests, pending = 0, role,
           })}
           {admin && (
             <li>
-              <Link href="/admin" onClick={() => setOpen(false)} className="flex items-center gap-4 rounded-xl px-3 py-3.5 text-lg font-semibold text-[#d4af37] hover:bg-white/5">
+              <Link href="/admin" onClick={() => setOpen(false)} className="flex items-center gap-4 rounded-xl px-3 py-3.5 text-lg font-semibold text-sky hover:bg-white/5">
                 <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0" fill="currentColor" aria-hidden><path d="M3 13h8V3H3v10Zm0 8h8v-6H3v6Zm10 0h8V11h-8v10Zm0-18v6h8V3h-8Z" /></svg>
                 Painel do app
               </Link>
@@ -97,7 +97,7 @@ const ROLE_NAMES: Record<string, string> = { owner: msg("Owner"), admin: msg("Ad
 export function MenuButton() {
   const { t } = useT();
   return (
-    <button type="button" onClick={openMenu} aria-label={t("Open menu")} className="-ml-2 rounded-lg p-2 text-white hover:bg-white/10">
+    <button type="button" onClick={openMenu} aria-label={t("Open menu")} className="-ml-2 flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 text-white hover:bg-white/10">
       <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden>
         <path d="M4 6h16M4 12h12M4 18h16" />
       </svg>

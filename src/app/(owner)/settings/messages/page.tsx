@@ -43,19 +43,21 @@ const NO_SMS = new Set(["report_card"]);
 export default async function MessagesSettingsPage() {
   const { t: tr, locale } = await getOwnerI18n();
   const staff = await requirePermission("settings");
-  const [b] = await sql`select email, phone, review_url, website_url, device_key, auto_messages_enabled,
-                                arrival_before_min, arrival_after_min, receipt_email_enabled from businesses where id = ${staff.businessId}`;
-  const [[waiting], [lastPickup]] = await Promise.all([
+  const [[b], [[waiting], [lastPickup]], templates] = await Promise.all([
+   sql`select email, phone, review_url, website_url, device_key, auto_messages_enabled,
+                                arrival_before_min, arrival_after_min, receipt_email_enabled from businesses where id = ${staff.businessId}`,
+   Promise.all([
     sql<{ n: number }[]>`select count(*)::int as n from messages where business_id = ${staff.businessId} and channel = 'sms' and status = 'queued'`,
     sql<{ at: Date | null }[]>`select max(sent_at) as at from messages where business_id = ${staff.businessId} and channel = 'sms' and status = 'handed_off'`,
-  ]);
-  const templates = await sql<
+   ]),
+   sql<
     { id: string; trigger: string; body: string; email_subject: string | null; enabled: boolean;
       offset_days: number | null; offset_minutes: number | null; send_at_time: string | null; send_sms: boolean; send_email: boolean }[]
   >`
     select id, trigger, body, email_subject, enabled, offset_days, offset_minutes, to_char(send_at_time, 'HH24:MI') as send_at_time,
            send_sms, send_email
-    from message_templates where business_id = ${staff.businessId}`;
+    from message_templates where business_id = ${staff.businessId}`,
+  ]);
   templates.sort((x, y) => ORDER.indexOf(x.trigger) - ORDER.indexOf(y.trigger));
   const appUrl = (process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
   const outbox = `${appUrl}/api/device/outbox?key=${b.device_key}`;
@@ -83,7 +85,7 @@ export default async function MessagesSettingsPage() {
         <Card className="space-y-3">
           <h2 className="font-bold">{tr("Texts from your iPhone")}</h2>
           <p className="text-sm text-muted">
-            {tr("Texts go out from your own number. An automation in the Shortcuts app opens this link and sends what it gets. The setup steps are in the guide.")}
+            {tr("Texts go out from your own number through a Shortcuts automation. The setup steps are in the guide.")}
           </p>
           <CopyField label={tr("Link for the Shortcut")} value={outbox} />
           <p className="text-sm">

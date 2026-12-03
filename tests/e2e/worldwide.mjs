@@ -51,17 +51,18 @@ await page.goto(`${BASE}/book`);
 await page.getByText(/R\$\s?\d/).first().waitFor({ timeout: 15000 }).catch(() => null);
 step("prices show in R$");
 
-// Kilometers on the online booking rules (25 miles = 40 km), and back unchanged.
+// Kilometers on the online booking rules: the service area (50 miles = 80 km), and back unchanged.
+// (The old "max distance between stops" field became drive minutes on 2026-11-14.)
 await page.goto(`${BASE}/settings/booking`);
-const km = page.getByLabel("Max km between a day's stops");
+const km = page.getByLabel("Service area (km from home)");
 await km.waitFor();
-if ((await km.inputValue()) !== "40") fail(`25 miles should show as 40 km, got ${await km.inputValue()}`);
+if ((await km.inputValue()) !== "80") fail(`50 miles should show as 80 km, got ${await km.inputValue()}`);
 await page.getByLabel("Van's home postal code").fill("01310-100");
 await page.getByRole("button", { name: "Save", exact: true }).first().click();
 await page.getByText("Saved.").first().waitFor();
 await page.reload();
-if ((await page.getByLabel("Max km between a day's stops").inputValue()) !== "40") fail("40 km should stay 40 km after saving");
-step("distances in km (25 mi → 40 km, saved and read back the same)");
+if ((await page.getByLabel("Service area (km from home)").inputValue()) !== "80") fail("80 km should stay 80 km after saving");
+step("distances in km (50 mi → 80 km, saved and read back the same)");
 
 // A new client: postal code, a Brazilian mobile, then their pet in cm and kg.
 await page.goto(`${BASE}/clients/new`);
@@ -76,7 +77,7 @@ if (!(await page.getByRole("option", { name: "Small (30 cm or less)" }).count())
 await page.getByLabel("Pet name").fill("Bolinha");
 await page.getByLabel("Weight (kg)").fill("8,5");
 await page.getByRole("button", { name: "Save pet" }).click();
-await page.waitForURL(/\/clients\/[0-9a-f-]+$/);
+await page.waitForURL(/\/clients\/[0-9a-f-]+(\?saved=1)?$/);
 await page.getByText(/\(21\) 99876-5432/).first().waitFor();
 await page.getByRole("link", { name: /Bolinha/ }).first().click();
 await page.getByLabel("Weight (kg)").waitFor();

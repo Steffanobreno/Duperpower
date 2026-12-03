@@ -51,7 +51,7 @@ export async function createBlockAction(_: FormState, form: FormData): Promise<F
     }
   });
   revalidatePath("/calendar");
-  redirect(`/calendar?date=${b.date}`, RedirectType.replace);
+  redirect("/today?done=blocked", RedirectType.replace);
 }
 
 export async function updateBlockAction(id: string, _: FormState, form: FormData): Promise<FormState> {
@@ -76,5 +76,5 @@ export async function deleteBlockAction(id: string, form: FormData) {
     await sql`delete from time_off where id = ${id} and staff_id in (select id from staff where business_id = ${staff.businessId})`;
   }
   revalidatePath("/calendar");
-  redirect(`/calendar?date=${String(form.get("date") ?? "")}`);
+  redirect(`/calendar?date=${String(form.get("date") ?? "")}`, RedirectType.replace);
 }

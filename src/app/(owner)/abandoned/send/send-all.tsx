@@ -6,6 +6,7 @@ import { FormPopup } from "@/components/popup";
 import { Button, Card } from "@/components/ui";
 import { ABANDONED_TEMPLATES, templateLabel } from "@/lib/abandoned-templates";
 import { sendAllAction } from "../send-actions";
+import { buttonClass } from "@/components/button-styles";
 
 /**
  * "Send to all" for abandoned bookings: pick a message from the menu (or Random: each person gets
@@ -43,11 +44,11 @@ export function SendAll({ people, withEmail, finish, sorry, subject }: {
         </Card>
         {next ? (
           <a href={smsHref(next)} onClick={() => opened(next.id)}
-            className="block w-full rounded-full bg-brand px-6 py-4 text-center text-lg font-semibold text-on-brand">
+            className={buttonClass("primary", "w-full px-6 py-4 text-lg")}>
             {t("Text {name} ({done} of {total})", { name: next.name, done: sent.length + 1, total: state.texts.length })}
           </a>
         ) : (
-          <p role="status" className="card p-4 text-center font-bold text-success">{t("All {n} texts opened. Done!", { n: state.texts.length })}</p>
+          <p role="status" className="card p-4 text-center font-bold text-success">{t("All {n} texts opened.", { n: state.texts.length })}</p>
         )}
         <ul className="space-y-2" aria-label={t("Texts to send")}>
           {state.texts.map((x) => (

@@ -76,7 +76,7 @@ export function ServicesEditor({
         return;
       }
       // A replace: Back from the visit goes where the owner came from, not to this editor again.
-      router.replace(`/appointments/${appointmentId}`);
+      router.replace(`/appointments/${appointmentId}?saved=1`);
     });
 
   return (
@@ -112,8 +112,8 @@ export function ServicesEditor({
                     <span aria-hidden className="text-xs font-semibold text-brand">{t("Change ▾")}</span>
                     <button type="button" aria-label={t("Remove {name}", { name: l.name })} disabled={p.lines.length === 1 && state.length === 1}
                       onClick={() => setPet(p.petId, (x) => ({ ...x, lines: x.lines.filter((y) => y.key !== l.key) }))}
-                      className="rounded-full border-2 border-danger p-0.5 text-danger disabled:opacity-30">
-                      <Close size={14} strokeWidth={3} />
+                      className="-my-2 flex min-w-11 items-center justify-center text-danger disabled:opacity-30">
+                      <span className="rounded-full border-2 border-danger p-0.5"><Close size={14} strokeWidth={3} /></span>
                     </button>
                   </div>
                   <label className="flex items-center justify-between gap-3 px-4 py-3">

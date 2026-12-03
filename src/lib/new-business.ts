@@ -80,7 +80,7 @@ export const templates = [
   {
     trigger: "confirmed",
     email_subject: "Appointment confirmed",
-    body: "Thank you, {client}! Your appointment on {date} at {time} is confirmed. See you then! 🐾",
+    body: "Thank you, {client}! Your appointment on {date} at {time} is confirmed. See you then!",
   },
   {
     trigger: "cancelled",
@@ -89,7 +89,7 @@ export const templates = [
   },
   {
     trigger: "on_my_way",
-    body: "Hi {client}! {business} is on the way to you now 🚐",
+    body: "Hi {client}! {business} is on the way to you now.",
   },
   {
     trigger: "rebook",
@@ -101,25 +101,25 @@ export const templates = [
     trigger: "abandoned_booking",
     offset_minutes: 120,
     email_subject: "Finish booking {pet}'s spa day?",
-    body: "Hi {client}! Looks like you didn't get to finish booking {pet}'s visit with {business}. Pick a time here: {booking_url} or text us at {business_phone} and we'll book it for you. 🐾",
+    body: "Hi {client}! Looks like you didn't get to finish booking {pet}'s visit with {business}. Pick a time here: {booking_url} or text us at {business_phone} and we'll book it for you.",
   },
   {
     trigger: "vaccine_due",
     offset_days: 30,
     send_at_time: "10:00",
     email_subject: "{pet}'s {vaccine} vaccine expires soon",
-    body: "Hi {client}! Our records show {pet}'s {vaccine} vaccine expires on {expires}. When it's renewed, please text a photo of the new certificate to {business_phone}. Thank you! 🐾 {business}",
+    body: "Hi {client}! Our records show {pet}'s {vaccine} vaccine expires on {expires}. When it's renewed, please text a photo of the new certificate to {business_phone}. Thank you! {business}",
   },
   {
     trigger: "review_request",
     offset_minutes: 30,
     email_subject: "How did we do?",
-    body: "Hi! 😊🐾 It was a pleasure taking care of your pet today! We hope you loved your experience with {business}. If you have a moment, your review truly means a lot to us 💙 👉 Leave your review here: {review_url} Thank you so much for your trust, and we hope to see you again soon! 🚐✨",
+    body: "Hi! It was a pleasure taking care of your pet today! We hope you loved your experience with {business}. If you have a moment, your review truly means a lot to us Leave your review here: {review_url} Thank you so much for your trust, and we hope to see you again soon!",
   },
   {
     trigger: "report_card",
     email_subject: "{pet}'s grooming report from {business}",
-    body: "Hi {client}! Here is how {pet}'s visit went today, with photos: {report_url} Book the next one from there anytime. 🐾 {business}",
+    body: "Hi {client}! Here is how {pet}'s visit went today, with photos: {report_url} Book the next one from there anytime. {business}",
     enabled: false,
     send_sms: false,
     send_email: true,

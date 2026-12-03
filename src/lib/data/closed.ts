@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { sql } from "../db";
 import { closedHoliday } from "../holidays";
 import { countryLang } from "../region";
@@ -18,7 +19,7 @@ export async function listClosedDates(businessId: string) {
  */
 export async function closedDays(businessId: string, from: string, to: string) {
   const [[b], ranges] = await Promise.all([
-    sql<{ closed_holidays: string[]; country: string }[]>`select closed_holidays, country from businesses where id = ${businessId}`,
+    holidaysOf(businessId),
     sql<{ start_date: string; end_date: string; reason: string | null }[]>`
       select start_date::text, end_date::text, reason from closed_dates
       where business_id = ${businessId} and start_date <= ${to} and end_date >= ${from}`,
@@ -32,6 +33,10 @@ export async function closedDays(businessId: string, from: string, to: string) {
   }
   return out;
 }
+
+// Today asks for several ranges at once: the business's holidays are read once per request.
+const holidaysOf = cache(async (businessId: string) =>
+  sql<{ closed_holidays: string[]; country: string }[]>`select closed_holidays, country from businesses where id = ${businessId}`);
 
 const nextDay = (d: string) => {
   const t = new Date(`${d}T12:00:00Z`);

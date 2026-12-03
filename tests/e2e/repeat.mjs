@@ -39,14 +39,15 @@ await page.locator('input[name="count"]').fill("4");
 await page.getByRole("heading", { name: "4 visits" }).waitFor();
 await shot("repeat-form");
 await page.getByRole("button", { name: "Save and book 3 more" }).click();
-await page.getByText(/Booked \d+ more visits?: every 2 weeks/).waitFor();
-const booked = Number((await page.getByText(/Booked \d+ more/).textContent()).match(/Booked (\d+)/)[1]);
-const skipped = await page.locator("li", { hasText: "·" }).count();
+// Saving goes home with a toast; if some days were taken, the result screen stays to say which.
+const taken = page.getByRole("heading", { name: "Not booked: that time is taken" });
+await Promise.race([page.waitForURL((u) => u.pathname === "/today" && !u.search), taken.waitFor()]);
+const skipped = await taken.count() ? await page.locator("li", { hasText: "·" }).count() : 0;
+if (skipped) await page.getByRole("link", { name: "Done" }).click();
+else await page.goto(`${BASE}/appointments/${APPT}`);
+const booked = Number((await page.getByText(/· \d+ more after this one/).textContent()).match(/· (\d+) more/)[1]);
 if (booked + skipped !== 3) fail(`expected 3 booked or skipped, got ${booked} + ${skipped}`);
-await shot("repeat-done");
 step(`every 2 weeks, 4 times: ${booked} booked, ${skipped} skipped (taken)`);
-
-await page.getByRole("link", { name: "Done" }).click();
 await page.getByText(new RegExp(`Every 2 weeks on \\w+day, 4 times · ${booked} more after this one`)).waitFor();
 step("appointment shows the repeat rule and how many are coming up");
 
@@ -55,9 +56,10 @@ await page.getByRole("link", { name: /Repeat appointment/ }).click();
 await page.getByRole("button", { name: "Every week" }).click();
 await page.locator('input[name="count"]').fill("3");
 await page.getByRole("button", { name: "Save and book 2 more" }).click();
-await page.getByText(/Booked \d+ more visits?: every week/).waitFor();
-const booked2 = Number((await page.getByText(/Booked \d+ more/).textContent()).match(/Booked (\d+)/)[1]);
-await page.getByRole("link", { name: "Done" }).click();
+await Promise.race([page.waitForURL((u) => u.pathname === "/today" && !u.search), taken.waitFor()]);
+if (await taken.count()) await page.getByRole("link", { name: "Done" }).click();
+else await page.goto(`${BASE}/appointments/${APPT}`);
+const booked2 = Number((await page.getByText(/· \d+ more after this one/).textContent()).match(/· (\d+) more/)[1]);
 await page.getByText(new RegExp(`Every week on \\w+day, 3 times · ${booked2} more after this one`)).waitFor();
 step(`changed to every week, 3 times: old copies replaced (${booked2} after this one)`);
 

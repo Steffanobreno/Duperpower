@@ -2,6 +2,7 @@
 // Set Biscuit's price and time for Bath - Medium → booking in the app uses them → the client
 // sees and books that price online → removing it goes back to the usual price.
 // Usage: node tests/e2e/pet-prices.mjs [baseUrl]
+import { bookedVisit } from "./_visit.mjs";
 import { chromium } from "playwright";
 
 const BASE = process.argv[2] ?? "http://localhost:3000";
@@ -24,7 +25,7 @@ await page.waitForURL(/\/today/);
 
 await page.goto(`${BASE}/clients?q=Maria`);
 await page.getByRole("link", { name: /Maria/ }).first().click();
-await page.waitForURL(/\/clients\/[0-9a-f-]+$/);
+await page.waitForURL(/\/clients\/[0-9a-f-]+(\?saved=1)?$/);
 const clientUrl = page.url();
 const clientId = clientUrl.split("/").pop();
 
@@ -54,7 +55,7 @@ const option = select.locator("option", { hasText: "Bath - Medium" });
 if (!(await option.textContent()).includes("$135.00 (Biscuit's price)")) fail("the booking list doesn't show Biscuit's price");
 await select.selectOption(await option.getAttribute("value"));
 await page.getByRole("button", { name: "Book appointment" }).click();
-await page.waitForURL(/\/appointments\/[0-9a-f-]+\?booked=1/);
+await bookedVisit(page, BASE);
 await page.getByText("9:00 AM – 11:30 AM · 2h 30min").waitFor();
 await page.getByText("$135.00").first().waitFor();
 step("booking in the app charges $135 and blocks 2h 30min");

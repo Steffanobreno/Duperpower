@@ -78,13 +78,15 @@ export function ClientFinder({ children, initialQuery = "", placeholder = msg("S
           autoComplete="off" className="block w-full rounded-full border border-line bg-surface px-5 py-2.5 text-ink placeholder:text-muted focus:border-brand focus:outline-none" />
       </form>
       <div ref={list} className="pr-6">{children}</div>
+      {/* One small letter per row (dragged through with a finger): data-compact keeps the 44px
+          minimum off them, or the 27 letters would run off the screen. */}
       {present.size > 4 && (
         <nav aria-label={tr("Jump to letter")}
           className="fixed right-0.5 top-1/2 z-20 flex -translate-y-1/2 touch-none select-none flex-col items-center rounded-full bg-surface/80 px-0.5 py-1 backdrop-blur"
           onTouchStart={(e) => fromTouch(e.touches[0].clientY, e.currentTarget)}
           onTouchMove={(e) => fromTouch(e.touches[0].clientY, e.currentTarget)}>
           {LETTERS.map((l) => (
-            <button key={l} type="button" onClick={() => jump(l)} aria-label={l === "#" ? tr("Jump to other") : tr("Jump to {letter}", { letter: l })}
+            <button key={l} type="button" data-compact onClick={() => jump(l)} aria-label={l === "#" ? tr("Jump to other") : tr("Jump to {letter}", { letter: l })}
               className={`h-[1.05rem] w-5 text-[11px] font-bold leading-none ${present.has(l) ? "text-brand" : "text-muted/40"}`}>
               {l}
             </button>
@@ -92,7 +94,7 @@ export function ClientFinder({ children, initialQuery = "", placeholder = msg("S
         </nav>
       )}
       {bubble && (
-        <div aria-hidden className="pointer-events-none fixed left-1/2 top-1/2 z-30 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-2xl bg-navy text-4xl font-extrabold text-[#f7e7a1] shadow-xl ring-1 ring-[#d4af37]">
+        <div aria-hidden className="pointer-events-none fixed left-1/2 top-1/2 z-30 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-2xl bg-navy text-4xl font-extrabold text-white shadow-xl">
           {bubble}
         </div>
       )}

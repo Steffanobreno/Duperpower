@@ -1,6 +1,9 @@
 // Opening the app stays light: in its first 3 seconds, Today asks the server for itself only
 // (no burst of prefetches: on serverless hosting each one wakes its own server and queries the
 // database, and the groomer's first tap waited behind them). The tabs are fetched ahead later.
+// Reopening the app, Today is live (not a saved copy) and tappable (its code has taken over the
+// screen) within 1.5 s. Story: live and tappable within about 2 s on normal 4G/5G; here the
+// network costs nothing, so 1.5 s leaves the rest for the phone's radio.
 // Needs a PRODUCTION build (next build && next start): the dev server never prefetches.
 // Run after slice.mjs. Usage: node tests/e2e/app-open.mjs [baseUrl]
 import { chromium } from "playwright";
@@ -9,6 +12,7 @@ const BASE = process.argv[2] ?? "http://127.0.0.1:3001";
 const fail = (msg) => {
   throw new Error(msg);
 };
+const TARGET_MS = 1500;
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH ?? "/opt/pw-browsers/chromium-1194/chrome-linux/chrome",
 });
@@ -20,6 +24,26 @@ await page.fill('input[name="password"]', "correct horse battery");
 await page.click('button[type="submit"]');
 await page.waitForURL(/\/today/);
 await page.waitForTimeout(6000); // the service worker takes over, as on a phone that used the app before
+
+// Live and tappable: the Today heading is there, with no saved-copy notice, and the tab bar
+// answers taps (React has attached its handlers to it).
+const tappable = () => page.waitForFunction(() => {
+  const h = [...document.querySelectorAll("h1")].some((e) => e.textContent?.trim() === "Today");
+  const tab = document.querySelector('nav[aria-label="Main"] a[href="/clients"]');
+  const live = tab && Object.keys(tab).some((k) => k.startsWith("__reactProps"));
+  return h && live && !document.querySelector("#woofers-saved-copy") && !/saved copy|showing what's saved/.test(document.body.innerText);
+}, null, { timeout: 15_000, polling: 25 });
+const times = [];
+for (let i = 0; i < 3; i++) {
+  const t = Date.now();
+  await page.goto(`${BASE}/today`, { waitUntil: "commit" });
+  await tappable();
+  times.push(Date.now() - t);
+}
+const median = [...times].sort((a, b) => a - b)[1];
+if (median > TARGET_MS) fail(`Today took ${times.join(", ")} ms to be live and tappable (target ${TARGET_MS} ms)`);
+console.log(`✓ reopening Today: live and tappable in ${times.join(", ")} ms (target ${TARGET_MS} ms)`);
+await page.waitForTimeout(1000);
 
 const seen = [];
 ctx.on("request", (r) => {

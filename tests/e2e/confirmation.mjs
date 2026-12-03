@@ -3,6 +3,7 @@
 // "Confirmed" in green; the owner never has to confirm it. Cancel and no-show ask first, and a
 // cancelled or no-show visit stays on Today where it can be restored.
 // Usage: node tests/e2e/confirmation.mjs [baseUrl]
+import { bookedVisit } from "./_visit.mjs";
 import { chromium } from "playwright";
 
 const BASE = process.argv[2] ?? "http://localhost:3000";
@@ -30,13 +31,13 @@ if (d.getDay() === 0) d.setDate(d.getDate() + 1);
 const date = d.toISOString().slice(0, 10);
 await page.goto(`${BASE}/clients?q=Maria`);
 await page.getByRole("link", { name: /Maria/ }).first().click();
-await page.waitForURL(/\/clients\/[0-9a-f-]+$/);
+await page.waitForURL(/\/clients\/[0-9a-f-]+(\?saved=1)?$/);
 const clientId = page.url().split("/").pop();
 await page.goto(`${BASE}/appointments/new?client=${clientId}&date=${date}&time=14:00`);
 const select = page.locator('select[name^="svc:"]');
 await select.selectOption(await select.locator("option", { hasText: "Bath - Medium" }).getAttribute("value"));
 await page.getByRole("button", { name: "Book appointment" }).click();
-await page.waitForURL(/\/appointments\/[0-9a-f-]+\?booked=1/);
+await bookedVisit(page, BASE);
 const apptUrl = page.url().split("?")[0];
 const apptId = apptUrl.split("/").pop();
 
@@ -65,7 +66,7 @@ await page.locator("summary", { hasText: "No-show" }).waitFor();
 await page.goto(`${BASE}/today?date=${date}&groomer=all`);
 const off = page.locator("section", { has: page.getByRole("heading", { name: "Cancelled or no-show" }) });
 await off.getByRole("link", { name: /Maria Lopez/ }).click();
-await page.waitForURL(apptUrl);
+await page.waitForURL((u) => u.pathname === new URL(apptUrl).pathname);
 await page.getByRole("button", { name: "Restore" }).click();
 await page.locator("summary", { hasText: "Not confirmed" }).waitFor();
 step("a no-show stays on Today under Cancelled or no-show, and Restore brings it back");

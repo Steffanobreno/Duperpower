@@ -1,8 +1,10 @@
 // Today as a map with the visits as cards, end to end. Run after slice.mjs (Maria's visit at
-// 10:00), with DATABASE_URL. Books two more visits that day → map view by default, week strip,
+// 10:00), with DATABASE_URL. Books two more visits that day (placed where geocoding would, since the
+// test server has no Google key) → map view by default, week strip,
 // three cards; swiping the cards changes the highlighted pin; Contact shows Call and Text; the
 // card's next step moves the visit along; the List view still has the list.
 // Usage: node tests/e2e/today-map.mjs [baseUrl] [screenshotDir]
+import { bookedVisit } from "./_visit.mjs";
 import { chromium } from "playwright";
 import postgres from "postgres";
 
@@ -35,9 +37,18 @@ for (const time of ["13:00", "15:30"]) {
   await sel.selectOption(await sel.locator("option", { hasText: "Bath - Medium" }).getAttribute("value"));
   await page.getByLabel(/Send the confirmation/).uncheck();
   await page.getByRole("button", { name: "Book appointment" }).click();
-  await page.waitForURL(/\/appointments\/[0-9a-f-]+\?booked=1/);
+  await bookedVisit(page, BASE);
 }
 
+// Without a Google key the test server can't place addresses: give the day's visits the coordinates
+// geocoding would (three spots in San Mateo), so the map has pins to highlight.
+const spots = [[37.563, -122.322], [37.555, -122.31], [37.548, -122.3]];
+const day = await db`select id from appointments where to_char(start_at at time zone 'America/Los_Angeles', 'YYYY-MM-DD') = ${date}
+                     and status not in ('cancelled', 'no_show') order by start_at`;
+for (const [i, a] of day.entries()) {
+  const [lat, lng] = spots[i % spots.length];
+  await db`update appointments set lat = ${lat}, lng = ${lng} where id = ${a.id} and lat is null`;
+}
 await page.goto(`${BASE}/today?date=${date}`);
 await page.getByRole("img", { name: "Map of the day's visits" }).waitFor();
 const cards = page.getByRole("list", { name: "Visits" }).getByRole("listitem");

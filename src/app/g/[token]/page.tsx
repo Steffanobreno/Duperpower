@@ -8,6 +8,7 @@ import { tooManyFromHere } from "@/lib/rate-limit";
 import { ClientShell, StepCard } from "@/components/client-shell";
 import { safeReferralCode } from "@/lib/discounts";
 import { getI18n } from "@/lib/i18n/server";
+import { buttonClass } from "@/components/button-styles";
 
 export const metadata: Metadata = { title: "Grooming report", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -62,10 +63,10 @@ export default async function ReportCardPage({ params, searchParams }: PageProps
           ))}
         </div>
         <div className="mt-6 grid gap-2">
-          <a href={bookHref} className="rounded-full bg-brand py-3 text-center font-bold text-white">{t("Book the next one")}</a>
+          <a href={bookHref} className={buttonClass("primary", "py-3")}>{t("Book the next one")}</a>
           {b.reviewUrl && (
             <a href={b.reviewUrl} target="_blank" rel="noopener noreferrer"
-              className="rounded-full border-2 border-brand py-3 text-center font-bold text-brand">{t("Review us on Google")}</a>
+              className={buttonClass("secondary", "py-3")}>{t("Review us on Google")}</a>
           )}
         </div>
       </StepCard>

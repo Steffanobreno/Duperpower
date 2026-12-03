@@ -1,3 +1,4 @@
+import { Dog } from "./icons";
 import { getOwnerI18n } from "@/lib/i18n/server";
 // The pet's photo, or a paw when there is none. `version` busts the browser cache after a change.
 export async function PetPhoto({ petId, version, name, size = 56 }: { petId: string; version: string | null; name: string; size?: number }) {
@@ -5,8 +6,8 @@ export async function PetPhoto({ petId, version, name, size = 56 }: { petId: str
   const style = { width: size, height: size };
   if (!version) {
     return (
-      <span style={style} className="flex shrink-0 items-center justify-center rounded-full bg-brand-soft text-xl" aria-hidden>
-        🐾
+      <span style={style} className="flex shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand" aria-hidden>
+        <Dog size={Math.round(size / 2)} />
       </span>
     );
   }

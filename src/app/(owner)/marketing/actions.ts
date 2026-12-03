@@ -111,7 +111,8 @@ export async function sendNowAction(id: string): Promise<CampaignState> {
   await startCampaign(id);
   await sendCampaignBatch(id, 6);
   revalidatePath("/marketing");
-  redirect(`/marketing/${id}`);
+  // Sent or scheduled: the editor's steps leave the history.
+  redirect(`/marketing/${id}`, RedirectType.replace);
 }
 
 export async function scheduleAction(id: string, _: CampaignState, form: FormData): Promise<CampaignState> {
@@ -124,7 +125,8 @@ export async function scheduleAction(id: string, _: CampaignState, form: FormDat
   if (at.getTime() < Date.now() + 5 * 60_000) return { error: "Pick a time later than now." };
   await sql`update campaigns set status = 'scheduled', scheduled_at = ${at} where id = ${id}`;
   revalidatePath("/marketing");
-  redirect(`/marketing/${id}`);
+  // Sent or scheduled: the editor's steps leave the history.
+  redirect(`/marketing/${id}`, RedirectType.replace);
 }
 
 export async function unscheduleAction(id: string) {
@@ -156,7 +158,7 @@ export async function deleteCampaignAction(id: string) {
   const { staff } = await own(id);
   await sql`delete from campaigns where id = ${id} and business_id = ${staff.businessId} and status in ('draft', 'scheduled')`;
   revalidatePath("/marketing");
-  redirect("/marketing");
+  redirect("/marketing", RedirectType.replace);
 }
 
 export async function setMarketingReminderAction(on: boolean) {

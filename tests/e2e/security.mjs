@@ -68,7 +68,8 @@ for (const auth of [undefined, "Bearer wrong", "Bearer test-cron-but-longer"]) {
   if (r.status !== 401) fail(`the hourly job with ${auth ?? "no key"} → ${r.status}`);
 }
 const webhook = await fetch(`${BASE}/api/stripe/webhook`, { method: "POST", body: "{}", headers: { "stripe-signature": "t=1,v1=bad" } });
-if (webhook.status !== 400) fail(`a Stripe webhook with a bad signature → ${webhook.status}`);
+// Refused either way: 400 (bad signature) with Stripe set up, 503 (billing not set up) without it.
+if (![400, 503].includes(webhook.status)) fail(`a Stripe webhook with a bad signature → ${webhook.status}`);
 step("private areas: login required, exports and device links need their key, the hourly job its secret, Stripe its signature");
 
 // 4. An upload that isn't a picture is refused, whatever its name says (the phone can't read it;

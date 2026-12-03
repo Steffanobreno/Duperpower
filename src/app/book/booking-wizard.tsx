@@ -4,7 +4,8 @@ import { useRef, useState, useTransition, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { StepCard } from "@/components/client-shell";
-import { DOG_BREEDS, isBigBreed } from "@/lib/breeds";
+import { isBigBreed, pluralBreed } from "@/lib/breeds";
+import { BreedField } from "@/components/breed-field";
 import { minutesLabel, sizesFor } from "@/lib/format";
 import { blobToDataUrl, resizeImage } from "@/lib/resize-image";
 import type { DaySlots } from "@/lib/booking";
@@ -15,6 +16,7 @@ import { MonthCalendar } from "./month-calendar";
 import { useMoney, useRegion, useT } from "@/components/i18n";
 import { AddressAutocomplete } from "@/components/address-autocomplete";
 import type { T } from "@/lib/i18n";
+import { buttonClass } from "@/components/button-styles";
 import { SignaturePad } from "./signature-pad";
 import {
   availabilityAction,
@@ -92,7 +94,10 @@ export function BookingWizard({
   slug = null,
   preferredDate = null,
   groomers = [],
+  breeds = [],
 }: {
+  /** The business's own breeds (Settings → Extra breeds), suggested first. */
+  breeds?: string[];
   /** The groomers clients can book online (the first is picked to start with). */
   groomers?: { id: string; name: string; photo?: string | null }[];
   /** The business's booking link (/book/<slug>); null on the plain /book. */
@@ -311,8 +316,8 @@ export function BookingWizard({
           <h1 className="text-[32px] font-extrabold leading-tight tracking-tight">{t("Welcome!")}</h1>
           <p className="mt-2 text-muted">
             {hasBuiltInArtwork(businessName)
-              ? t("Mobile grooming at your door, anywhere in the Bay Area. Book in a minute: we'll bring the spa to you. 🐾")
-              : t("Mobile grooming at your door. Book in a minute: we'll bring the spa to you. 🐾")}
+              ? t("Mobile grooming at your door, anywhere in the Bay Area. Book in a minute: we'll bring the spa to you.")
+              : t("Mobile grooming at your door. Book in a minute: we'll bring the spa to you.")}
           </p>
           <label className="mt-7 block">
             <span className="mb-2 block font-bold">{t("Start with your phone number")}</span>
@@ -474,7 +479,9 @@ export function BookingWizard({
               <span className={labelClass}>{t("Type")}</span>
               <span className="inline-flex rounded-full bg-brand px-7 py-2.5 font-semibold text-on-brand">{t("Dog")}</span>
             </div>
-            <BreedSearch value={draft.breed} onChange={(breed) => setDraft({ ...draft, breed })} />
+            <BreedField label={t("Breed")} placeholder={t("Search breed (or Mixed)")} icon={<Search />} own={breeds}
+              className="block" labelClassName={labelClass} inputClassName={`${inputClass} pl-12`}
+              value={draft.breed} onChange={(breed) => setDraft({ ...draft, breed })} />
             <label className="block">
               <span className={labelClass}>{t("Name")}</span>
               <input aria-label={t("Pet's name")} autoComplete="off" placeholder={t("Your pet's name")} className={inputClass}
@@ -621,7 +628,7 @@ export function BookingWizard({
           )}
           {days.some((d) => d.near) && (
             <div className="mb-5 rounded-2xl bg-success-soft p-4">
-              <p className="font-bold text-success">{t("🚐 We're already in your area on")}</p>
+              <p className="font-bold text-success">{t("We're already in your area on")}</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {days.filter((d) => d.near).slice(0, 6).map((d) => (
                   <button key={d.date} type="button" aria-pressed={day === d.date} onClick={() => { setDay(d.date); setStart(null); }}
@@ -637,7 +644,7 @@ export function BookingWizard({
           {selected && (
             <div className="mt-7 space-y-5" role="group" aria-label={t("Open times")}>
               {selected.times.some((t) => t.best) && (
-                <p className="text-sm text-muted">{t("⭐ Best times: we're right around the corner then.")}</p>
+                <p className="text-sm text-muted">{t("Best times: we're right around the corner then.")}</p>
               )}
               {[[t("Morning"), am], [t("Afternoon"), pm]].map(([label, list]) =>
                 (list as typeof am).length ? (
@@ -647,8 +654,8 @@ export function BookingWizard({
                       {(list as typeof am).map((slot) => (
                         <button key={slot.value} type="button" aria-pressed={start === slot.value}
                           onClick={() => { setStart(slot.value); setSheet("time"); }}
-                          className={`rounded-full border-2 px-5 py-3 font-semibold ${start === slot.value ? "border-brand bg-brand text-on-brand" : "border-line hover:border-brand"}`}>
-                          {slot.best && "⭐ "}{timeOf(slot.value)}
+                          className={`rounded-full border-2 px-5 py-3 font-semibold ${start === slot.value ? "border-brand bg-brand text-on-brand" : slot.best ? "border-success/60 bg-success-soft hover:border-brand" : "border-line hover:border-brand"}`}>
+                          {timeOf(slot.value)}
                         </button>
                       ))}
                     </div>
@@ -802,7 +809,7 @@ function BigButton({ className = "", onClick, onPointerDown, onPointerUp, ...pro
         onClick?.(e);
       }}
       type="button"
-      className={`block w-full rounded-full bg-brand px-6 py-4 text-lg font-semibold text-on-brand shadow-[0_6px_16px_rgb(11_31_58/0.3)] transition hover:bg-brand-strong active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-brand/35 disabled:shadow-none ${className}`}
+      className={buttonClass("primary", `w-full py-3.5 text-base ${className}`)}
       {...props}
     />
   );
@@ -868,9 +875,6 @@ function PetTabs({ pets, current, hint }: { pets: Pet[]; current: number; hint: 
   );
 }
 
-/** "Goldendoodle" → "Goldendoodles", "Doodle Mix" → "Doodle Mixes" (English; other languages keep the name). */
-const pluralBreed = (b: string) => (/(s|x|sh|ch)$/i.test(b) ? `${b}es` : `${b}s`);
-
 function SizePicker({ breed, value, onChange }: { breed?: string; value: string; onChange: (size: string) => void }) {
   const { t } = useT();
   const region = useRegion();
@@ -920,44 +924,6 @@ function SizePicker({ breed, value, onChange }: { breed?: string; value: string;
         <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t("Size")}>{sizes.map((s) => option(s))}</div>
       )}
       <p className="mt-2 text-xs text-muted">{t("We check the size at the visit and adjust the price if it's different.")}</p>
-    </div>
-  );
-}
-
-function BreedSearch({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const { t } = useT();
-  const [open, setOpen] = useState(false);
-  const q = value.trim().toLowerCase();
-  const matches = q
-    ? DOG_BREEDS.filter((b) => b.toLowerCase().includes(q))
-        .sort((a, b) => Number(!a.toLowerCase().startsWith(q)) - Number(!b.toLowerCase().startsWith(q)))
-        .slice(0, 6)
-    : [];
-  const exact = DOG_BREEDS.some((b) => b.toLowerCase() === q);
-  return (
-    <div className="relative">
-      <label className="block">
-        <span className={labelClass}>{t("Breed")}</span>
-        <span className="relative block">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
-          <input aria-label={t("Breed")} autoComplete="off" placeholder={t("Search breed (or Mixed)")} className={`${inputClass} pl-12`}
-            role="combobox" aria-expanded={open && matches.length > 0 && !exact} aria-controls="breed-list"
-            value={value} onFocus={() => setOpen(true)} onChange={(e) => { onChange(e.target.value); setOpen(true); }}
-            onBlur={() => setTimeout(() => setOpen(false), 150)} />
-        </span>
-      </label>
-      {open && matches.length > 0 && !exact && (
-        <ul id="breed-list" role="listbox" className="absolute inset-x-0 z-10 mt-1 overflow-hidden rounded-2xl border border-line bg-surface shadow-lg">
-          {matches.map((b) => (
-            <li key={b} role="option" aria-selected={false}>
-              <button type="button" className="block w-full px-4 py-3 text-left hover:bg-brand-soft"
-                onMouseDown={(e) => e.preventDefault()} onClick={() => { onChange(b); setOpen(false); }}>
-                {b}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
     </div>
   );
 }
@@ -1174,7 +1140,7 @@ function Submitted({ when, accepted, pets, businessPhone, onAgain, artwork = fal
       )}
       <div className="p-6 sm:p-8">
         <h1 className="text-[30px] font-extrabold leading-tight tracking-tight">
-          {accepted ? t("Yay! You're booked. 🎉") : t("Yay! Your booking request was sent. 🎉")}
+          {accepted ? t("You're booked.") : t("Your booking request was sent.")}
         </h1>
         <p className="mt-2 text-muted">
           {pets.join(" & ")}, {when}.

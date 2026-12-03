@@ -4,7 +4,8 @@ import { useT } from "@/components/i18n";
 import { FormPopup } from "@/components/popup";
 import { DateField, MonthPicker } from "@/components/date-field";
 import Link from "@/components/app-link";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { ActionForm } from "@/components/action-form";
 import { Button, Card, Field, Notice, Select } from "@/components/ui";
 import { MAX_VISITS, repeatDates, ruleLabel, type RepeatRule } from "@/lib/repeat";
@@ -35,6 +36,7 @@ export function RepeatForm({ appointmentId, clientId, first, time, clock, nextCl
   stop: (state: RepeatState) => Promise<RepeatState>;
 }) {
   const { t: tr } = useT();
+  const router = useRouter();
   const [state, saveAction, saving] = useActionState(save, undefined);
   const [stopState, stopAction, stopping] = useActionState(stop, undefined);
   // Every N days/weeks/months, or days picked one by one on the calendar.
@@ -57,6 +59,14 @@ export function RepeatForm({ appointmentId, clientId, first, time, clock, nextCl
   const toggle = (d: string) => setPicked((p) => (p.includes(d) ? p.filter((x) => x !== d) : [...p, d].sort()));
   const result = state?.done ?? stopState?.done;
 
+  // Saved: the task is finished, so home with a toast (replacing the form). Removing the repeat, or a save that skipped days, keeps its result.
+  // Visits that could not be booked (the time was taken) keep the result screen: the owner needs to see which.
+  const saved = !!state?.done && state.done.skipped.length === 0;
+  useEffect(() => {
+    if (saved) router.replace("/today?done=saved");
+  }, [saved, router]);
+
+  if (saved) return null;
   if (result) {
     return (
       <div className="space-y-4">
@@ -77,7 +87,9 @@ export function RepeatForm({ appointmentId, clientId, first, time, clock, nextCl
             </ul>
           </Card>
         )}
-        <Link href={`/appointments/${appointmentId}`} className="block rounded-xl bg-brand py-3.5 text-center font-semibold text-on-brand">{tr("Done")}</Link>
+        {/* Replace: the repeat form leaves the history (Back from the visit never reopens it). */}
+        <Link href={`/appointments/${appointmentId}`} replace className="block rounded-xl bg-brand py-3.5 text-center font-semibold text-on-brand">{tr("Done")}</Link>
+        <Link href="/today" replace className="block text-center text-sm font-semibold text-brand">{tr("Back to Today")}</Link>
       </div>
     );
   }
@@ -90,7 +102,7 @@ export function RepeatForm({ appointmentId, clientId, first, time, clock, nextCl
         <nav aria-label={tr("How it repeats")} className="grid grid-cols-2 gap-1 rounded-2xl bg-surface p-1 shadow-[var(--shadow-card)]">
           {([["rule", msg("Every few weeks")], ["dates", msg("Pick dates")]] as const).map(([m, label]) => (
             <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}
-              className={`rounded-xl py-2 text-sm font-semibold ${mode === m ? "bg-navy text-white" : "text-muted"}`}>
+              className={`min-h-11 rounded-xl py-2 text-sm font-semibold ${mode === m ? "bg-navy text-white" : "text-muted"}`}>
               {tr(label)}
             </button>
           ))}

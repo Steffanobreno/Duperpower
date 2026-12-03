@@ -88,7 +88,7 @@ const row = (label: string, value: string) =>
   `<tr><td style="padding:10px 0;border-top:1px solid #e1e6ee;color:#5d6b80;font-size:13px;width:90px;vertical-align:top">${label}</td><td style="padding:10px 0;border-top:1px solid #e1e6ee;font-size:15px">${value}</td></tr>`;
 
 const calButton = (href: string, label: string) =>
-  `<a href="${href}" style="display:inline-block;margin:4px;border:2px solid #0a84cc;color:#0a84cc;text-decoration:none;font-weight:700;font-size:14px;padding:10px 16px;border-radius:999px">📅 ${label}</a>`;
+  `<a href="${href}" style="display:inline-block;margin:4px;border:2px solid #0a84cc;color:#0a84cc;text-decoration:none;font-weight:700;font-size:14px;padding:10px 16px;border-radius:999px">${label}</a>`;
 
 function detailsHtml(d: EmailDetails) {
   const pets = d.pets

@@ -38,12 +38,12 @@ export function GroomForm({ appointmentPetId, pet, now, tags: savedTags, last, p
         if (photo) form.set("photo", photo, "cut.jpg");
         start(async () => {
           const res = await saveGroomAction(appointmentPetId, form);
-          setMsg(res.error ? { ok: false, text: res.error } : { ok: true, text: t("Saved ✓") });
+          setMsg(res.error ? { ok: false, text: res.error } : { ok: true, text: t("Saved") });
           if (!res.error) setPhoto(null);
         });
       }}>
       <div className="flex items-center justify-between gap-2">
-        <p className="font-bold">{t("✂️ {pet}'s cut", { pet: pet })}</p>
+        <p className="font-bold">{t("{pet}'s cut", { pet: pet })}</p>
         {last && (
           <button type="button" className="text-sm font-semibold text-brand"
             onClick={() => setCut({ blade: last.blade, style: last.style, note: last.note })}>
@@ -112,7 +112,7 @@ export function GroomForm({ appointmentPetId, pet, now, tags: savedTags, last, p
           }} />
         <button type="button" onClick={() => file.current?.click()}
           className="rounded-xl border border-line bg-surface px-3 py-2 text-sm font-semibold text-brand">
-          📷 {preview ? t("Change photo") : t("Add photo")}
+          {preview ? t("Change photo") : t("Add photo")}
         </button>
         <button type="submit" disabled={pending} className="ml-auto rounded-xl bg-brand px-4 py-2 text-sm font-bold text-white">
           {pending ? t("Saving…") : t("Save cut")}

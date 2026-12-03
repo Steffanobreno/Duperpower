@@ -1,46 +1,90 @@
 "use client";
 import { useT } from "@/components/i18n";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
 // Keeps the app usable in the van with a weak or no signal (see public/sw.js): turns on the
-// service worker, says when the signal drops, loads the live page when the network is back
-// after a saved copy, and saves the day's visits (and their code) from Today ahead of time.
+// service worker, says when the signal drops, puts the live screen in place of a saved copy once
+// the network answers (no reload: what was tapped or scrolled stays), and saves the day's visits
+// (and their code) from Today ahead of time.
 
-type Notice = { offline: boolean; at: string | null } | null;
+// A saved copy shown on `path` (offline, or the network slow and `updating`), or no signal at all.
+type Notice = { offline: boolean; at: string | null; updating?: boolean; path?: string } | null;
 
 export function OfflineSupport() {
   const { t: tr } = useT();
   const router = useRouter();
   const path = usePathname();
   const [notice, setNotice] = useState<Notice>(null);
+  const [refreshing, startRefresh] = useTransition();
+  const goingLive = useRef(false);
+  // The URL of this screen when it is a saved copy: kept outside the effect, which can run again
+  // (its listener would then forget it and ignore the service worker's "live" answer).
+  const savedUrlRef = useRef<string | null>(null);
+
+  // The live screen is in: the notice goes.
+  useEffect(() => {
+    if (refreshing || !goingLive.current) return;
+    goingLive.current = false;
+    savedUrlRef.current = null;
+    setNotice(null);
+  }, [refreshing]);
 
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
-    navigator.serviceWorker.register(process.env.NODE_ENV === "production" ? "/sw.js" : "/sw.js?dev=1").catch(() => null);
-    let savedCopy = false;
-    const onMessage = (e: MessageEvent) => {
-      const m = e.data as { type?: string; url?: string; at?: string | null; offline?: boolean };
-      if (m?.url !== location.href) return;
-      if (m.type === "saved-copy") {
-        savedCopy = true;
-        document.getElementById("woofers-saved-copy")?.remove();
-        setNotice({ offline: !!m.offline, at: m.at ?? null });
+    const sw = navigator.serviceWorker;
+    sw.register(process.env.NODE_ENV === "production" ? "/sw.js" : "/sw.js?dev=1").catch(() => null);
+    // Fetches the screen again and swaps it in place (same page, same scroll, same state).
+    const goLive = () => {
+      goingLive.current = true;
+      startRefresh(() => router.refresh());
+    };
+    // This screen is a saved copy (the service worker says so in the page): the app's own notice
+    // takes over, and once the network has answered, the live screen comes in.
+    const w = window as { __woofersSavedCopy?: { at: string | null; offline: boolean } };
+    const saved = w.__woofersSavedCopy;
+    delete w.__woofersSavedCopy;
+    if (saved) savedUrlRef.current = location.href;
+    const savedUrl = savedUrlRef.current;
+    if (saved) {
+      const offline = saved.offline;
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- only known in the browser, after hydration
+      setNotice({ offline, at: saved.at, updating: !offline, path: location.pathname });
+      document.getElementById("woofers-saved-copy")?.remove();
+      if (!offline) {
+        if (sw.controller) sw.controller.postMessage({ type: "live?", url: savedUrl });
+        else goLive();
       }
-      // The network caught up after a saved copy was shown: load the live page.
-      if (m.type === "fresh" && (savedCopy || document.getElementById("woofers-saved-copy"))) location.reload();
+    }
+    let retried = false;
+    const onMessage = (e: MessageEvent) => {
+      const m = e.data as { type?: string; url?: string };
+      if (!savedUrlRef.current || m?.url !== savedUrlRef.current) return;
+      if (m.type === "live" || m.type === "unknown") goLive();
+      if (m.type === "offline") {
+        // The network failed once while the phone says it's online (a dropped connection on a weak
+        // signal): try again shortly instead of staying on the saved copy until "online" fires.
+        if (navigator.onLine && !retried) {
+          retried = true;
+          setTimeout(() => { if (savedUrlRef.current) goLive(); }, 3000);
+        } else {
+          setNotice((n) => n && { ...n, offline: true, updating: false });
+        }
+      }
     };
     const onOffline = () => setNotice((n) => n ?? { offline: true, at: null });
     const onOnline = () => {
-      setNotice(null);
-      if (savedCopy || document.getElementById("woofers-saved-copy")) location.reload();
-      else router.refresh();
+      if (savedUrlRef.current) goLive();
+      else {
+        setNotice(null);
+        router.refresh();
+      }
     };
-    navigator.serviceWorker.addEventListener("message", onMessage);
+    sw.addEventListener("message", onMessage);
     window.addEventListener("offline", onOffline);
     window.addEventListener("online", onOnline);
     return () => {
-      navigator.serviceWorker.removeEventListener("message", onMessage);
+      sw.removeEventListener("message", onMessage);
       window.removeEventListener("offline", onOffline);
       window.removeEventListener("online", onOnline);
     };
@@ -82,7 +126,8 @@ export function OfflineSupport() {
         if (stop.signal.aborted) return;
         const res = await fetch(href, { headers: { "x-woofers-warm": "1" }, credentials: "same-origin", signal: stop.signal }).catch(() => null);
         const html = res?.ok ? await res.text().catch(() => "") : "";
-        for (const m of html.matchAll(/\/_next\/static\/[^"'\s)]+/g)) files.add(m[0]);
+        // (Not the \ before the quote in the page's escaped data: "x.js\" would fetch x.js/.)
+        for (const m of html.matchAll(/\/_next\/static\/[^"'\s)\\]+/g)) files.add(m[0]);
       }
       // The screens' code too, so a saved screen also works (buttons, menus) without signal.
       for (const f of files) {
@@ -100,13 +145,14 @@ export function OfflineSupport() {
     };
   }, [path]);
 
-  if (!notice) return null;
+  // A saved copy's notice is about its own screen only (the next screen comes live).
+  if (!notice || (notice.path && notice.path !== path)) return null;
   const when = notice.at ? new Date(notice.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : null;
   return (
     <div role="status" className="fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-[env(safe-area-inset-top)]">
-      <p className="mt-2 rounded-full bg-navy px-4 py-1.5 text-xs font-bold text-[#f7e7a1] shadow-lg ring-1 ring-[#d4af37]">
-        {notice.offline ? tr("📴 Offline") : tr("📶 Weak signal")} · {when ? tr("saved copy from {when}", { when }) : tr("showing what's saved")}
-        {!notice.offline && tr(" · updating…")}
+      <p className="mt-2 rounded-full bg-navy px-4 py-1.5 text-xs font-bold text-white shadow-lg">
+        {notice.offline ? tr("Offline") : tr("Weak signal")} · {when ? tr("saved copy from {when}", { when }) : tr("showing what's saved")}
+        {notice.updating && tr(" · updating…")}
       </p>
     </div>
   );

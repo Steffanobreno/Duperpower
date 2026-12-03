@@ -82,7 +82,7 @@ try {
 
   // Lola passed away.
   await page.goto(`${BASE}/clients/${client}/pets/${lola}`);
-  await page.getByRole("button", { name: "Lola passed away 🌈" }).click();
+  await page.getByRole("button", { name: "Lola passed away" }).click();
   await page.getByText(/Lola was taken off 1 upcoming visit/).waitFor();
   if ((await petsOn(C)) !== "Biscuit") fail(`Lola should come off visit C: ${await petsOn(C)}`);
   const only = page.getByRole("region", { name: /only Lola/ });

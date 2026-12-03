@@ -1,7 +1,7 @@
 import { getOwnerI18n } from "@/lib/i18n/server";
 import type { Metadata } from "next";
 import Link from "@/components/app-link";
-import { GoldBanner } from "@/components/gold-banner";
+import { AlertBanner } from "@/components/alert-banner";
 import { requireStaff } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { dayLabel, money, phoneLabel, timeLabel, ymd } from "@/lib/format";
@@ -119,7 +119,7 @@ export default async function RequestsPage() {
         )}
 
         {waiting > 0 && (
-          <GoldBanner href="/abandoned" count={waiting} icon="cart" action={t("See")}
+          <AlertBanner href="/abandoned" count={waiting} icon="cart" action={t("See")}
             title={t("{waiting} didn't finish booking online", { waiting })} text={t("A quick call or text often gets the booking.")} />
         )}
       </Page>

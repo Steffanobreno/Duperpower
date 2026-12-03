@@ -1,11 +1,12 @@
-import { msg } from "@/lib/i18n";
+import { msg, type T } from "@/lib/i18n";
+import { Suspense } from "react";
 import { getOwnerI18n } from "@/lib/i18n/server";
 import type { Metadata } from "next";
 import Link from "@/components/app-link";
-import { Toast } from "@/components/toast";
+import { DoneToast, Toast } from "@/components/toast";
 import { requireStaff } from "@/lib/auth";
 import { sql } from "@/lib/db";
-import { closesOnlineBooking, listDay, listRange } from "@/lib/data/appointments";
+import { closesOnlineBooking, listDay, listDots } from "@/lib/data/appointments";
 import { directionsUrl, routeUrl } from "@/lib/directions";
 import { addDaysYmd, isYmd, longDayLabel, minutesLabel, money, timeLabel, todayYmd, ymd, zonedToUtc } from "@/lib/format";
 import { ButtonLink, Empty, Notice, Page, PageHeader, StatusBadge } from "@/components/ui";
@@ -23,12 +24,13 @@ import { closedDays } from "@/lib/data/closed";
 import { toggleClockAction } from "../clock-actions";
 import { petCodesFor } from "@/lib/data/options";
 import { PetCodeChips } from "@/components/chips";
-import { GoldBanner } from "@/components/gold-banner";
+import { AlertBanner } from "@/components/alert-banner";
 import { waitlistOpenings } from "@/lib/data/waitlist";
 import { fillSummary } from "@/lib/data/fill-gap";
-import { todayKpis } from "@/lib/data/kpis";
+import { todayKpis, type Kpi } from "@/lib/data/kpis";
 import { KpiTiles } from "@/components/kpi-tiles";
 import { pendingCount } from "@/lib/data/pending";
+import { buttonClass } from "@/components/button-styles";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getOwnerI18n();
@@ -62,28 +64,19 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
   const tz = staff.timezone;
   const today = todayYmd(tz);
   const date = isYmd(sp.date) ? sp.date : today;
-  // Everything that only needs the date, in one go (each trip to the database costs time).
-  const [day, [{ requests }], groomers, closed, [clock], routeEnds, month, openings, [start], fill, kpis, pending] = await Promise.all([
+  // Everything that only needs the date, in one go. Each query is a trip to the database, and
+  // through the host's connection pooler each connection takes one query at a time: fewer
+  // queries, sooner the day shows.
+  const [day, [{ requests, ...start }], groomers, closed, routeEnds, month, openings, pending] = await Promise.all([
     listDay(staff, date),
-    sql<{ requests: number }[]>`
-      select count(*)::int as requests from appointments
-      where business_id = ${staff.businessId} and status = 'requested' and start_at > now()`,
-    listGroomers(staff, { activeOnly: true }),
-    closedDays(staff.businessId, date, date),
-    sql<{ enabled: boolean; since: Date | null }[]>`
-      select b.clock_enabled as enabled,
-             (select e.in_at from clock_entries e where e.staff_id = ${staff.staffId} and e.out_at is null) as since
-      from businesses b where b.id = ${staff.businessId}`,
-    // Where each groomer's day starts and ends: Settings → Team → Van and route.
-    sql<{ id: string; start_address: string | null; end_address: string | null }[]>`
-      select id, start_address, end_address from staff where business_id = ${staff.businessId}`,
-    // Dots: visits on each day of the month grid around the date (it contains the date's week).
-    listRange(staff, monthGridStart(date), 42),
-    // Spots that opened for someone on the waitlist.
-    waitlistOpenings(staff),
-    // A new account: the first steps, until it has a few visits.
-    sql<{ fresh: boolean; logo: boolean; visits: number; setup: boolean; prices: boolean; hours: boolean; shared: boolean; clients: boolean }[]>`
-      select b.created_at > now() - interval '30 days' as fresh, b.onboarded_at is null as setup,
+    // The small things in one trip: booking requests waiting, the time clock, and for a new
+    // account, the first steps (until it has a few visits).
+    sql<{ requests: number; clock_enabled: boolean; clocked_since: Date | null; fresh: boolean; logo: boolean; visits: number; setup: boolean; prices: boolean; hours: boolean; shared: boolean; clients: boolean }[]>`
+      select (select count(*)::int from appointments a
+              where a.business_id = b.id and a.status = 'requested' and a.start_at > now()) as requests,
+             b.clock_enabled,
+             (select e.in_at from clock_entries e where e.staff_id = ${staff.staffId} and e.out_at is null) as clocked_since,
+             b.created_at > now() - interval '30 days' as fresh, b.onboarded_at is null as setup,
              exists (select 1 from business_logos l where l.business_id = b.id) as logo,
              -- Done for real: prices or hours saved after signup, a booking from the page, a client added.
              exists (select 1 from services s where s.business_id = b.id and s.updated_at > b.created_at + interval '1 minute') as prices,
@@ -93,10 +86,15 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
              exists (select 1 from clients c where c.business_id = b.id) as clients,
              (select count(*)::int from appointments a where a.business_id = b.id) as visits
       from businesses b where b.id = ${staff.businessId}`,
-    // Free time on a day that hasn't passed, and how many clients could fill it.
-    fillSummary(staff, date),
-    // The month's revenue, the week's occupancy and overdue clients: on today's date, for those who see Reports.
-    staff.can.reports && date === today ? todayKpis(staff, today) : null,
+    listGroomers(staff, { activeOnly: true }),
+    closedDays(staff.businessId, date, date),
+    // Where each groomer's day starts and ends: Settings → Team → Van and route.
+    sql<{ id: string; start_address: string | null; end_address: string | null }[]>`
+      select id, start_address, end_address from staff where business_id = ${staff.businessId}`,
+    // Dots: visits on each day of the month grid around the date (it contains the date's week).
+    listDots(staff, monthGridStart(date), 42),
+    // Spots that opened for someone on the waitlist.
+    waitlistOpenings(staff),
     staff.can.payments ? pendingCount(staff) : 0,
   ]);
   // A route is one groomer's day: yours unless another one (or all) is picked.
@@ -143,7 +141,6 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
   const driveTo = (i: number) => (legs ? legs[i + (ends?.start_address ? 1 : 0) - 1] ?? null : null);
   const driving = legs?.reduce((a, b) => a + b, 0) ?? null;
   const view = sp.view === "list" ? "list" : "map";
-  const fillLink = fill && t("{n} free slots · {m} clients nearby", { n: fill.slots, m: fill.nearby });
   // The dates on top: one week, or the whole month when opened (▾).
   const monthOpen = sp.cal === "1";
   const shown = month
@@ -169,16 +166,19 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
       address: s.address_line,
       directions: s.address_line || s.lat != null ? directionsUrl({ address: s.address_line, lat: s.lat, lng: s.lng }) : null,
       next: next && { ...next, label: t(next.label) },
-      drive: driveTo(i) != null ? `🚐 ${t("{duration} drive", { duration: t(minutesLabel(driveTo(i)!)) })}` : null,
+      drive: driveTo(i) != null ? `${t("{duration} drive", { duration: t(minutesLabel(driveTo(i)!)) })}` : null,
       codes: s.pets.flatMap((p) => codes.get(p.id) ?? []).map((c) => ({ label: c.label, color: c.color })),
-      alerts: s.pets.flatMap((p) => vaccines.filter((v) => v.pet_id === p.id).map((v) => `💉 ${p.name}: ${alertText(v)}`)),
+      alerts: s.pets.flatMap((p) => vaccines.filter((v) => v.pet_id === p.id).map((v) => `${p.name}: ${alertText(v)}`)),
       warning: closesOnlineBooking(s) ? noZip : null,
     };
   });
-  const tiles = kpis && (
-    <section aria-label={t("Your numbers")}>
-      <KpiTiles kpis={kpis} t={t} today={today} labels={{ occupancy: msg("Occupancy this week") }} />
-    </section>
+  // The free slots and the numbers take a few more trips to the database: they start once the
+  // day's own queries are done (not competing with them for connections) and stream in after.
+  const fill = fillSummary(staff, date);
+  const kpis = staff.can.reports && date === today ? todayKpis(staff, today) : Promise.resolve(null);
+  for (const p of [fill, kpis]) p.catch(() => null); // (a failure shows where they're drawn)
+  const tiles = (className?: string) => (
+    <Suspense fallback={null}><Tiles kpis={kpis} t={t} today={today} className={className} /></Suspense>
   );
   const expected = stops.reduce((sum, s) => sum + s.total_cents, 0);
   const done = stops.filter((s) => s.status === "completed").length;
@@ -190,11 +190,11 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
         action={<ButtonLink href={`/appointments/new?date=${date}`}>{t("Book")}</ButtonLink>}
       />
       <Page>
-        {clock.enabled && date === today && (
+        {start.clock_enabled && date === today && (
           <form action={toggleClockAction} className="flex items-center justify-between gap-3 rounded-2xl bg-surface px-4 py-2.5 shadow-[var(--shadow-card)]">
-            <span className="text-sm">{clock.since ? <>{t("Clocked in since")}{" "} <strong>{timeLabel(clock.since, tz)}</strong></> : t("Not clocked in")}</span>
-            <button type="submit" className={`rounded-full px-4 py-2 text-sm font-bold ${clock.since ? "bg-navy text-white" : "bg-success text-white"}`}>
-              {clock.since ? t("Clock out") : t("Clock in")}
+            <span className="text-sm">{start.clocked_since ? <>{t("Clocked in since")}{" "} <strong>{timeLabel(start.clocked_since, tz)}</strong></> : t("Not clocked in")}</span>
+            <button type="submit" className={`rounded-full px-4 py-2 text-sm font-bold ${start.clocked_since ? "bg-navy text-white" : "bg-success text-white"}`}>
+              {start.clocked_since ? t("Clock out") : t("Clock in")}
             </button>
           </form>
         )}
@@ -207,11 +207,11 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
         {sp.denied && <Notice kind="warn">{t("Your role can't open that page. Ask the owner if you need it.")}</Notice>}
         {closed.has(date) && <Notice kind="warn">{t("Closed · {name}. Clients can't book online.", { name: closed.get(date) })}</Notice>}
         {requests > 0 && (
-          <GoldBanner href="/requests" count={requests} icon="bell" action={t("Review")} compact={view !== "list"}
+          <AlertBanner href="/requests" count={requests} icon="bell" action={t("Review")} compact={view !== "list"}
             title={requests > 1 ? t("{n} booking requests waiting", { n: requests }) : t("1 booking request waiting")} text={t("Tap to accept or decline")} />
         )}
         {openings.length > 0 && (
-          <GoldBanner href="/waitlist" count={new Set(openings.map((o) => o.entry_id)).size} icon="bell" action={t("See")} compact={view !== "list"}
+          <AlertBanner href="/waitlist" count={new Set(openings.map((o) => o.entry_id)).size} icon="bell" action={t("See")} compact={view !== "list"}
             title={t("A spot opened · {n} on the waitlist", { n: new Set(openings.map((o) => o.entry_id)).size })} text={t("Text or book them")} />
         )}
         <GroomerFilter groomers={staff.can.all_appointments ? groomers : []} current={groomer}
@@ -241,7 +241,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
           <div className="flex items-center gap-2 text-sm">
             <p className="min-w-0 flex-1 truncate text-muted">
               <strong className="text-ink">{stops.length}</strong> {" "}{t("stop")}{stops.length > 1 ? "s" : ""} {staff.can.reports ? t("· {done}/{n} done · {money}", { done: done, n: stops.length, money: money(expected) }) : t("· {done}/{n} done", { done: done, n: stops.length })}
-              {driving != null && <> · 🚐 {t(minutesLabel(driving))}</>}
+              {driving != null && <> · {t(minutesLabel(driving))}</>}
             </p>
             <nav aria-label={t("View")} className="flex shrink-0 rounded-full bg-surface p-0.5 shadow-[var(--shadow-card)]">
               {(["map", "list"] as const).map((v) => (
@@ -257,8 +257,8 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
         )}
 
         {staff.role === "owner" && start && !(start.logo && start.prices && start.hours && start.shared && start.clients) && (sp.welcome === "1" || start.setup || (start.fresh && start.visits < 3)) && (
-          <section aria-label={t("Get started")} className="card space-y-2 border-[#d4af37] p-4">
-            <p className="text-lg font-extrabold">{t("👋 Welcome! Set up in a few minutes")}</p>
+          <section aria-label={t("Get started")} className="card space-y-2 p-4">
+            <p className="text-lg font-extrabold">{t("Set up your account in a few minutes")}</p>
             {start.setup && <a href="/welcome" className="block rounded-full bg-navy py-2.5 text-center font-bold text-white">{t("Continue setup")} ›</a>}
             <ol className="space-y-1.5 text-sm">
               {[
@@ -278,20 +278,23 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
             </ol>
           </section>
         )}
+        <DoneToast kind={typeof sp.done === "string" ? sp.done : undefined} />
         {sp.reordered === "1" && <Toast>{t("The visits are in the new order, with their new times.")}</Toast>}
         {/* In map mode the map fills the screen down to the tab bar, so the tiles go under it (see below). */}
-        {(stops.length === 0 || view === "list") && tiles}
-        {fillLink && (stops.length === 0 || view === "list") && (
-          <Link href={`/fill/${date}`} className="card block px-4 py-3 text-sm font-semibold text-brand">{fillLink} ›</Link>
+        {(stops.length === 0 || view === "list") && (
+          <>
+            {tiles()}
+            <Suspense fallback={null}><FillLink fill={fill} date={date} t={t} /></Suspense>
+          </>
         )}
         {canOptimize && sp.optimize !== "1" && (
           <Link href={q({ optimize: "1" })}
-            className="flex items-center justify-center gap-2 rounded-full border border-[#d4af37] bg-surface py-2 text-sm font-bold text-brand">
-            {t("🧭 Find the best order")}
+            className="flex items-center justify-center gap-2 rounded-xl border border-line bg-surface py-2.5 text-sm font-semibold text-brand">
+            {t("Find the best order")}
           </Link>
         )}
         {sp.optimize === "1" && canOptimize && (
-          <section aria-label={t("Best order")} className="card space-y-3 border-[#d4af37] p-4">
+          <section aria-label={t("Best order")} className="card space-y-3 p-4">
             {!ends?.start_address ? (
               <p className="text-sm">{t("Set where your day starts (Settings → Team → your name → Van and route) to find the best order.")}</p>
             ) : !best || !now ? (
@@ -301,22 +304,22 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
               const after = best.minutes.reduce((a, b) => a + b, 0);
               const same = best.order.every((v, i) => v === i);
               const ordered = best.order.map((i) => stops[i]);
-              if (same || after >= before) return <p className="font-semibold">{t("✅ Your order is already the best one ({minutesLabel} of driving).", { minutesLabel: t(minutesLabel(before)) })}</p>;
+              if (same || after >= before) return <p className="font-semibold">{t("Your order is already the best one ({minutesLabel} of driving).", { minutesLabel: t(minutesLabel(before)) })}</p>;
               return (
                 <>
-                  <p className="font-bold">{t("🧭 This order saves {minutesLabel} of driving", { minutesLabel: t(minutesLabel(before - after)) })}</p>
+                  <p className="font-bold">{t("This order saves {minutesLabel} of driving", { minutesLabel: t(minutesLabel(before - after)) })}</p>
                   <p className="text-sm text-muted">{t("{minutesLabel} now → {minutesLabel2}, from the start of your day and back.", { minutesLabel: t(minutesLabel(before)), minutesLabel2: t(minutesLabel(after)) })}</p>
                   <ol className="space-y-1 text-sm">
                     {ordered.map((s, i) => (
                       <li key={s.id} className="flex gap-2">
                         <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-navy text-[11px] font-bold text-white">{i + 1}</span>
                         <span className="min-w-0 flex-1 truncate"><strong>{s.client_name}</strong>{s.city && <span className="text-muted"> · {s.city}</span>}</span>
-                        <span className="shrink-0 text-muted">{t("🚐 {i}min", { i: best.minutes[i] })}</span>
+                        <span className="shrink-0 text-muted">{t("{i}min", { i: best.minutes[i] })}</span>
                       </li>
                     ))}
                   </ol>
                   <a href={routeUrl([...ordered.map(stopPlace), ...(ends.end_address ? [{ address: ends.end_address }] : [])], { address: ends.start_address }) ?? "#"}
-                    target="_blank" rel="noopener" className="block rounded-full border-2 border-brand py-2 text-center text-sm font-bold text-brand">
+                    target="_blank" rel="noopener" className={buttonClass("secondary", "py-2")}>
                     {t("Open this route in Google Maps ↗")}
                   </a>
                   <form action={applyRouteOrderAction.bind(null, date)} className="space-y-2">
@@ -325,7 +328,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
                     <label className="flex items-center gap-2 text-sm">
                       <input type="checkbox" name="notify" defaultChecked className="h-4 w-4" /> {" "}{t("Text the clients their new time")}
                     </label>
-                    <button type="submit" className="w-full rounded-full bg-brand py-2.5 text-sm font-bold text-white">
+                    <button type="submit" className={buttonClass("primary", "w-full")}>
                       {t("Use this order (moves the times)")}
                     </button>
                   </form>
@@ -345,10 +348,10 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
           <>
             <div className="-mx-4 -mb-24">
               <DayMap stops={cards} path={road?.path} route={route} compact={monthOpen}
-                overlay={fillLink && <Link href={`/fill/${date}`} className="min-w-0 truncate rounded-full bg-surface px-3 py-2 text-sm font-bold text-brand shadow-lg">{fillLink} ›</Link>} />
+                overlay={<Suspense fallback={<span />}><FillLink fill={fill} date={date} t={t} overlay /></Suspense>} />
             </div>
             {/* Below the map, a scroll away: the map's -mb-24 would put them over the visit cards, hence mt-28. */}
-            {tiles && <div className="mt-28">{tiles}</div>}
+            {tiles("mt-28")}
           </>
         ) : (
           <>
@@ -377,7 +380,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
               {stops.map((s, i) => (
                 <li key={s.id} className="space-y-3">
                   {driveTo(i) != null && (
-                    <p className="text-center text-xs font-semibold text-muted">{t("🚐 {minutesLabel} drive", { minutesLabel: t(minutesLabel(driveTo(i)!)) })}{i === 0 ? t(" from the start") : ""}</p>
+                    <p className="text-center text-xs font-semibold text-muted">{t("{minutesLabel} drive", { minutesLabel: t(minutesLabel(driveTo(i)!)) })}{i === 0 ? t(" from the start") : ""}</p>
                   )}
                   <div className="card overflow-hidden">
                   <Link href={`/appointments/${s.id}`} className="flex gap-3 p-4">
@@ -403,7 +406,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
                       <div className="truncate text-sm text-muted">{s.address_line ?? t("No address")}</div>
                       {s.pets.flatMap((p) => vaccines.filter((v) => v.pet_id === p.id).map((v) => (
                         <div key={p.id + v.name} className={`text-xs font-semibold ${v.expired ? "text-danger" : "text-warn"}`}>
-                          💉 {p.name}: {alertText(v)}
+                          {p.name}: {alertText(v)}
                         </div>
                       )))}
                       {closesOnlineBooking(s) && <div className="text-xs font-semibold text-warn">{noZip}</div>}
@@ -430,7 +433,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
               ))}
             </ol>
             {ends?.end_address && legs && (
-              <p className="text-center text-xs font-semibold text-muted">{t("🚐 {minutesLabel} drive back to the end of the day", { minutesLabel: t(minutesLabel(legs.at(-1)!)) })}</p>
+              <p className="text-center text-xs font-semibold text-muted">{t("{minutesLabel} drive back to the end of the day", { minutesLabel: t(minutesLabel(legs.at(-1)!)) })}</p>
             )}
           </>
         )}
@@ -455,6 +458,29 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
       </Page>
     </>
   );
+}
+
+// The month's revenue, the week's occupancy and overdue clients: on today's date, for those who see Reports.
+async function Tiles({ kpis, t, today, className }: { kpis: Promise<Kpi[] | null>; t: T; today: string; className?: string }) {
+  const list = await kpis;
+  if (!list) return null;
+  return (
+    <section aria-label={t("Your numbers")} className={className}>
+      <KpiTiles kpis={list} t={t} today={today} labels={{ occupancy: msg("Occupancy this week") }} />
+    </section>
+  );
+}
+
+// Free time on a day that hasn't passed, and how many clients could fill it: a card, or a pill on the map.
+async function FillLink({ fill, date, t, overlay = false }: {
+  fill: Promise<{ slots: number; nearby: number } | null>; date: string; t: T; overlay?: boolean;
+}) {
+  const f = await fill;
+  if (!f) return overlay ? <span /> : null;
+  const text = t("{n} free slots · {m} clients nearby", { n: f.slots, m: f.nearby });
+  return overlay
+    ? <Link href={`/fill/${date}`} className="min-w-0 truncate rounded-full bg-surface px-3 py-2 text-sm font-bold text-brand shadow-lg">{text} ›</Link>
+    : <Link href={`/fill/${date}`} className="card block px-4 py-3 text-sm font-semibold text-brand">{text} ›</Link>;
 }
 
 function Stat({ label, value }: { label: string; value: string }) {

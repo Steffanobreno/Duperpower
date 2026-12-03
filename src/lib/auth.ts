@@ -169,7 +169,8 @@ export const getStaff = cache(async (): Promise<StaffContext | null> => {
     where se.token_hash = ${hashToken(token)} and se.expires_at > now()`;
   if (!row) return null;
   // For the app owner's dashboard: when the business last used the app (at most once an hour).
-  if (row.stale) await sql`update businesses set last_active_at = now() where id = ${row.business_id}`.catch(() => null);
+  // Not waited for: it's the first open after a break, when every trip to the database shows.
+  if (row.stale) void sql`update businesses set last_active_at = now() where id = ${row.business_id}`.catch(() => null);
   let perms = row.perms as string[];
   if (!row.roles_seeded) {
     await seedRoles(row.business_id);
@@ -228,11 +229,15 @@ export async function requireStaff(): Promise<StaffContext> {
 /** The app's own admins (ADMIN_EMAILS, comma separated, in the server settings). */
 const adminEmails = () => (process.env.ADMIN_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
 
+/** Whether this login email is one of the app's own admins. */
+export function isAdminEmail(email: string | null | undefined) {
+  return !!email && adminEmails().includes(email.toLowerCase());
+}
+
 /** Whether this staff member is one of the app's own admins. */
 export async function isAdmin(staffId: string) {
-  const list = adminEmails();
-  if (!list.length) return false;
-  return list.includes(((await accountEmail(staffId)) ?? "").toLowerCase());
+  if (!adminEmails().length) return false;
+  return isAdminEmail(await accountEmail(staffId));
 }
 
 /** The app owner's dashboard: only people whose login email is in ADMIN_EMAILS. Others get a 404. */

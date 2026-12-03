@@ -3,6 +3,7 @@
 // Rita cancels → Today says a spot opened; the Waitlist shows it with Text and Book → booking
 // Maria at that time takes her off the list.
 // Usage: node tests/e2e/waitlist.mjs [baseUrl] [screenshotDir]
+import { bookedVisit } from "./_visit.mjs";
 import { chromium } from "playwright";
 import postgres from "postgres";
 
@@ -41,7 +42,7 @@ const book = async (client, time) => {
   await sel.selectOption(await sel.locator("option", { hasText: "Bath - Medium" }).getAttribute("value"));
   await page.getByLabel(/Send the confirmation/).uncheck();
   await page.getByRole("button", { name: "Book appointment" }).click();
-  await page.waitForURL(/\?booked=1/);
+  await bookedVisit(page, BASE);
   return page.url().split("/").pop().split("?")[0];
 };
 // Rita needs a pet to be booked.
@@ -54,7 +55,9 @@ await page.getByRole("link", { name: "+ Waitlist" }).click();
 await page.getByLabel("First day").fill(DAY);
 await page.locator('input[name="note"]').fill("Mornings only");
 await page.getByRole("button", { name: "Add to waitlist" }).click();
-await page.waitForURL(/\/waitlist\?added=1/);
+await page.waitForURL((u) => u.pathname === "/today" && !u.search);
+await page.getByText("Added to the waitlist").waitFor();
+await page.goto(`${BASE}/waitlist`);
 await page.getByText("Maria Lopez").waitFor();
 if (await page.getByText(/A spot opened/).count()) fail("no spot has opened yet");
 step("Maria is on the waitlist for that day, nothing open yet");
@@ -64,7 +67,7 @@ await db`update appointments set status = 'cancelled', cancelled_at = now() wher
 await page.goto(`${BASE}/today`);
 await page.getByRole("link", { name: /A spot opened · 1 on the waitlist/ }).click();
 await page.waitForURL(/\/waitlist/);
-await page.getByText(/🔔 A spot opened: .* at 10:00 AM/).waitFor();
+await page.getByText(/A spot opened: .* at 10:00 AM/).waitFor();
 const text = await page.getByRole("link", { name: "Text them" }).getAttribute("href");
 if (!decodeURIComponent(text).includes("A spot just opened")) fail("the text should offer the spot");
 if (SHOTS) await page.screenshot({ path: `${SHOTS}/L01-waitlist-spot.png` });
@@ -77,7 +80,7 @@ const sel = page.locator('select[name^="svc:"]');
 await sel.selectOption(await sel.locator("option", { hasText: "Bath - Medium" }).getAttribute("value"));
 await page.getByLabel(/Send the confirmation/).uncheck();
 await page.getByRole("button", { name: "Book appointment" }).click();
-await page.waitForURL(/\?booked=1/);
+await bookedVisit(page, BASE);
 const [{ status }] = await db`select status from waitlist where client_id = ${maria} order by created_at desc limit 1`;
 if (status !== "booked") fail(`Maria should be off the list, is ${status}`);
 await page.goto(`${BASE}/waitlist`);

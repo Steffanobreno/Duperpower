@@ -4,6 +4,7 @@
 // arrow goes to Today, not back to the checkout. Edit order opens the checkout again. A partial
 // payment stays on the checkout (nothing to celebrate yet).
 // Usage: node tests/e2e/paid-screen.mjs [baseUrl]
+import { bookedVisit } from "./_visit.mjs";
 import { chromium } from "playwright";
 
 const BASE = process.argv[2] ?? "http://localhost:3000";
@@ -25,7 +26,7 @@ await page.click('button[type="submit"]');
 await page.waitForURL(/\/today/);
 await page.goto(`${BASE}/clients?q=Maria`);
 await page.getByRole("link", { name: /Maria/ }).first().click();
-await page.waitForURL(/\/clients\/[0-9a-f-]+$/);
+await page.waitForURL(/\/clients\/[0-9a-f-]+(\?saved=1)?$/);
 const clientId = page.url().split("/").pop();
 
 const d = new Date();
@@ -37,7 +38,7 @@ async function book(time) {
   const select = page.locator('select[name^="svc:"]');
   await select.selectOption(await select.locator("option", { hasText: "Bath - Medium" }).getAttribute("value"));
   await page.getByRole("button", { name: "Book appointment" }).click();
-  await page.waitForURL(/\?booked=1/);
+  await bookedVisit(page, BASE);
   const url = page.url().split("?")[0];
   for (const label of ["I'm on the way", "Check in", "Finish order"]) {
     await page.getByRole("button", { name: label }).click();
@@ -68,7 +69,7 @@ await page.waitForURL(new RegExp(`/appointments/${id}/paid`));
 await page.getByRole("heading", { name: "Payment received" }).first().waitFor();
 await page.getByText("$130.80").first().waitFor();
 await page.getByText("incl. $21.80 tip").waitFor();
-await page.getByText("Order finished · Paid in full. Thank you!").waitFor();
+await page.getByText("Order finished · Paid in full").waitFor();
 await page.getByRole("region", { name: "Receipt" }).waitFor();
 for (const name of ["Book next visit", "Client history", "Back to Today", "Edit order", "See receipt"]) {
   await page.getByRole("link", { name }).waitFor();
@@ -91,7 +92,7 @@ step("the back arrow on Payment received goes to Today");
 await page.goto(`${BASE}/appointments/${id}/paid`);
 await page.getByRole("link", { name: "Edit order" }).click();
 await page.waitForURL(new RegExp(`/appointments/${id}/checkout`));
-await page.getByText("Order finished · Paid in full. Thank you!").waitFor();
+await page.getByText("Order finished · Paid in full").waitFor();
 step("Edit order opens the checkout");
 
 // An unpaid visit has no Payment received screen: it goes to its checkout.

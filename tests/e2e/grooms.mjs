@@ -2,6 +2,7 @@
 // with DATABASE_URL. Note the cut on that visit (blade, style, photo) → a new visit shows "Last
 // time" with it and "Same as last time" fills the form → the pet's page lists both cuts.
 // Usage: node tests/e2e/grooms.mjs [baseUrl] [screenshotDir]
+import { bookedVisit } from "./_visit.mjs";
 import { chromium } from "playwright";
 import postgres from "postgres";
 
@@ -44,7 +45,7 @@ for (const n of ["Calm", "Nails done"]) {
   if (!(await cut.getByRole("checkbox", { name: n }).isChecked())) fail(`${n} should be checked`);
 }
 await cut.getByRole("button", { name: "Save cut" }).click();
-await cut.getByText("Saved ✓").waitFor();
+await cut.getByText("Saved").waitFor();
 const [{ tags }] = await db`select tags from pet_grooms where pet_id = ${pet}`;
 if ([...tags].sort().join(",") !== "calm,nails_done") fail(`the tags should be saved: ${JSON.stringify(tags)}`);
 await page.reload();
@@ -67,14 +68,14 @@ const sel = page.locator('select[name^="svc:"]');
 await sel.selectOption(await sel.locator("option", { hasText: "Bath - Medium" }).getAttribute("value"));
 await page.getByLabel(/Send the confirmation/).uncheck();
 await page.getByRole("button", { name: "Book appointment" }).click();
-await page.waitForURL(/\?booked=1/);
+await bookedVisit(page, BASE);
 const next = page.getByRole("form", { name: "Biscuit's cut" });
 await next.getByText("#7F · Teddy face").waitFor();
 await next.getByRole("img", { name: "Biscuit last time" }).waitFor();
 await next.getByRole("button", { name: "Same as last time" }).click();
 if ((await next.getByLabel("Blade / comb").inputValue()) !== "#7F") fail("“Same as last time” should fill the blade");
 await next.getByRole("button", { name: "Save cut" }).click();
-await next.getByText("Saved ✓").waitFor();
+await next.getByText("Saved").waitFor();
 if (SHOTS) await page.screenshot({ path: `${SHOTS}/G01-cut-last-time.png`, fullPage: true });
 step("the next visit shows “Last time” with the photo; “Same as last time” fills it");
 

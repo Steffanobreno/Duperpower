@@ -2,6 +2,7 @@
 // Add a groomer → book the same time for the owner and for her (no clash: separate routes) →
 // calendar and Today filter by groomer → give a visit to another groomer → backup files.
 // Usage: BACKUP_KEY=... node tests/e2e/team-backup.mjs [baseUrl] [screenshotDir]
+import { bookedVisit } from "./_visit.mjs";
 import { mkdirSync } from "node:fs";
 import { chromium } from "playwright";
 
@@ -52,7 +53,7 @@ const book = async (groomer) => {
   const sel = page.locator('select[name^="svc:"]');
   await sel.selectOption(await sel.locator("option", { hasText: "Bath - Medium" }).getAttribute("value"));
   await page.getByRole("button", { name: "Book appointment" }).click();
-  await page.waitForURL(/\/appointments\/[0-9a-f-]+\?booked=1/);
+  await bookedVisit(page, BASE);
   return page.url().split("?")[0];
 };
 await book("Steffano");

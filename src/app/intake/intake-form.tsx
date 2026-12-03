@@ -2,6 +2,7 @@
 import { useActionState, useState } from "react";
 import { useRegion, useT } from "@/components/i18n";
 import { submitIntakeAction } from "./actions";
+import { buttonClass } from "@/components/button-styles";
 
 const input = "block w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-ink focus:border-brand focus:outline-none";
 const SIZE_KEYS = [["small", "Small"], ["medium", "Medium"], ["large", "Large"], ["xlarge", "X-Large"]] as const;
@@ -24,9 +25,9 @@ export function IntakeForm({ bookUrl, slug = null }: { bookUrl: string; slug?: s
   if (state?.ok) {
     return (
       <div className="space-y-4 text-center">
-        <h1 className="text-[28px] font-extrabold leading-tight">{t("Thank you! We got your info. 🐾")}</h1>
+        <h1 className="text-[28px] font-extrabold leading-tight">{t("Thank you! We got your info.")}</h1>
         <p className="text-muted">{t("Want to pick a time now?")}</p>
-        <a href={bookUrl} className="block rounded-full bg-brand py-3.5 font-bold text-white">{t("Book a visit")}</a>
+        <a href={bookUrl} className={buttonClass("primary", "w-full py-3.5")}>{t("Book a visit")}</a>
       </div>
     );
   }
@@ -78,7 +79,7 @@ export function IntakeForm({ bookUrl, slug = null }: { bookUrl: string; slug?: s
       {count < 3 && (
         <button type="button" onClick={() => setCount(count + 1)} className="font-semibold text-brand">+ {t("Add another pet")}</button>
       )}
-      <button type="submit" disabled={pending} className="block w-full rounded-full bg-brand py-3.5 font-bold text-white disabled:opacity-60">
+      <button type="submit" disabled={pending} className={buttonClass("primary", "w-full py-3.5")}>
         {pending ? t("Sending…") : t("Send")}
       </button>
     </form>

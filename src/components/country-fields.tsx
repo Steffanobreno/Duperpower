@@ -24,7 +24,7 @@ export function CountryFields({ country: initialCountry, currency: initialCurren
   const [zone, setZone] = useState(initialZone);
   const countries = names.countries;
   const currencies = useMemo(() => {
-    const first = [currencyOf(country), "USD", "EUR", "GBP"];
+    const first = [...new Set([currencyOf(country), "USD", "EUR", "GBP"])];
     return [...first.map((code) => names.currencies.find((c) => c.code === code)).filter((c) => !!c),
             ...names.currencies.filter((c) => !first.includes(c.code))];
   }, [country, names.currencies]);

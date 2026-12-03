@@ -71,9 +71,9 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
         {/* The same period as a file: PDF to print or send, CSV for Excel. */}
         <div className="grid grid-cols-2 gap-2">
           <a href={`/reports/export?${rangeQuery}&group=${group}&format=pdf`} download
-            className="flex items-center justify-center gap-2 rounded-xl bg-brand py-2.5 text-sm font-bold text-white">{t("⬇ Download PDF")}</a>
+            className="flex items-center justify-center gap-2 rounded-xl bg-brand py-2.5 text-sm font-semibold text-on-brand">{t("Download PDF")}</a>
           <a href={`/reports/export?${rangeQuery}&group=${group}&format=csv`} download
-            className="flex items-center justify-center gap-2 rounded-xl bg-brand py-2.5 text-sm font-bold text-white">{t("⬇ Excel (CSV)")}</a>
+            className="flex items-center justify-center gap-2 rounded-xl bg-surface border border-line py-2.5 text-sm font-semibold text-ink">{t("Excel (CSV)")}</a>
         </div>
 
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">

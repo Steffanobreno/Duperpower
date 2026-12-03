@@ -1,3 +1,4 @@
+import { Dog } from "@/components/icons";
 import { getOwnerI18n } from "@/lib/i18n/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -5,7 +6,7 @@ import { requireStaff } from "@/lib/auth";
 import { getPet } from "@/lib/data/clients";
 import { Card, Notice, Page, PageHeader } from "@/components/ui";
 import { addVaccineAction, cancelOnlyPetVisitsAction, deletePetPriceAction, deleteVaccineAction, savePetAction, savePetPriceAction, setPetCodesAction, setPetPassedAction } from "../../../actions";
-import { allOptions, listPetCodes, petCodesFor } from "@/lib/data/options";
+import { allOptions, clientBreeds, listPetCodes, petCodesFor } from "@/lib/data/options";
 import { petOptions } from "../../../options";
 import Link from "@/components/app-link";
 import { listServices } from "@/lib/data/services";
@@ -30,9 +31,10 @@ export default async function EditPetPage({ params, searchParams }: PageProps<"/
   const staff = await requireStaff();
   const { id, petId } = await params;
   const sp = await searchParams;
-  const [pet, vaccines, services, own, lists, codes, petCodes, grooms] = await Promise.all([
+  const [pet, vaccines, services, own, lists, codes, petCodes, grooms, breeds] = await Promise.all([
     getPet(staff, petId), listVaccines(staff, petId), listServices(staff), petPrices([petId]),
     allOptions(staff.businessId), listPetCodes(staff.businessId), petCodesFor([petId]), petGrooms(staff, petId),
+    clientBreeds(staff.businessId),
   ]);
   // Passed away: what happened to its upcoming visits, and the ones it was alone on (to cancel).
   const alone = pet?.deceased_at ? (await upcomingWithPet(staff.businessId, petId)).filter((v) => v.pets === 1) : [];
@@ -105,7 +107,7 @@ export default async function EditPetPage({ params, searchParams }: PageProps<"/
           )}
         </Card>
         <Card>
-          <PetForm action={savePetAction.bind(null, id, petId)} initial={pet} options={petOptions(lists)} />
+          <PetForm action={savePetAction.bind(null, id, petId)} initial={pet} options={petOptions(lists, breeds)} />
         </Card>
         <Card className="space-y-3" id="prices">
           <div>
@@ -152,7 +154,7 @@ export default async function EditPetPage({ params, searchParams }: PageProps<"/
                       // eslint-disable-next-line @next/next/no-img-element -- a small private photo
                       <img src={`/api/grooms/${g.id}/photo?v=${g.v}`} alt={t("{name} on {day}", { name: pet.name, day: dayLabel(g.day, staff.timezone) })}
                         className="h-14 w-14 shrink-0 rounded-lg object-cover" />
-                    ) : <span aria-hidden className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-bg text-xl">✂️</span>}
+                    ) : <span aria-hidden className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-bg text-muted"><Dog size={24} /></span>}
                     <span className="min-w-0">
                       <span className="block font-semibold">{dayLabel(g.day, staff.timezone)}</span>
                       <span className="block">{[g.blade, g.style].filter(Boolean).join(" · ") || "—"}</span>
@@ -199,7 +201,7 @@ export default async function EditPetPage({ params, searchParams }: PageProps<"/
         </Card>
         <form action={setPetPassedAction.bind(null, id, petId, !pet.deceased_at)} className="text-center">
           <button type="submit" className="text-sm font-semibold text-muted underline">
-            {pet.deceased_at ? t("Undo: {name} is still with us", { name: pet.name }) : t("{name} passed away 🌈", { name: pet.name })}
+            {pet.deceased_at ? t("Undo: {name} is still with us", { name: pet.name }) : t("{name} passed away", { name: pet.name })}
           </button>
           {!pet.deceased_at && <p className="mt-1 text-xs text-muted">{t("Hides {name} from booking and stops reminders. Visit history stays.", { name: pet.name })}</p>}
         </form>

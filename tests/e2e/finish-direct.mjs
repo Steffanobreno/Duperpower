@@ -2,6 +2,7 @@
 // DATABASE_URL. A visit still "not confirmed" → "Finish order" next to "I'm on the way" →
 // straight to the checkout; the visit is done and has a check-in time.
 // Usage: node tests/e2e/finish-direct.mjs [baseUrl]
+import { bookedVisit } from "./_visit.mjs";
 import { chromium } from "playwright";
 import postgres from "postgres";
 
@@ -33,10 +34,10 @@ await page.getByLabel(/Send the confirmation/).uncheck();
 await page.getByRole("button", { name: "Book appointment" }).click();
 // The day may be outside the hours (a Sunday): the warning window offers "Book anyway".
 await Promise.race([
-  page.waitForURL(/\/appointments\/[0-9a-f-]+\?booked=1/),
+  page.waitForURL((u) => u.pathname === "/today" && !u.search),
   page.getByRole("button", { name: "Book anyway" }).click(),
 ]);
-await page.waitForURL(/\/appointments\/[0-9a-f-]+\?booked=1/);
+await bookedVisit(page, BASE);
 const id = page.url().split("/").pop().split("?")[0];
 
 await page.getByRole("button", { name: "I'm on the way" }).waitFor();
@@ -55,10 +56,10 @@ await page.getByLabel(/Send the confirmation/).uncheck();
 await page.getByRole("button", { name: "Book appointment" }).click();
 // The day may be outside the hours (a Sunday): the warning window offers "Book anyway".
 await Promise.race([
-  page.waitForURL(/\/appointments\/[0-9a-f-]+\?booked=1/),
+  page.waitForURL((u) => u.pathname === "/today" && !u.search),
   page.getByRole("button", { name: "Book anyway" }).click(),
 ]);
-await page.waitForURL(/\/appointments\/[0-9a-f-]+\?booked=1/);
+await bookedVisit(page, BASE);
 await page.getByText("Finish order (skip the steps)").waitFor({ state: "attached" });
 step("the status menu has “Finish order (skip the steps)”");
 
