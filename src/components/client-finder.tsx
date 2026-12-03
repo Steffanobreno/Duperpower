@@ -92,7 +92,7 @@ export function ClientFinder({ children, initialQuery = "", placeholder = msg("S
         </nav>
       )}
       {bubble && (
-        <div aria-hidden className="pointer-events-none fixed left-1/2 top-1/2 z-30 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-2xl bg-navy text-4xl font-extrabold text-[#f7e7a1] shadow-xl ring-1 ring-[#d4af37]">
+        <div aria-hidden className="pointer-events-none fixed left-1/2 top-1/2 z-30 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-2xl bg-navy text-4xl font-extrabold text-white shadow-xl">
           {bubble}
         </div>
       )}

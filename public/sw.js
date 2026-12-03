@@ -52,10 +52,10 @@ async function keep(request, response) {
 async function withNotice(saved, offline) {
   const at = saved.headers.get("date");
   const when = at ? new Date(at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : null;
-  const text = `${offline ? "📴 Offline" : "📶 Weak signal"} · ${when ? `saved copy from ${when}` : "showing what's saved"}${offline ? "" : " · updating…"}`;
+  const text = `${offline ? "Offline" : "Weak signal"} · ${when ? `saved copy from ${when}` : "showing what's saved"}${offline ? "" : " · updating…"}`;
   const info = `<script>self.__woofersSavedCopy=${JSON.stringify({ at, offline })}</script>`;
   const banner = info + `<div id="woofers-saved-copy" role="status" style="position:fixed;left:0;right:0;top:0;z-index:60;display:flex;justify-content:center;padding:calc(env(safe-area-inset-top) + 8px) 16px 0;pointer-events:none">` +
-    `<p style="margin:0;border-radius:999px;background:#132039;color:#f7e7a1;font:700 12px system-ui;padding:6px 16px;box-shadow:0 4px 12px rgb(0 0 0/.25);outline:1px solid #d4af37">${text}</p></div>`;
+    `<p style="margin:0;border-radius:999px;background:#132039;color:#fff;font:700 12px system-ui;padding:6px 16px;box-shadow:0 4px 12px rgb(0 0 0/.25)">${text}</p></div>`;
   const html = (await saved.text()).replace(/<body([^>]*)>/, (m) => m + banner);
   const headers = new Headers(saved.headers);
   headers.delete("content-length");

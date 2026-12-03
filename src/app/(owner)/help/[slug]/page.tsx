@@ -36,7 +36,7 @@ export default async function HelpArticlePage({ params }: { params: Promise<{ sl
             ))}
           </ol>
         </Card>
-        {a.tips?.map((tip) => <p key={tip} className="rounded-xl bg-[#fdf3d7] px-4 py-3 text-sm">💡 {tip}</p>)}
+        {a.tips?.map((tip) => <p key={tip} className="rounded-xl bg-[#fdf3d7] px-4 py-3 text-sm">{tip}</p>)}
         {related.length > 0 && (
           <section className="space-y-2">
             <h2 className="section-label">{t("More on this")}</h2>

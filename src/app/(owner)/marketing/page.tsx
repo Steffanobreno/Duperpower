@@ -1,3 +1,4 @@
+import { Chat } from "@/components/icons";
 import { msg } from "@/lib/i18n";
 import { getOwnerI18n } from "@/lib/i18n/server";
 import type { Metadata } from "next";
@@ -89,7 +90,7 @@ export default async function MarketingPage() {
                       // eslint-disable-next-line @next/next/no-img-element -- small static picture
                       <img src={c.banner} alt="" className="h-16 w-28 shrink-0 rounded-lg object-cover" />
                     ) : (
-                      <span className="flex h-16 w-28 shrink-0 items-center justify-center rounded-lg bg-bg text-2xl">✉️</span>
+                      <span className="flex h-16 w-28 shrink-0 items-center justify-center rounded-lg bg-bg text-muted"><Chat size={24} /></span>
                     )}
                     <span className="min-w-0 flex-1">
                       <span className="flex items-start justify-between gap-2">

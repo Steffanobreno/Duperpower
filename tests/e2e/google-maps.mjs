@@ -95,12 +95,12 @@ await owner.locator("[data-fake-google-map] .gmap-pin").first().waitFor();
 if ((await owner.locator(".leaflet-container").count()) !== 0) fail("the map should be Google's, not OpenStreetMap");
 if ((await owner.locator('.gmap-line[data-dashed="0"]').count()) !== 1) fail("the road path should be drawn as a solid line");
 if (!(await owner.locator(".gmap-pin").first().getAttribute("data-icon")).includes("#f97316")) fail("the first visit's pin should be highlighted");
-await owner.getByText("🚐 10min drive").first().waitFor();
+await owner.getByText("10min drive").first().waitFor();
 // The list view: every leg and the day's total.
 await owner.goto(`${BASE}/today?date=${DATE}&view=list`);
 await owner.getByText("Driving", { exact: true }).waitFor();
-await owner.getByText("🚐 10min drive from the start").waitFor();
-await owner.getByText("🚐 20min drive back to the end of the day").waitFor();
+await owner.getByText("10min drive from the start").waitFor();
+await owner.getByText("20min drive back to the end of the day").waitFor();
 await owner.getByText("30min", { exact: true }).waitFor();
 if (SHOTS) await owner.screenshot({ path: `${SHOTS}/M02-today-driving.png`, fullPage: true });
 step("Today: 10 min from home, 20 min back, 30 min driving in total; the Google map draws the road path");
@@ -122,7 +122,7 @@ step("Today: 10 min from home, 20 min back, 30 min driving in total; the Google 
     ids.push(owner.url().split("/").pop().split("?")[0]);
   }
   await owner.goto(`${BASE}/today?date=${day}`);
-  await owner.getByRole("link", { name: "🧭 Find the best order" }).click();
+  await owner.getByRole("link", { name: "Find the best order" }).click();
   await owner.getByText(/This order saves/).waitFor();
   if (SHOTS) await owner.screenshot({ path: `${SHOTS}/M03-best-order.png` });
   await owner.getByRole("button", { name: "Use this order (moves the times)" }).click();

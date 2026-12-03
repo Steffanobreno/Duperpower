@@ -32,7 +32,7 @@ export function HelpChat({ available }: { available: boolean }) {
 
   return (
     <section aria-label={t("Ask the assistant")} className="card space-y-3 p-4">
-      <h2 className="text-lg font-extrabold">💬 {t("Ask the assistant")}</h2>
+      <h2 className="text-lg font-extrabold">{t("Ask the assistant")}</h2>
       <p className="text-sm text-muted">
         {available ? t("Ask how to do anything in the app, in your own words and language.") : t("The assistant isn't set up yet. The articles below cover every part of the app.")}
       </p>
@@ -47,7 +47,7 @@ export function HelpChat({ available }: { available: boolean }) {
                   {[true, false].map((yes) => (
                     <button key={String(yes)} type="button" className="rounded-full border border-line px-2 py-0.5 font-semibold"
                       onClick={() => { void rateAnswerAction(m.id!, yes); setTurns((x) => x.map((y, j) => (j === i ? { ...y, rated: true } : y))); }}>
-                      {yes ? `👍 ${t("Yes")}` : `👎 ${t("No")}`}
+                      {yes ? t("Yes") : t("No")}
                     </button>
                   ))}
                 </p>
@@ -77,7 +77,7 @@ export function TalkToPerson() {
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState(talkToPersonAction, undefined);
   if (state?.sent) return <p className="card p-4 text-sm font-semibold text-success">✓ {t("Sent. We'll answer by email, usually within a day.")}</p>;
-  if (!open) return <Button kind="secondary" className="w-full" onClick={() => setOpen(true)}>🙋 {t("Talk to a person")}</Button>;
+  if (!open) return <Button kind="secondary" className="w-full" onClick={() => setOpen(true)}>{t("Talk to a person")}</Button>;
   return (
     <form action={action} className="card space-y-2 p-4">
       <label className="block space-y-1">

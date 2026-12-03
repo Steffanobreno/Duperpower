@@ -24,7 +24,7 @@ import { closedDays } from "@/lib/data/closed";
 import { toggleClockAction } from "../clock-actions";
 import { petCodesFor } from "@/lib/data/options";
 import { PetCodeChips } from "@/components/chips";
-import { GoldBanner } from "@/components/gold-banner";
+import { AlertBanner } from "@/components/alert-banner";
 import { waitlistOpenings } from "@/lib/data/waitlist";
 import { fillSummary } from "@/lib/data/fill-gap";
 import { todayKpis, type Kpi } from "@/lib/data/kpis";
@@ -165,9 +165,9 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
       address: s.address_line,
       directions: s.address_line || s.lat != null ? directionsUrl({ address: s.address_line, lat: s.lat, lng: s.lng }) : null,
       next: next && { ...next, label: t(next.label) },
-      drive: driveTo(i) != null ? `🚐 ${t("{duration} drive", { duration: t(minutesLabel(driveTo(i)!)) })}` : null,
+      drive: driveTo(i) != null ? `${t("{duration} drive", { duration: t(minutesLabel(driveTo(i)!)) })}` : null,
       codes: s.pets.flatMap((p) => codes.get(p.id) ?? []).map((c) => ({ label: c.label, color: c.color })),
-      alerts: s.pets.flatMap((p) => vaccines.filter((v) => v.pet_id === p.id).map((v) => `💉 ${p.name}: ${alertText(v)}`)),
+      alerts: s.pets.flatMap((p) => vaccines.filter((v) => v.pet_id === p.id).map((v) => `${p.name}: ${alertText(v)}`)),
       warning: closesOnlineBooking(s) ? noZip : null,
     };
   });
@@ -206,11 +206,11 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
         {sp.denied && <Notice kind="warn">{t("Your role can't open that page. Ask the owner if you need it.")}</Notice>}
         {closed.has(date) && <Notice kind="warn">{t("Closed · {name}. Clients can't book online.", { name: closed.get(date) })}</Notice>}
         {requests > 0 && (
-          <GoldBanner href="/requests" count={requests} icon="bell" action={t("Review")} compact={view !== "list"}
+          <AlertBanner href="/requests" count={requests} icon="bell" action={t("Review")} compact={view !== "list"}
             title={requests > 1 ? t("{n} booking requests waiting", { n: requests }) : t("1 booking request waiting")} text={t("Tap to accept or decline")} />
         )}
         {openings.length > 0 && (
-          <GoldBanner href="/waitlist" count={new Set(openings.map((o) => o.entry_id)).size} icon="bell" action={t("See")} compact={view !== "list"}
+          <AlertBanner href="/waitlist" count={new Set(openings.map((o) => o.entry_id)).size} icon="bell" action={t("See")} compact={view !== "list"}
             title={t("A spot opened · {n} on the waitlist", { n: new Set(openings.map((o) => o.entry_id)).size })} text={t("Text or book them")} />
         )}
         <GroomerFilter groomers={staff.can.all_appointments ? groomers : []} current={groomer}
@@ -240,7 +240,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
           <div className="flex items-center gap-2 text-sm">
             <p className="min-w-0 flex-1 truncate text-muted">
               <strong className="text-ink">{stops.length}</strong> {" "}{t("stop")}{stops.length > 1 ? "s" : ""} {staff.can.reports ? t("· {done}/{n} done · {money}", { done: done, n: stops.length, money: money(expected) }) : t("· {done}/{n} done", { done: done, n: stops.length })}
-              {driving != null && <> · 🚐 {t(minutesLabel(driving))}</>}
+              {driving != null && <> · {t(minutesLabel(driving))}</>}
             </p>
             <nav aria-label={t("View")} className="flex shrink-0 rounded-full bg-surface p-0.5 shadow-[var(--shadow-card)]">
               {(["map", "list"] as const).map((v) => (
@@ -256,8 +256,8 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
         )}
 
         {staff.role === "owner" && start && !(start.logo && start.prices && start.hours && start.shared && start.clients) && (sp.welcome === "1" || start.setup || (start.fresh && start.visits < 3)) && (
-          <section aria-label={t("Get started")} className="card space-y-2 border-[#d4af37] p-4">
-            <p className="text-lg font-extrabold">{t("👋 Welcome! Set up in a few minutes")}</p>
+          <section aria-label={t("Get started")} className="card space-y-2 p-4">
+            <p className="text-lg font-extrabold">{t("Welcome! Set up in a few minutes")}</p>
             {start.setup && <a href="/welcome" className="block rounded-full bg-navy py-2.5 text-center font-bold text-white">{t("Continue setup")} ›</a>}
             <ol className="space-y-1.5 text-sm">
               {[
@@ -287,12 +287,12 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
         )}
         {canOptimize && sp.optimize !== "1" && (
           <Link href={q({ optimize: "1" })}
-            className="flex items-center justify-center gap-2 rounded-full border border-[#d4af37] bg-surface py-2 text-sm font-bold text-brand">
-            {t("🧭 Find the best order")}
+            className="flex items-center justify-center gap-2 rounded-xl border border-line bg-surface py-2.5 text-sm font-semibold text-brand">
+            {t("Find the best order")}
           </Link>
         )}
         {sp.optimize === "1" && canOptimize && (
-          <section aria-label={t("Best order")} className="card space-y-3 border-[#d4af37] p-4">
+          <section aria-label={t("Best order")} className="card space-y-3 p-4">
             {!ends?.start_address ? (
               <p className="text-sm">{t("Set where your day starts (Settings → Team → your name → Van and route) to find the best order.")}</p>
             ) : !best || !now ? (
@@ -302,17 +302,17 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
               const after = best.minutes.reduce((a, b) => a + b, 0);
               const same = best.order.every((v, i) => v === i);
               const ordered = best.order.map((i) => stops[i]);
-              if (same || after >= before) return <p className="font-semibold">{t("✅ Your order is already the best one ({minutesLabel} of driving).", { minutesLabel: t(minutesLabel(before)) })}</p>;
+              if (same || after >= before) return <p className="font-semibold">{t("Your order is already the best one ({minutesLabel} of driving).", { minutesLabel: t(minutesLabel(before)) })}</p>;
               return (
                 <>
-                  <p className="font-bold">{t("🧭 This order saves {minutesLabel} of driving", { minutesLabel: t(minutesLabel(before - after)) })}</p>
+                  <p className="font-bold">{t("This order saves {minutesLabel} of driving", { minutesLabel: t(minutesLabel(before - after)) })}</p>
                   <p className="text-sm text-muted">{t("{minutesLabel} now → {minutesLabel2}, from the start of your day and back.", { minutesLabel: t(minutesLabel(before)), minutesLabel2: t(minutesLabel(after)) })}</p>
                   <ol className="space-y-1 text-sm">
                     {ordered.map((s, i) => (
                       <li key={s.id} className="flex gap-2">
                         <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-navy text-[11px] font-bold text-white">{i + 1}</span>
                         <span className="min-w-0 flex-1 truncate"><strong>{s.client_name}</strong>{s.city && <span className="text-muted"> · {s.city}</span>}</span>
-                        <span className="shrink-0 text-muted">{t("🚐 {i}min", { i: best.minutes[i] })}</span>
+                        <span className="shrink-0 text-muted">{t("{i}min", { i: best.minutes[i] })}</span>
                       </li>
                     ))}
                   </ol>
@@ -378,7 +378,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
               {stops.map((s, i) => (
                 <li key={s.id} className="space-y-3">
                   {driveTo(i) != null && (
-                    <p className="text-center text-xs font-semibold text-muted">{t("🚐 {minutesLabel} drive", { minutesLabel: t(minutesLabel(driveTo(i)!)) })}{i === 0 ? t(" from the start") : ""}</p>
+                    <p className="text-center text-xs font-semibold text-muted">{t("{minutesLabel} drive", { minutesLabel: t(minutesLabel(driveTo(i)!)) })}{i === 0 ? t(" from the start") : ""}</p>
                   )}
                   <div className="card overflow-hidden">
                   <Link href={`/appointments/${s.id}`} className="flex gap-3 p-4">
@@ -404,7 +404,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
                       <div className="truncate text-sm text-muted">{s.address_line ?? t("No address")}</div>
                       {s.pets.flatMap((p) => vaccines.filter((v) => v.pet_id === p.id).map((v) => (
                         <div key={p.id + v.name} className={`text-xs font-semibold ${v.expired ? "text-danger" : "text-warn"}`}>
-                          💉 {p.name}: {alertText(v)}
+                          {p.name}: {alertText(v)}
                         </div>
                       )))}
                       {closesOnlineBooking(s) && <div className="text-xs font-semibold text-warn">{noZip}</div>}
@@ -431,7 +431,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
               ))}
             </ol>
             {ends?.end_address && legs && (
-              <p className="text-center text-xs font-semibold text-muted">{t("🚐 {minutesLabel} drive back to the end of the day", { minutesLabel: t(minutesLabel(legs.at(-1)!)) })}</p>
+              <p className="text-center text-xs font-semibold text-muted">{t("{minutesLabel} drive back to the end of the day", { minutesLabel: t(minutesLabel(legs.at(-1)!)) })}</p>
             )}
           </>
         )}

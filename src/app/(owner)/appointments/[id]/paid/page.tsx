@@ -52,16 +52,16 @@ export default async function PaidPage({ params, searchParams }: PageProps<"/app
 
         <nav aria-label={t("What's next")} className="grid grid-cols-2 gap-2">
           <Link href={`/calendar?view=day&date=${nextDate}&pick=book&client=${c.id}`} className={tile}>
-            <span aria-hidden className="text-xl">📅</span>{t("Book next visit")}
+            {t("Book next visit")}
           </Link>
           <Link href={`/clients/${c.id}`} className={tile}>
-            <span aria-hidden className="text-xl">🐾</span>{t("Client history")}
+            {t("Client history")}
           </Link>
           <Link href={`/receipts/${invoice.id}`} className={tile}>
-            <span aria-hidden className="text-xl">🧾</span>{t("See receipt")}
+            {t("See receipt")}
           </Link>
           <Link href="/today" replace className={tile}>
-            <span aria-hidden className="text-xl">🏠</span>{t("Back to Today")}
+            {t("Back to Today")}
           </Link>
         </nav>
 

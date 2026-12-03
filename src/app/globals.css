@@ -3,7 +3,7 @@
 /* Design tokens. Components use these names only (bg-brand, text-muted, ...),
    never raw colors, so the palette can change in one place. */
 @theme {
-  /* Woofers: deep navy with a gold edge (the "booking request" banner look), sky blue as an accent. */
+  /* Woofers: deep navy, sky blue as the accent. */
   --color-bg: #f3f5f8;
   --color-surface: #ffffff;
   --color-ink: #132039;
@@ -11,7 +11,7 @@
   --color-line: #e1e6ee;
   --color-brand: #12305a;
   --color-brand-strong: #0b1f3a;
-  --color-brand-soft: #f7efd4;
+  --color-brand-soft: #e8eef7;
   --color-gold: #d4af37;
   --color-gold-light: #f7e7a1;
   --color-gold-deep: #a8811f;
@@ -58,7 +58,8 @@ a, button, input, label, select, textarea, summary, [role="button"], [role="radi
   touch-action: manipulation;
 }
 
-/* Pressed: links and buttons answer the touch at once, before the next screen arrives. */
+/* Pressed: links and buttons answer the touch at once, before the next screen arrives (solid buttons
+   go darker instead, below). */
 :is(a[href], button:not(:disabled), summary, [role="button"]):active {
   opacity: 0.7;
 }
@@ -116,29 +117,21 @@ textarea {
   line-height: 1;
 }
 
-/* Navy and gold: every filled brand surface (buttons, the chosen day, chips) gets the navy
-   gradient and a thin gold edge, like the booking-request banner. */
-@layer components {
-  .bg-brand {
-    background-image: linear-gradient(135deg, #0b1f3a, #12305a 55%, #0b1f3a);
-    outline: 1px solid rgb(212 175 55 / 0.8);
-    outline-offset: -1px;
-  }
+/* Buttons are solid (see components/button-styles.ts). Pressed: darker, not see-through, so the
+   global :active rule above doesn't fade them. */
+:is(a[href], button:not(:disabled)).bg-brand:active {
+  opacity: 1;
+  background-color: var(--color-brand-strong);
 }
-/* A turned-off brand button must look turned off: without this the gradient above hides the
-   lighter "disabled" color, and a client taps a button that looks ready and nothing happens. */
-button.bg-brand:disabled {
-  background-image: none;
-  outline: none;
-  opacity: 0.55;
-}
-/* On the navy header, the main button is gold with navy text (outside the layers, so it wins
+/* On the navy header, the main button is white with navy text (outside the layers, so it wins
    over the button's own text color). */
 .header-action .bg-brand {
-  background-image: linear-gradient(90deg, var(--color-gold-light), var(--color-gold));
+  background-color: #fff;
   color: var(--color-brand-strong);
   font-weight: 700;
-  outline: none;
+}
+.header-action .bg-brand:is(:hover, :active) {
+  background-color: var(--color-brand-soft);
 }
 
 /* Numbered pins on the route map (Today). */

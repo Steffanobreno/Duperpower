@@ -24,7 +24,7 @@ export function IntakeForm({ bookUrl, slug = null }: { bookUrl: string; slug?: s
   if (state?.ok) {
     return (
       <div className="space-y-4 text-center">
-        <h1 className="text-[28px] font-extrabold leading-tight">{t("Thank you! We got your info. 🐾")}</h1>
+        <h1 className="text-[28px] font-extrabold leading-tight">{t("Thank you! We got your info.")}</h1>
         <p className="text-muted">{t("Want to pick a time now?")}</p>
         <a href={bookUrl} className="block rounded-full bg-brand py-3.5 font-bold text-white">{t("Book a visit")}</a>
       </div>
