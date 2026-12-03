@@ -350,8 +350,10 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
               <DayMap stops={cards} path={road?.path} route={route} compact={monthOpen}
                 overlay={<Suspense fallback={<span />}><FillLink fill={fill} date={date} t={t} overlay /></Suspense>} />
             </div>
-            {/* Below the map, a scroll away: the map's -mb-24 would put them over the visit cards, hence mt-28. */}
-            {tiles("mt-28")}
+            {/* The map's -mb-24 lets the cards reach down; this keeps whatever comes below it (the tiles,
+                "Cancelled or no-show") under the cards, whether or not the tiles show. */}
+            <div aria-hidden className="h-24" />
+            {tiles("mt-4")}
           </>
         ) : (
           <>

@@ -74,6 +74,23 @@ await page.waitForFunction(() => document.querySelector('nav[aria-label="Main"]'
 await page.evaluate(() => document.getElementById("bump").remove());
 step("when something appears above the map, the cards stay above the tab bar");
 
+// A cancelled visit that day: its "Cancelled or no-show" list sits below the visit cards, never on them.
+const [first] = await db`select client_id, staff_id, business_id from appointments where id = ${day[0].id}`;
+await db`insert into appointments (business_id, client_id, staff_id, start_at, end_at, status, cancelled_at)
+         values (${first.business_id}, ${first.client_id}, ${first.staff_id},
+                 (${date}::date + '18:00'::time) at time zone 'America/Los_Angeles',
+                 (${date}::date + '19:00'::time) at time zone 'America/Los_Angeles', 'cancelled', now())`;
+await page.goto(`${BASE}/today?date=${date}`);
+await page.getByRole("img", { name: "Map of the day's visits" }).waitFor();
+const dropped = page.getByRole("heading", { name: "Cancelled or no-show" });
+await dropped.waitFor();
+const under = await page.evaluate(() => {
+  const h = [...document.querySelectorAll("h2")].find((x) => x.textContent === "Cancelled or no-show");
+  return h.getBoundingClientRect().top - document.querySelector('[aria-label="Visits"]').getBoundingClientRect().bottom;
+});
+if (under < 0) fail(`"Cancelled or no-show" is ${-under}px over the visit cards`);
+step("a cancelled visit's list sits below the visit cards, not over them");
+
 // The free-slots link and "Route in Google Maps" share the top row without covering each other.
 const fill = page.locator('a[href^="/fill/"]');
 if (await fill.count()) {
