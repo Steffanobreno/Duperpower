@@ -92,7 +92,7 @@ export function RepeatForm({ appointmentId, clientId, first, time, clock, nextCl
         <nav aria-label={tr("How it repeats")} className="grid grid-cols-2 gap-1 rounded-2xl bg-surface p-1 shadow-[var(--shadow-card)]">
           {([["rule", msg("Every few weeks")], ["dates", msg("Pick dates")]] as const).map(([m, label]) => (
             <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}
-              className={`rounded-xl py-2 text-sm font-semibold ${mode === m ? "bg-navy text-white" : "text-muted"}`}>
+              className={`min-h-11 rounded-xl py-2 text-sm font-semibold ${mode === m ? "bg-navy text-white" : "text-muted"}`}>
               {tr(label)}
             </button>
           ))}
