@@ -75,7 +75,7 @@ export default async function CheckoutPage({ params, searchParams }: PageProps<"
     <>
       <PageHeader title={open ? t("Finish order") : t("Receipt #{number}", { number: invoice.number })} back={`/appointments/${id}`} />
       <Page>
-        {!open && <Notice kind="success">{t("Order finished · Paid in full. Thank you!")}</Notice>}
+        {!open && <Notice kind="success">{t("Order finished · Paid in full")}</Notice>}
         {open && (
           <ol className="grid grid-cols-3 gap-1 text-center text-xs font-semibold" aria-label={t("Steps")}>
             <li className="rounded-full bg-success-soft py-1.5 text-success">{t("1 · Services")}</li>

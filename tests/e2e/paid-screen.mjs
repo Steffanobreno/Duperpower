@@ -69,7 +69,7 @@ await page.waitForURL(new RegExp(`/appointments/${id}/paid`));
 await page.getByRole("heading", { name: "Payment received" }).first().waitFor();
 await page.getByText("$130.80").first().waitFor();
 await page.getByText("incl. $21.80 tip").waitFor();
-await page.getByText("Order finished · Paid in full. Thank you!").waitFor();
+await page.getByText("Order finished · Paid in full").waitFor();
 await page.getByRole("region", { name: "Receipt" }).waitFor();
 for (const name of ["Book next visit", "Client history", "Back to Today", "Edit order", "See receipt"]) {
   await page.getByRole("link", { name }).waitFor();
@@ -92,7 +92,7 @@ step("the back arrow on Payment received goes to Today");
 await page.goto(`${BASE}/appointments/${id}/paid`);
 await page.getByRole("link", { name: "Edit order" }).click();
 await page.waitForURL(new RegExp(`/appointments/${id}/checkout`));
-await page.getByText("Order finished · Paid in full. Thank you!").waitFor();
+await page.getByText("Order finished · Paid in full").waitFor();
 step("Edit order opens the checkout");
 
 // An unpaid visit has no Payment received screen: it goes to its checkout.

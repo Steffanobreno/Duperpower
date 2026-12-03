@@ -30,6 +30,7 @@ import { fillSummary } from "@/lib/data/fill-gap";
 import { todayKpis, type Kpi } from "@/lib/data/kpis";
 import { KpiTiles } from "@/components/kpi-tiles";
 import { pendingCount } from "@/lib/data/pending";
+import { buttonClass } from "@/components/button-styles";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getOwnerI18n();
@@ -257,7 +258,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
 
         {staff.role === "owner" && start && !(start.logo && start.prices && start.hours && start.shared && start.clients) && (sp.welcome === "1" || start.setup || (start.fresh && start.visits < 3)) && (
           <section aria-label={t("Get started")} className="card space-y-2 p-4">
-            <p className="text-lg font-extrabold">{t("Welcome! Set up in a few minutes")}</p>
+            <p className="text-lg font-extrabold">{t("Set up your account in a few minutes")}</p>
             {start.setup && <a href="/welcome" className="block rounded-full bg-navy py-2.5 text-center font-bold text-white">{t("Continue setup")} ›</a>}
             <ol className="space-y-1.5 text-sm">
               {[
@@ -318,7 +319,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
                     ))}
                   </ol>
                   <a href={routeUrl([...ordered.map(stopPlace), ...(ends.end_address ? [{ address: ends.end_address }] : [])], { address: ends.start_address }) ?? "#"}
-                    target="_blank" rel="noopener" className="block rounded-full border-2 border-brand py-2 text-center text-sm font-bold text-brand">
+                    target="_blank" rel="noopener" className={buttonClass("secondary", "py-2")}>
                     {t("Open this route in Google Maps ↗")}
                   </a>
                   <form action={applyRouteOrderAction.bind(null, date)} className="space-y-2">
@@ -327,7 +328,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
                     <label className="flex items-center gap-2 text-sm">
                       <input type="checkbox" name="notify" defaultChecked className="h-4 w-4" /> {" "}{t("Text the clients their new time")}
                     </label>
-                    <button type="submit" className="w-full rounded-full bg-brand py-2.5 text-sm font-bold text-white">
+                    <button type="submit" className={buttonClass("primary", "w-full")}>
                       {t("Use this order (moves the times)")}
                     </button>
                   </form>

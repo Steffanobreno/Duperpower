@@ -4,6 +4,7 @@ import { useT } from "@/components/i18n";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Check, Clock, Close } from "./icons";
+import { buttonClass } from "@/components/button-styles";
 
 // Messages as a window over the screen (instead of a line somewhere on the page):
 // - an error: one button to close it;
@@ -99,7 +100,7 @@ export function FormPopup({ state, override, overrideLabel = msg("Go ahead anywa
       {open && message && (
         <Popup kind={kind} onClose={() => setOpen(false)} autoClose={kind === "success" ? 3500 : undefined}
           actions={kind === "warn" && override ? (
-            <button type="button" className="w-full rounded-full bg-brand py-3 font-bold text-white"
+            <button type="button" className={buttonClass("primary", "w-full py-3")}
               onClick={() => {
                 const form = field.current?.form;
                 if (field.current) field.current.value = "on";

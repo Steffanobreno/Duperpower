@@ -28,7 +28,7 @@ export default async function NotificationsPage() {
         <Card className="space-y-3">
           <h2 className="font-bold">{t("Pop-ups on your phone")}</h2>
           <p className="text-sm text-muted">
-            {t("You get a notification when a client books online, confirms, cancels or asks for a different time. Tap it to open that visit.")}
+            {t("You are notified when a client books online, confirms, cancels or asks for another time.")}
           </p>
           <PushSetup publicKey={publicKey} />
           {devices.length > 0 && (

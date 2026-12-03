@@ -16,6 +16,7 @@ import { Calendar, Dog } from "@/components/icons";
 import { activeAgreement, currentSignature, noShowFeeText } from "@/lib/agreement";
 import { clientEvent } from "@/lib/client-calendar";
 import { cancelByTokenAction, confirmByTokenAction, requestRescheduleByTokenAction } from "./actions";
+import { buttonClass } from "@/components/button-styles";
 
 export const metadata: Metadata = { title: "Your appointment", robots: { index: false } };
 
@@ -118,10 +119,10 @@ export default async function ClientAppointmentPage({ params, searchParams }: Pa
 
         {calendar && (
           <div className="grid grid-cols-2 gap-2">
-            <a href={calendar.apple} className="rounded-full border-2 border-brand py-2.5 text-center text-sm font-bold text-brand">
+            <a href={calendar.apple} className={buttonClass("secondary", "py-2.5")}>
               {t("Add to iPhone")}
             </a>
-            <a href={calendar.google} target="_blank" rel="noreferrer" className="rounded-full border-2 border-brand py-2.5 text-center text-sm font-bold text-brand">
+            <a href={calendar.google} target="_blank" rel="noreferrer" className={buttonClass("secondary", "py-2.5")}>
               {t("Google Calendar")}
             </a>
           </div>

@@ -41,7 +41,7 @@ const signUp = async (business, name, email) => {
   await page.getByText("Step 1 of 5").first().waitFor();
   await page.getByRole("button", { name: "Skip setup" }).click();
   await page.waitForURL(/\/today/);
-  await page.getByText("Welcome! Set up in a few minutes").waitFor();
+  await page.getByText("Set up your account in a few minutes").waitFor();
   return page;
 };
 

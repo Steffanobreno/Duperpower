@@ -6,6 +6,7 @@ import { dayLabel, timeLabel } from "@/lib/format";
 import { Notice } from "@/components/ui";
 import { ShareReceiptButton } from "@/components/share-receipt";
 import { SendFromPhone } from "@/components/send-from-phone";
+import { buttonClass } from "@/components/button-styles";
 
 const RESULT: Record<string, string> = {
   sent: msg("Receipt emailed."),
@@ -38,12 +39,12 @@ export async function ReceiptActions({ r, emailAction, result }: {
         </p>
         <div className="grid grid-cols-2 gap-2 text-sm font-bold">
           <ShareReceiptButton pdfUrl={`/r/${r.token}/pdf`} fileName={`receipt-${r.number}.pdf`}
-            className="col-span-2 rounded-full bg-brand py-3 text-white">
+            className={buttonClass("primary", "col-span-2 py-3")}>
             {t("Share PDF (Messages, WhatsApp…)")}
           </ShareReceiptButton>
           <SendFromPhone phone={r.client.phone} text={text} t={t} />
           <form action={emailAction} className="contents">
-            <button type="submit" className="rounded-full border-2 border-brand py-2.5 text-brand">
+            <button type="submit" className={buttonClass("secondary")}>
               {r.emailedAt ? t("Email again") : t("Email receipt")}
             </button>
           </form>

@@ -1,6 +1,7 @@
 // Look: no emoji in interface text and no gradient buttons on the main owner and client screens.
 // Run after slice.mjs, with DATABASE_URL. At iPhone size: Today, Calendar, Clients, a client, a
-// visit (Maria's), Settings, Reports, Pending, and the client page /book up to the service step.
+// visit (Maria's), Settings, Reports, Pending, the client visit page /a/<token>, the intake page,
+// and the client page /book up to the service step.
 // On each screen: no pictographic emoji in the visible text (© ® ™ are fine), and no visible
 // button or link with a gradient background.
 // Usage: node tests/e2e/look.mjs [baseUrl]
@@ -15,6 +16,8 @@ const fail = (msg) => {
 };
 const [{ id: visit }] = await db`select a.id from appointments a join clients c on c.id = a.client_id
   where c.first_name = 'Maria' order by a.start_at desc limit 1`;
+const [{ public_token: token }] = await db`select public_token from appointments where id = ${visit}`;
+const [{ slug }] = await db`select booking_slug as slug from businesses where booking_slug is not null order by created_at limit 1`;
 await db.end();
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? "/opt/pw-browsers/chromium-1194/chrome-linux/chrome" });
@@ -62,6 +65,9 @@ try {
   await visit_("/settings", "Settings");
   await visit_("/reports", "Reports");
   await visit_("/pending", "Pending");
+
+  await visit_(`/a/${token}`, "Client visit page");
+  await visit_(`/intake/${slug}`, "Intake page");
 
   await page.goto(`${BASE}/book`);
   await page.getByLabel("Mobile phone").fill("6505550142");

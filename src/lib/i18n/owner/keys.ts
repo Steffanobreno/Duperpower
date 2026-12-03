@@ -1886,5 +1886,14 @@ export const OWNER_KEYS: string[] = [
  "Visit booked",
  "Visit moved",
  "Added to the waitlist",
- "Time blocked"
+ "Time blocked",
+ "All {n} texts opened.",
+ "Order finished · Paid in full",
+ "We miss {pet_name}!",
+ "Upload the client list exported from your old app. Clients are matched by phone number, so importing twice creates no duplicates. Set each pet's size when you see them.",
+ "Texts go out from your own number through a Shortcuts automation. The setup steps are in the guide.",
+ "You are notified when a client books online, confirms, cancels or asks for another time.",
+ "Each groomer has their own color and route on Today. You choose who does each visit when booking.",
+ "A login lets someone use the app on their own phone. Online requests come to you; you can assign them to anyone.",
+ "Set up your account in a few minutes"
 ];

@@ -6,6 +6,7 @@ import { ensureReportToken, reportHasContent, reportUrl } from "@/lib/data/repor
 import { SendFromPhone } from "@/components/send-from-phone";
 import { EmailReportButton } from "./email-report-button";
 import { RecordReportSent } from "./record-report-sent";
+import { buttonClass } from "@/components/button-styles";
 
 /** The pet's report card on the visit: preview it, email the link, or send it from the groomer's phone. */
 export async function ReportCardSection({ staff, appointmentId, clientId, petNames, t }: {
@@ -41,7 +42,7 @@ export async function ReportCardSection({ staff, appointmentId, clientId, petNam
       <h2 className="section-label">{title}</h2>
       <div className="card space-y-3 p-4">
         <div className="grid grid-cols-2 gap-2 text-sm font-bold">
-          <Link href={`/g/${token}`} target="_blank" className="col-span-2 rounded-full bg-brand py-3 text-center text-white">{t("Preview")}</Link>
+          <Link href={`/g/${token}`} target="_blank" className={buttonClass("primary", "col-span-2 py-3")}>{t("Preview")}</Link>
           {canContact && (
             <EmailReportButton appointmentId={appointmentId} label={t("Send by email")} disabledReason={noEmail}
               errors={{ "This client has no email.": t("This client has no email."), "Add a photo, note or tag first.": t("Add a photo, note or tag first.") }} />

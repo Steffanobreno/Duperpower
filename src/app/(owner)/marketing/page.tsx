@@ -11,6 +11,7 @@ import { suggestions } from "@/lib/marketing-templates";
 import { ButtonLink, Card, Empty, Page, PageHeader } from "@/components/ui";
 import { MailingAddressForm } from "./mailing-address-form";
 import { createCampaignAction, setMarketingReminderAction } from "./actions";
+import { buttonClass } from "@/components/button-styles";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getOwnerI18n();
@@ -69,7 +70,7 @@ export default async function MarketingPage() {
               <span className="block truncate font-bold">{pick.name}</span>
             </span>
             <form action={createCampaignAction.bind(null, pick.key)}>
-              <button type="submit" className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-on-brand">{t("Start")}</button>
+              <button type="submit" className={buttonClass("primary")}>{t("Start")}</button>
             </form>
           </Card>
         )}

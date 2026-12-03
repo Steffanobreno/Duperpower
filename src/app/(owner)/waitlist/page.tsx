@@ -6,6 +6,7 @@ import { listWaitlist, waitlistOpenings } from "@/lib/data/waitlist";
 import { hm, longDayLabel, phoneLabel, timeLabel, ymd } from "@/lib/format";
 import { Empty, Page, PageHeader } from "@/components/ui";
 import { removeFromWaitlistAction } from "./actions";
+import { buttonClass } from "@/components/button-styles";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getOwnerI18n();
@@ -50,15 +51,15 @@ export default async function WaitlistPage() {
                   {spots.map((o) => {
                     const time = hm(o.start_at, tz);
                     const when = `${longDayLabel(o.start_at, tz)} at ${timeLabel(o.start_at, tz)}`;
-                    const text = `Hi ${e.client.split(" ")[0]}! A spot just opened on ${when} with ${staff.businessName}. Would you like it? Just reply YES 🐾`;
+                    const text = `Hi ${e.client.split(" ")[0]}! A spot just opened on ${when} with ${staff.businessName}. Would you like it? Just reply YES.`;
                     return (
                       <div key={o.start_at.toISOString()} className="space-y-2 rounded-xl bg-[#f7efd4] p-3">
                         <p className="text-sm font-bold">{t("A spot opened: {when} – {timeLabel}", { when: when, timeLabel: timeLabel(o.end_at, tz) })}</p>
                         <p className="text-xs text-muted">{t("{cancelled_client} cancelled.", { cancelled_client: o.cancelled_client })}</p>
                         <div className="grid grid-cols-2 gap-2 text-sm font-bold">
-                          <a href={`sms:${e.phone}&body=${encodeURIComponent(text)}`} className="rounded-full border-2 border-brand py-2 text-center text-brand">{t("Text them")}</a>
+                          <a href={`sms:${e.phone}&body=${encodeURIComponent(text)}`} className={buttonClass("secondary", "py-2")}>{t("Text them")}</a>
                           <Link href={`/appointments/new?client=${e.client_id}&date=${ymd(o.start_at, tz)}&time=${time}`}
-                            className="rounded-full bg-brand py-2 text-center text-white">{t("Book them")}</Link>
+                            className={buttonClass("primary", "py-2")}>{t("Book them")}</Link>
                         </div>
                       </div>
                     );

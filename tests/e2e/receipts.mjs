@@ -57,7 +57,7 @@ for (const label of ["I'm on the way", "Check in", "Finish order"]) {
 await page.getByRole("button", { name: "$21.80 (20%)" }).click();
 await page.getByRole("button", { name: "Venmo" }).click();
 await page.getByRole("button", { name: "Charge $130.80" }).click();
-await page.getByText("Order finished · Paid in full. Thank you!").waitFor();
+await page.getByText("Order finished · Paid in full").waitFor();
 // The email goes out right after the payment, without holding up the screen.
 await page.getByText(/(Emailed|Sending) to maria@example\.com/).waitFor();
 for (let i = 0; i < 20 && !(await page.getByText(/Emailed to maria@example\.com/).count()); i++) {
