@@ -132,6 +132,16 @@ Design: `docs/superpowers/specs/2026-11-24-repetir-pagamento-pets-design.md`.
 - [ ] **Netlify → Deploys:** confirmar que o deploy do PR #9 terminou **verde**.
 - [ ] Abrir Reports em 24/11: só os valores e as gorjetas das visitas daquele dia.
 
+## ⏳ Pronto, esperando "pode publicar" (2026-12-04)
+- **Tela Hoje, modo mapa:** a lista "Cancelled or no-show" ficava 84 px por cima dos cartões das visitas. Agora fica embaixo. Teste: `today-map.mjs`, com uma visita cancelada no dia.
+- **Chave para deixar o banco mais rápido: `DB_PREPARE`.** Sem a variável, nada muda. Teste: `tests/db-config.test.mjs`.
+- [ ] Dizer **"pode publicar"**.
+- [ ] **Depois de publicar, para testar a velocidade (5 minutos):**
+  1. Netlify → Site configuration → Environment variables → Add a variable: `DB_PREPARE` = `1`.
+  2. Deploys → Trigger deploy → Deploy site (15 créditos).
+  3. Use o app: Hoje, um cliente, uma visita. Deve abrir um pouco mais rápido.
+  4. Se algo der erro ("Something went wrong" ou telas que não carregam), apague a variável e faça outro deploy. Volta a ser como antes.
+
 ## 🆕 Publicado em 2026-12-03: visual novo (#14), volta para Hoje (opção C) e pente fino nos formulários
 - **Visual (#14), aprovado pelo dono:**
   - botões sólidos, sem degradê nem borda dourada;
