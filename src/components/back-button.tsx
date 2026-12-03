@@ -52,7 +52,7 @@ export function BackButton({ fallback }: { fallback: string }) {
   const router = useRouter();
   const { t } = useT();
   return (
-    <button type="button" aria-label={t("Back")} className="-ml-2 rounded-lg p-2 text-white hover:bg-white/10"
+    <button type="button" aria-label={t("Back")} className="-ml-2 flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 text-white hover:bg-white/10"
       onClick={() => {
         const here = stampOf(window.history.state);
         const list = readList();
@@ -77,7 +77,7 @@ export function BackButton({ fallback }: { fallback: string }) {
 export function HomeButton({ href }: { href: string }) {
   const { t } = useT();
   return (
-    <Link href={href} replace aria-label={t("Back")} className="-ml-2 rounded-lg p-2 text-white hover:bg-white/10">
+    <Link href={href} replace aria-label={t("Back")} className="-ml-2 flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 text-white hover:bg-white/10">
       <span aria-hidden>←</span>
     </Link>
   );

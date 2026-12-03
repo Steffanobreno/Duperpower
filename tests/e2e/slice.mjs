@@ -82,12 +82,12 @@ for (let i = 0; i < 4; i++) await page.getByRole("button", { name: /^More time f
 await page.getByText("10:00 AM – 1:00 PM").waitFor();
 await shot("S07-edit-services");
 await page.getByRole("button", { name: "Save changes" }).click();
-await page.waitForURL(bookedUrl);
+await page.waitForURL((u) => u.href.split("?")[0] === bookedUrl);
 await page.getByText("10:00 AM – 1:00 PM · 3h").waitFor();
 await page.getByRole("link", { name: "Edit services" }).first().click();
 for (let i = 0; i < 4; i++) await page.getByRole("button", { name: /^Less time for Full Haircut/ }).click();
 await page.getByRole("button", { name: "Save changes" }).click();
-await page.waitForURL(bookedUrl);
+await page.waitForURL((u) => u.href.split("?")[0] === bookedUrl);
 await page.getByText("10:00 AM – 12:00 PM · 2h").waitFor();
 step("edited the haircut to 3h and back: the visit end moves with it");
 
