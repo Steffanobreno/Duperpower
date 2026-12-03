@@ -314,7 +314,7 @@ export async function queueTestTextAction(_: FormState, form: FormData): Promise
   await sql`
     insert into messages (business_id, direction, channel, to_phone, body, template_trigger, status)
     values (${staff.businessId}, 'out', 'sms', ${phone},
-            ${`Test from ${b.name}: if you got this, texts from the app work. 🐾`}, 'test', 'queued')`;
+            ${`Test from ${b.name}: if you got this, texts from the app work.`}, 'test', 'queued')`;
   revalidatePath("/settings/messages");
   return { saved: true };
 }

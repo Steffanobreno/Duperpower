@@ -507,7 +507,7 @@ export async function monthlyMarketingReminder(businessId: string) {
   const on = when ? ` (${formatInTimeZone(new Date(`${when}T12:00:00Z`), "UTC", "EEE, MMM d")})` : "";
   await notifyOwner(
     businessId,
-    "Time for this month's email 📬",
+    "Time for this month's email",
     `Suggested: ${pick.name}${on}. Open Marketing, check the text and tap Send. It takes 2 minutes.`,
     "/marketing/new",
   );

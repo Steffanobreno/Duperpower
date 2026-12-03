@@ -41,7 +41,7 @@ export function CampaignEditor({ campaign, banners, appUrl, sample, phone, maili
           <Input name="name" value={c.name} onChange={set("name")} />
         </Field>
         <Field label={t("Subject")} hint={t("The first thing clients read in their inbox. {pet_name} and {first_name} work here too.")}>
-          <Input name="subject" value={c.subject} onChange={set("subject")} placeholder={t("We miss {pet_name}! 🐾")} />
+          <Input name="subject" value={c.subject} onChange={set("subject")} placeholder={t("We miss {pet_name}!")} />
         </Field>
         <Field label={t("Preview text")} hint={t("The grey line after the subject in the inbox. A short teaser gets more opens.")}>
           <Input name="preheader" value={c.preheader} onChange={set("preheader")} placeholder={t("Your spa day is just a few taps away.")} />
