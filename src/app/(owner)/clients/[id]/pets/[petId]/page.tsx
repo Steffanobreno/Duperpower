@@ -1,3 +1,4 @@
+import { Dog } from "@/components/icons";
 import { getOwnerI18n } from "@/lib/i18n/server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -153,7 +154,7 @@ export default async function EditPetPage({ params, searchParams }: PageProps<"/
                       // eslint-disable-next-line @next/next/no-img-element -- a small private photo
                       <img src={`/api/grooms/${g.id}/photo?v=${g.v}`} alt={t("{name} on {day}", { name: pet.name, day: dayLabel(g.day, staff.timezone) })}
                         className="h-14 w-14 shrink-0 rounded-lg object-cover" />
-                    ) : <span aria-hidden className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-bg text-xl">✂️</span>}
+                    ) : <span aria-hidden className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-bg text-muted"><Dog size={24} /></span>}
                     <span className="min-w-0">
                       <span className="block font-semibold">{dayLabel(g.day, staff.timezone)}</span>
                       <span className="block">{[g.blade, g.style].filter(Boolean).join(" · ") || "—"}</span>
@@ -200,7 +201,7 @@ export default async function EditPetPage({ params, searchParams }: PageProps<"/
         </Card>
         <form action={setPetPassedAction.bind(null, id, petId, !pet.deceased_at)} className="text-center">
           <button type="submit" className="text-sm font-semibold text-muted underline">
-            {pet.deceased_at ? t("Undo: {name} is still with us", { name: pet.name }) : t("{name} passed away 🌈", { name: pet.name })}
+            {pet.deceased_at ? t("Undo: {name} is still with us", { name: pet.name }) : t("{name} passed away", { name: pet.name })}
           </button>
           {!pet.deceased_at && <p className="mt-1 text-xs text-muted">{t("Hides {name} from booking and stops reminders. Visit history stays.", { name: pet.name })}</p>}
         </form>

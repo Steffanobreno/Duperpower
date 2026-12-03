@@ -2,6 +2,7 @@
 import { createContext, useCallback, useContext, useMemo, type ReactNode } from "react";
 import { currencySymbol, money as formatMoney } from "@/lib/format";
 import { LANGS, LOCALES, makeT, translateServerMessage, type Lang, type Messages } from "@/lib/i18n";
+import { Globe } from "@/components/icons";
 import { DEFAULT_REGION, type Region } from "@/lib/region";
 
 // The chosen language for the client pages' interactive parts (the booking steps), and the
@@ -38,7 +39,7 @@ export function useT() {
 export function LanguagePicker({ lang, label }: { lang: Lang; label: string }) {
   return (
     <label className="flex items-center justify-end gap-2 text-sm text-muted">
-      <span aria-hidden>🌐</span>
+      <Globe size={18} />
       <span className="sr-only">{label}</span>
       <select
         aria-label={label}

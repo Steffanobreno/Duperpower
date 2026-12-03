@@ -150,8 +150,8 @@ export function OfflineSupport() {
   const when = notice.at ? new Date(notice.at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : null;
   return (
     <div role="status" className="fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-[env(safe-area-inset-top)]">
-      <p className="mt-2 rounded-full bg-navy px-4 py-1.5 text-xs font-bold text-[#f7e7a1] shadow-lg ring-1 ring-[#d4af37]">
-        {notice.offline ? tr("📴 Offline") : tr("📶 Weak signal")} · {when ? tr("saved copy from {when}", { when }) : tr("showing what's saved")}
+      <p className="mt-2 rounded-full bg-navy px-4 py-1.5 text-xs font-bold text-white shadow-lg">
+        {notice.offline ? tr("Offline") : tr("Weak signal")} · {when ? tr("saved copy from {when}", { when }) : tr("showing what's saved")}
         {notice.updating && tr(" · updating…")}
       </p>
     </div>

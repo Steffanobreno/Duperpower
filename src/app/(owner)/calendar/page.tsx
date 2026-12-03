@@ -411,7 +411,7 @@ async function WeekGrid({ start, today, appts, blocksOn, hoursOf, tz, view }: {
               <span className={`mx-auto flex h-7 w-7 items-center justify-center rounded-full text-sm font-bold ${d === today ? "bg-brand text-white" : ""}`}>
                 {Number(d.slice(8))}
               </span>
-              <span className="block text-[11px] text-muted">🐶 {n}</span>
+              <span className="block text-[11px] text-muted">{n}</span>
             </Link>
           );
         })}
@@ -500,7 +500,7 @@ async function MonthGrid({ start, count, month, today, onDay, blocksOn, working 
                   <span className={`block truncate rounded px-1 text-[10px] leading-4 ${BLOCK_STYLE}`}>{blockTitle(blocksOn(d)[0])}</span>
                 )}
               </span>
-              {dogs > 0 && <span className="mt-0.5 block text-[10px] text-muted">🐶 {dogs}</span>}
+              {dogs > 0 && <span className="mt-0.5 block text-[10px] text-muted">{dogs}</span>}
             </Link>
           );
         })}

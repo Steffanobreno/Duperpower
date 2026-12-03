@@ -16,6 +16,7 @@ import { MonthCalendar } from "./month-calendar";
 import { useMoney, useRegion, useT } from "@/components/i18n";
 import { AddressAutocomplete } from "@/components/address-autocomplete";
 import type { T } from "@/lib/i18n";
+import { buttonClass } from "@/components/button-styles";
 import { SignaturePad } from "./signature-pad";
 import {
   availabilityAction,
@@ -315,8 +316,8 @@ export function BookingWizard({
           <h1 className="text-[32px] font-extrabold leading-tight tracking-tight">{t("Welcome!")}</h1>
           <p className="mt-2 text-muted">
             {hasBuiltInArtwork(businessName)
-              ? t("Mobile grooming at your door, anywhere in the Bay Area. Book in a minute: we'll bring the spa to you. 🐾")
-              : t("Mobile grooming at your door. Book in a minute: we'll bring the spa to you. 🐾")}
+              ? t("Mobile grooming at your door, anywhere in the Bay Area. Book in a minute: we'll bring the spa to you.")
+              : t("Mobile grooming at your door. Book in a minute: we'll bring the spa to you.")}
           </p>
           <label className="mt-7 block">
             <span className="mb-2 block font-bold">{t("Start with your phone number")}</span>
@@ -627,7 +628,7 @@ export function BookingWizard({
           )}
           {days.some((d) => d.near) && (
             <div className="mb-5 rounded-2xl bg-success-soft p-4">
-              <p className="font-bold text-success">{t("🚐 We're already in your area on")}</p>
+              <p className="font-bold text-success">{t("We're already in your area on")}</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {days.filter((d) => d.near).slice(0, 6).map((d) => (
                   <button key={d.date} type="button" aria-pressed={day === d.date} onClick={() => { setDay(d.date); setStart(null); }}
@@ -643,7 +644,7 @@ export function BookingWizard({
           {selected && (
             <div className="mt-7 space-y-5" role="group" aria-label={t("Open times")}>
               {selected.times.some((t) => t.best) && (
-                <p className="text-sm text-muted">{t("⭐ Best times: we're right around the corner then.")}</p>
+                <p className="text-sm text-muted">{t("Best times: we're right around the corner then.")}</p>
               )}
               {[[t("Morning"), am], [t("Afternoon"), pm]].map(([label, list]) =>
                 (list as typeof am).length ? (
@@ -653,8 +654,8 @@ export function BookingWizard({
                       {(list as typeof am).map((slot) => (
                         <button key={slot.value} type="button" aria-pressed={start === slot.value}
                           onClick={() => { setStart(slot.value); setSheet("time"); }}
-                          className={`rounded-full border-2 px-5 py-3 font-semibold ${start === slot.value ? "border-brand bg-brand text-on-brand" : "border-line hover:border-brand"}`}>
-                          {slot.best && "⭐ "}{timeOf(slot.value)}
+                          className={`rounded-full border-2 px-5 py-3 font-semibold ${start === slot.value ? "border-brand bg-brand text-on-brand" : slot.best ? "border-success/60 bg-success-soft hover:border-brand" : "border-line hover:border-brand"}`}>
+                          {timeOf(slot.value)}
                         </button>
                       ))}
                     </div>
@@ -808,7 +809,7 @@ function BigButton({ className = "", onClick, onPointerDown, onPointerUp, ...pro
         onClick?.(e);
       }}
       type="button"
-      className={`block w-full rounded-full bg-brand px-6 py-4 text-lg font-semibold text-on-brand shadow-[0_6px_16px_rgb(11_31_58/0.3)] transition hover:bg-brand-strong active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-brand/35 disabled:shadow-none ${className}`}
+      className={buttonClass("primary", `w-full py-3.5 text-base ${className}`)}
       {...props}
     />
   );
@@ -1139,7 +1140,7 @@ function Submitted({ when, accepted, pets, businessPhone, onAgain, artwork = fal
       )}
       <div className="p-6 sm:p-8">
         <h1 className="text-[30px] font-extrabold leading-tight tracking-tight">
-          {accepted ? t("Yay! You're booked. 🎉") : t("Yay! Your booking request was sent. 🎉")}
+          {accepted ? t("You're booked.") : t("Your booking request was sent.")}
         </h1>
         <p className="mt-2 text-muted">
           {pets.join(" & ")}, {when}.

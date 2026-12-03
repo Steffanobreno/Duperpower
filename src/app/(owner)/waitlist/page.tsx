@@ -39,7 +39,7 @@ export default async function WaitlistPage({ searchParams }: PageProps<"/waitlis
             {sorted.map((e) => {
               const spots = openFor(e.id);
               return (
-                <li key={e.id} className={`card space-y-2 p-4 ${spots.length ? "border-[#d4af37]" : ""}`}>
+                <li key={e.id} className={`card space-y-2 p-4 ${spots.length ? "border-brand" : ""}`}>
                   <div className="flex items-start justify-between gap-2">
                     <Link href={`/clients/${e.client_id}`} className="min-w-0">
                       <span className="block font-bold">{e.client}</span>
@@ -56,7 +56,7 @@ export default async function WaitlistPage({ searchParams }: PageProps<"/waitlis
                     const text = `Hi ${e.client.split(" ")[0]}! A spot just opened on ${when} with ${staff.businessName}. Would you like it? Just reply YES 🐾`;
                     return (
                       <div key={o.start_at.toISOString()} className="space-y-2 rounded-xl bg-[#f7efd4] p-3">
-                        <p className="text-sm font-bold">{t("🔔 A spot opened: {when} – {timeLabel}", { when: when, timeLabel: timeLabel(o.end_at, tz) })}</p>
+                        <p className="text-sm font-bold">{t("A spot opened: {when} – {timeLabel}", { when: when, timeLabel: timeLabel(o.end_at, tz) })}</p>
                         <p className="text-xs text-muted">{t("{cancelled_client} cancelled.", { cancelled_client: o.cancelled_client })}</p>
                         <div className="grid grid-cols-2 gap-2 text-sm font-bold">
                           <a href={`sms:${e.phone}&body=${encodeURIComponent(text)}`} className="rounded-full border-2 border-brand py-2 text-center text-brand">{t("Text them")}</a>

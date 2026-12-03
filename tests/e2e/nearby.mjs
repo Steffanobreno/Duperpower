@@ -2,7 +2,7 @@
 // working day that has one visit in San Mateo (94401) at 9:00–11:00 and nothing else, e.g.:
 //   psql: insert a visit for an existing client with zip 94401 on that day (see the shell that runs it).
 // A new client in 94402 (≈2 miles away) sees "We're already in your area" with that day picked
-// first and ⭐ on the time right after the visit; the owner's booking form for a client in
+// first and green on the time right after the visit; the owner's booking form for a client in
 // 94402 lists that day with "after 11:00 AM".
 // Usage: NEAR_DATE=yyyy-mm-dd CLIENT_ID=<client in 94402> node tests/e2e/nearby.mjs [baseUrl]
 import { chromium } from "playwright";
@@ -53,10 +53,10 @@ const chip = page.getByRole("button", { name: label(NEAR_DATE), exact: true });
 if ((await chip.getAttribute("aria-pressed")) !== "true") fail("the nearby day should be picked first");
 const times = page.getByRole("group", { name: "Open times" });
 await times.getByText("Best times").waitFor();
-const starred = await times.locator("button", { hasText: "⭐" }).allInnerTexts();
-if (!starred.some((t) => /11:00 am|11:15 am|11:30 am/i.test(t))) fail(`⭐ should be right after the 9–11 visit, got ${starred.join(", ")}`);
+const starred = await times.locator("button[class*=bg-success-soft]").allInnerTexts();
+if (!starred.some((t) => /11:00 am|11:15 am|11:30 am/i.test(t))) fail(`a best time (green) should be right after the 9–11 visit, got ${starred.join(", ")}`);
 await page.screenshot({ path: "/tmp/nearby-book.png", fullPage: true }).catch(() => {});
-step(`client in 94402: "in your area" with ${label(NEAR_DATE)} picked first, ⭐ ${starred.join(" ")}`);
+step(`client in 94402: "in your area" with ${label(NEAR_DATE)} picked first, best ${starred.join(" ")}`);
 
 // The owner side.
 await page.goto(`${BASE}/login`);

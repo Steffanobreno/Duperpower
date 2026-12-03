@@ -63,9 +63,9 @@ export default async function AbandonedDraftPage({ params }: PageProps<"/abandon
               {d.client_id ? <Link href={`/clients/${d.client_id}`} className="underline-offset-2 hover:underline">{name}</Link> : name}
               {!d.client_id && <span className="rounded-full bg-warn-soft px-2 py-0.5 text-xs font-semibold text-warn">{t("New")}</span>}
             </p>
-            <p className="text-sm">📞 {phoneLabel(d.phone)}</p>
-            {d.email && <p className="text-sm">✉️ <a href={`mailto:${d.email}`} className="text-brand underline">{d.email}</a></p>}
-            {address && <p className="text-sm">📍 {address}</p>}
+            <p className="text-sm">{phoneLabel(d.phone)}</p>
+            {d.email && <p className="text-sm"><a href={`mailto:${d.email}`} className="text-brand underline">{d.email}</a></p>}
+            {address && <p className="text-sm">{address}</p>}
             <ContactButtons id={d.id} phone={d.phone} className="pt-2" />
           </Card>
         </section>

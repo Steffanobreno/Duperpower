@@ -16,10 +16,8 @@ export const es: Messages = {
   Back: "Atrás",
   "The Woofers Dog Spa grooming van": "La camioneta de peluquería de Woofers Dog Spa",
   "Welcome!": "¡Bienvenido!",
-  "Mobile grooming at your door, anywhere in the Bay Area. Book in a minute: we'll bring the spa to you. 🐾":
-    "Peluquería móvil en tu puerta, en todo el Bay Area. Reserva en un minuto: llevamos el spa hasta ti. 🐾",
-  "Mobile grooming at your door. Book in a minute: we'll bring the spa to you. 🐾":
-    "Grooming móvil en tu puerta. Reserva en un minuto: llevamos el spa hasta ti. 🐾",
+  "Mobile grooming at your door, anywhere in the Bay Area. Book in a minute: we'll bring the spa to you.": "Peluquería móvil en tu puerta, en todo el Bay Area. Reserva en un minuto: llevamos el spa hasta ti.",
+  "Mobile grooming at your door. Book in a minute: we'll bring the spa to you.": "Grooming móvil en tu puerta. Reserva en un minuto: llevamos el spa hasta ti.",
   "Start with your phone number": "Empieza con tu número de teléfono",
   "Mobile phone": "Teléfono celular",
   "Been here before? We'll find your pets and address, so you don't type them again.":
@@ -116,10 +114,10 @@ export const es: Messages = {
   // Time
   "Select a time": "Elige un horario",
   "Your visit takes about {duration}. The time is when we arrive.": "Tu visita dura unas {duration}. La hora es cuando llegamos.",
-  "🚐 We're already in your area on": "🚐 Ya estamos en tu zona el",
+  "We're already in your area on": "Ya estamos en tu zona el",
   "These days are easiest for us, so they fill up first.": "Estos días son los más fáciles para nosotros, así que se llenan primero.",
   "Open times": "Horarios disponibles",
-  "⭐ Best times: we're right around the corner then.": "⭐ Mejores horarios: a esa hora estamos a la vuelta de la esquina.",
+  "Best times: we're right around the corner then.": "Mejores horarios: a esa hora estamos a la vuelta de la esquina.",
   Morning: "Mañana",
   Afternoon: "Tarde",
   "Previous month": "Mes anterior",
@@ -167,8 +165,8 @@ export const es: Messages = {
   "Sign agreement": "Firmar el acuerdo",
 
   // Sent
-  "Yay! Your booking request was sent. 🎉": "¡Listo! Tu solicitud de cita fue enviada. 🎉",
-  "Yay! You're booked. 🎉": "¡Listo! Tu cita está reservada. 🎉",
+  "Your booking request was sent.": "¡Listo! Tu solicitud de cita fue enviada.",
+  "You're booked.": "¡Listo! Tu cita está reservada.",
   Booked: "Reservada",
   "See you then!": "¡Nos vemos!",
   "We'll text you a reminder before the visit. Questions? Text us at {phone}.": "Te enviaremos un recordatorio antes de la visita. ¿Preguntas? Escríbenos al {phone}.",
@@ -211,16 +209,16 @@ export const es: Messages = {
   "Arriving around {time}": "Llegamos alrededor de las {time}",
   "Estimated {amount}": "Estimado {amount}",
   "We received your request and will text you once it's confirmed.": "Recibimos tu solicitud y te enviaremos un texto cuando esté confirmada.",
-  "Confirmed. See you then! 🐾": "Confirmada. ¡Nos vemos! 🐾",
+  "Confirmed. See you then!": "Confirmada. ¡Nos vemos!",
   "This appointment is cancelled.": "Esta cita está cancelada.",
   "All done. Thank you!": "¡Todo listo! Gracias.",
-  "We're on our way to you! 🚐": "¡Vamos en camino! 🚐",
-  "Grooming in progress. 🛁": "Servicio en curso. 🛁",
+  "We're on our way to you!": "¡Vamos en camino!",
+  "Grooming in progress.": "Servicio en curso.",
   "Sorry, we couldn't take this request. Please pick another time.": "Lo sentimos, no pudimos aceptar esta solicitud. Elige otro horario.",
   "We missed you at this visit. Text us to book a new time.": "No te encontramos en esta visita. Envíanos un texto para reservar otro horario.",
   "Please tick the box and type your full name to sign, then confirm.": "Marca la casilla y escribe tu nombre completo para firmar; luego confirma.",
-  "📅 Add to iPhone": "📅 Agregar al iPhone",
-  "📅 Google Calendar": "📅 Google Calendar",
+  "Add to iPhone": "Agregar al iPhone",
+  "Google Calendar": "Google Calendar",
   "Please read and sign our service agreement (once a year).": "Lee y firma nuestro acuerdo de servicio (una vez al año).",
   "Sign and confirm": "Firmar y confirmar",
   "Confirm my appointment": "Confirmar mi cita",
@@ -258,7 +256,7 @@ export const es: Messages = {
   "Preparing…": "Preparando…",
 
   // New client form
-  "Thank you! We got your info. 🐾": "¡Gracias! Recibimos tu información. 🐾",
+  "Thank you! We got your info.": "¡Gracias! Recibimos tu información.",
   "Want to pick a time now?": "¿Quieres elegir un horario ahora?",
   "Book a visit": "Reservar una visita",
   "New client form": "Formulario para nuevos clientes",

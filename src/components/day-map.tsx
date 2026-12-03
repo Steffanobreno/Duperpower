@@ -25,9 +25,9 @@ export type DayStop = {
   address: string | null;
   directions: string | null;
   next: { to: string; label: string } | null;
-  drive: string | null; // "🚐 12min drive" to this stop
+  drive: string | null; // "12min drive" to this stop
   codes: { label: string; color: string }[]; // the pets' codes (Matted, Biter…)
-  alerts: string[]; // "💉 Biscuit: Rabies expired Oct 29"
+  alerts: string[]; // "Biscuit: Rabies expired Oct 29"
   /** A longer warning about the visit, shown in full (e.g. no ZIP code). */
   warning?: string | null;
 };

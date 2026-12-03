@@ -105,11 +105,11 @@ export default async function ClientAppointmentPage({ params, searchParams }: Pa
         {a.status === "requested" && (
           <Notice kind="info">{t("We received your request and will text you once it's confirmed.")}</Notice>
         )}
-        {a.status === "confirmed" && <Notice kind="success">{t("Confirmed. See you then! 🐾")}</Notice>}
+        {a.status === "confirmed" && <Notice kind="success">{t("Confirmed. See you then!")}</Notice>}
         {a.status === "cancelled" && <Notice kind="warn">{t("This appointment is cancelled.")}</Notice>}
         {a.status === "completed" && <Notice kind="success">{t("All done. Thank you!")}</Notice>}
-        {a.status === "en_route" && <Notice kind="success">{t("We're on our way to you! 🚐")}</Notice>}
-        {a.status === "in_progress" && <Notice kind="success">{t("Grooming in progress. 🛁")}</Notice>}
+        {a.status === "en_route" && <Notice kind="success">{t("We're on our way to you!")}</Notice>}
+        {a.status === "in_progress" && <Notice kind="success">{t("Grooming in progress.")}</Notice>}
         {a.status === "declined" && <Notice kind="warn">{t("Sorry, we couldn't take this request. Please pick another time.")}</Notice>}
         {a.status === "no_show" && <Notice kind="warn">{t("We missed you at this visit. Text us to book a new time.")}</Notice>}
         {sp.needSign && a.status === "unconfirmed" && (
@@ -119,10 +119,10 @@ export default async function ClientAppointmentPage({ params, searchParams }: Pa
         {calendar && (
           <div className="grid grid-cols-2 gap-2">
             <a href={calendar.apple} className="rounded-full border-2 border-brand py-2.5 text-center text-sm font-bold text-brand">
-              {t("📅 Add to iPhone")}
+              {t("Add to iPhone")}
             </a>
             <a href={calendar.google} target="_blank" rel="noreferrer" className="rounded-full border-2 border-brand py-2.5 text-center text-sm font-bold text-brand">
-              {t("📅 Google Calendar")}
+              {t("Google Calendar")}
             </a>
           </div>
         )}

@@ -70,7 +70,7 @@ await choose.getByRole("radio", { name: /Luna/ }).click();
 await page.getByText("The open times below are Luna's.").waitFor();
 await page.waitForFunction(() => [...document.querySelectorAll('[role="group"][aria-label="Open times"] button')].length > 0);
 const times = await firstTimes();
-if (!times.length || times.some((x) => !/^(⭐ )?(1|2):\d\d PM$/.test(x.trim()))) fail(`Luna's times should all be between 1 and 3 PM: ${times}`);
+if (!times.length || times.some((x) => !/^(1|2):\d\d PM$/.test(x.trim()))) fail(`Luna's times should all be between 1 and 3 PM: ${times}`);
 step("two groomers: the client chooses, and sees only that groomer's times");
 
 // 3. Book with Luna: the review names her and the visit is hers.

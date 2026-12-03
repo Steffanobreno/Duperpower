@@ -291,7 +291,7 @@ export default async function AppointmentPage({ params, searchParams }: PageProp
                 <div className="space-y-1 px-4 py-3">
                   {vaccines.filter((v) => v.pet_id === p.pet_id).map((v) => (
                     <Notice key={v.name} kind={v.expired ? "error" : "warn"}>
-                      💉 {alertText(v)}{v.expired ? t(" — ask for the new certificate") : ""}
+                      {alertText(v)}{v.expired ? t(" — ask for the new certificate") : ""}
                     </Notice>
                   ))}
                   <Link href={`/clients/${c.id}/pets/${p.pet_id}`} className="block text-xs font-semibold text-brand">{t("Update vaccines")}</Link>

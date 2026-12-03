@@ -100,7 +100,7 @@ const usable = (ms) => page.waitForFunction(() => {
   return tab && Object.keys(tab).some((k) => k.startsWith("__reactProps"));
 }, null, { timeout: ms });
 if (process.env.OFFLINE_NOTICE) {
-  await page.getByText(/📴 Offline/).waitFor();
+  await page.getByText(/Offline ·/).waitFor();
   await usable(5000).catch(() => fail("offline: the saved visit's code should run (saved with it)"));
   await page.waitForTimeout(1000);
   if (!(await page.getByText("Maria Lopez").first().isVisible())) fail("offline: the saved visit should stay on screen once its code runs");
@@ -117,7 +117,7 @@ step("offline: a screen never opened shows the offline page");
 await signal(true);
 await page.goto(`${BASE}/appointments/${id}`);
 await page.getByText("Maria Lopez").first().waitFor();
-if (process.env.OFFLINE_NOTICE && (await page.getByText(/📴 Offline/).count())) fail("back online, the notice should be gone");
+if (process.env.OFFLINE_NOTICE && (await page.getByText(/Offline ·/).count())) fail("back online, the notice should be gone");
 step("back online: live again");
 
 if (process.env.OFFLINE_NOTICE) {

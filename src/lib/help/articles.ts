@@ -122,7 +122,7 @@ const en: HelpArticle[] = [
     summary: "Run the day from one screen.",
     steps: [
       "Today shows the day's stops on the map and as cards. Swipe the cards or switch to List.",
-      "Tap 🧭 Find the best order to have the stops reordered for the least driving.",
+      "Tap Find the best order to have the stops reordered for the least driving.",
       "On a visit, tap I'm on the way: the client gets a text with your arrival time.",
       "When you arrive, tap Check in. When you're done, tap Finish order to take payment.",
       "No signal in the van? The app keeps showing the last saved copy and updates when the signal comes back.",
@@ -198,7 +198,7 @@ const en: HelpArticle[] = [
     steps: [
       "Settings → Business: choose your Country, Currency and Time zone. Phones, addresses, the map, distances and holidays follow the country.",
       "Settings → Account → Language: the app's language for you. Each person on the team picks their own.",
-      "Clients pick their own language on your booking page (the 🌐 menu).",
+      "Clients pick their own language on your booking page (the language menu).",
     ],
   },
   {
@@ -331,7 +331,7 @@ const pt: Record<string, Omit<HelpArticle, "slug" | "topic">> = {
     summary: "Toque o dia inteiro numa tela só.",
     steps: [
       "Hoje mostra as paradas do dia no mapa e em cartões. Deslize os cartões ou troque para Lista.",
-      "Toque em 🧭 Encontrar a melhor ordem para reorganizar as paradas com menos estrada.",
+      "Toque em Encontrar a melhor ordem para reorganizar as paradas com menos estrada.",
       "Na visita, toque em Estou a caminho: o cliente recebe mensagem com o horário de chegada.",
       "Ao chegar, toque em Check-in. Ao terminar, toque em Finalizar pedido para receber.",
       "Sem sinal na van? O app mostra a última cópia salva e atualiza quando o sinal volta.",
@@ -407,7 +407,7 @@ const pt: Record<string, Omit<HelpArticle, "slug" | "topic">> = {
     steps: [
       "Ajustes → Negócio: escolha País, Moeda e Fuso horário. Telefones, endereços, mapa, distâncias e feriados seguem o país.",
       "Ajustes → Conta → Idioma: o idioma do app para você. Cada pessoa da equipe escolhe o seu.",
-      "Os clientes escolhem o idioma deles na sua página de agendamento (menu 🌐).",
+      "Os clientes escolhem o idioma deles na sua página de agendamento (menu de idioma).",
     ],
   },
   "closed-days": {
@@ -539,7 +539,7 @@ const es: Record<string, Omit<HelpArticle, "slug" | "topic">> = {
     summary: "Maneja el día desde una pantalla.",
     steps: [
       "Hoy muestra las paradas en el mapa y en tarjetas. Desliza las tarjetas o cambia a Lista.",
-      "Toca 🧭 Encontrar el mejor orden para reordenar las paradas con menos manejo.",
+      "Toca Encontrar el mejor orden para reordenar las paradas con menos manejo.",
       "En una visita, toca Voy en camino: el cliente recibe tu hora de llegada.",
       "Al llegar, toca Check-in. Al terminar, toca Terminar orden para cobrar.",
       "¿Sin señal? La app muestra la última copia guardada y se actualiza cuando vuelve la señal.",
@@ -612,7 +612,7 @@ const es: Record<string, Omit<HelpArticle, "slug" | "topic">> = {
     steps: [
       "Ajustes → Negocio: elige País, Moneda y Zona horaria.",
       "Ajustes → Cuenta → Idioma: el idioma de la app para ti.",
-      "Los clientes eligen su idioma en tu página de reservas (menú 🌐).",
+      "Los clientes eligen su idioma en tu página de reservas (menú de idioma).",
     ],
   },
   "closed-days": {

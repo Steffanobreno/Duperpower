@@ -153,7 +153,7 @@ export function ClientForm({ action, initial, submitLabel, options, breeds = [] 
       <AddressFields initial={initial} />
       {isNew && (
         <fieldset className="space-y-3 rounded-2xl border border-line p-3">
-          <legend className="px-1 font-semibold">🐾 {t("Their pet (optional)")}</legend>
+          <legend className="px-1 font-semibold">{t("Their pet (optional)")}</legend>
           <div className="grid grid-cols-2 gap-3">
             <Field label={t("Pet name")}>
               <Input name="pet_name" value={petName} onChange={(e) => setPetName(e.target.value)} autoComplete="off" maxLength={80} />

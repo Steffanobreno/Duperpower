@@ -2,6 +2,7 @@
 import { useT } from "@/components/i18n";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { Calendar } from "./icons";
 import { Swipe } from "./swipe";
 
 // A date field that opens our own month calendar (swipe sideways or use the arrows for other
@@ -91,7 +92,7 @@ export function DateField({ name, defaultValue, value, onChange, min, max, requi
       <button type="button" id={id} aria-expanded={open} onClick={toggle}
         className="flex w-full items-center justify-between gap-2 rounded-xl border border-line bg-surface px-3 py-2.5 text-left text-ink focus:border-brand focus:outline-none">
         <span className={`min-w-0 truncate whitespace-nowrap ${v ? "" : "text-muted"}`}>{v ? fmt(v, { weekday: "short", month: "short", day: "numeric", ...(v.slice(0, 4) === localToday().slice(0, 4) ? {} : { year: "numeric" }) }) : placeholder}</span>
-        <span aria-hidden className="text-brand">📅</span>
+        <Calendar size={18} className="text-brand" />
       </button>
       {/* The calendar is drawn outside the field's <label>, so tapping it never toggles the field. */}
       {open && at && createPortal(

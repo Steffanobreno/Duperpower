@@ -99,7 +99,7 @@ export function BookingForm({
               <span className="min-w-0 flex-1">
                 <span className="block text-lg font-bold">{pet.name}</span>
                 <span className="block truncate text-sm text-muted">{[pet.breed, t(sizeLabel(pet.size_class, region))].filter(Boolean).join(" · ")}</span>
-                {pet.vaccineAlert && <span className="block text-xs font-semibold text-danger">💉 {pet.vaccineAlert}</span>}
+                {pet.vaccineAlert && <span className="block text-xs font-semibold text-danger">{pet.vaccineAlert}</span>}
               </span>
               <input
                 type="checkbox"

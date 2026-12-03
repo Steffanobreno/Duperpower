@@ -66,13 +66,13 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
       <div className="space-y-3">
         <ButtonLink href="/settings/import" className="w-full justify-start py-4 text-left">
           <span>
-            <span className="block text-base">📥 {t("Import from another app")}</span>
+            <span className="block text-base">{t("Import from another app")}</span>
             <span className="block text-sm font-normal opacity-80">{t("Upload the client list (CSV) from your old app or a spreadsheet.")}</span>
           </span>
         </ButtonLink>
         <ButtonLink href="/clients/new" kind="secondary" className="w-full justify-start py-4 text-left">
           <span>
-            <span className="block text-base">➕ {t("Add my first client")}</span>
+            <span className="block text-base">{t("Add my first client")}</span>
             <span className="block text-sm font-normal opacity-80">{t("Name, phone and their pet. Takes a minute.")}</span>
           </span>
         </ButtonLink>
@@ -91,7 +91,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
           <ButtonLink href={`/book/${staff.bookingSlug}`} kind="secondary" className="w-full">{t("Open my booking page")}</ButtonLink>
         </Card>
         <form action={finishWelcomeAction}>
-          <Button type="submit" className="w-full py-3.5 text-base">{t("Finish")} 🎉</Button>
+          <Button type="submit" className="w-full py-3.5 text-base">{t("Finish")}</Button>
         </form>
       </>
     );

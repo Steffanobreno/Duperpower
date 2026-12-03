@@ -1866,5 +1866,21 @@ export const OWNER_KEYS: string[] = [
  "Collected counts payments recorded at checkout, on the day of the visit (even when paid later). Visits imported from the old app have no payments here.",
  "It fills the screen below your site's menu: change 80px to your menu's height. On that page, keep nothing fixed at the bottom of the screen (a call bar, a chat bubble), or it covers the booking.",
  "Most {breeds} are Large or X-Large.",
- "Vaccines, notes and more pets can be added later."
+ "Vaccines, notes and more pets can be added later.",
+ "Saved",
+ "{pet}'s cut",
+ "You're already near {first_name} on",
+ "In memory",
+ "{name} passed away",
+ "Excel (CSV)",
+ "Welcome! Set up in a few minutes",
+ "Find the best order",
+ "Your order is already the best one ({minutesLabel} of driving).",
+ "This order saves {minutesLabel} of driving",
+ "{i}min",
+ "{minutesLabel} drive",
+ "{minutesLabel} drive back to the end of the day",
+ "A spot opened: {when} – {timeLabel}",
+ "Offline",
+ "Weak signal"
 ];
