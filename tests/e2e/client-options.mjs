@@ -61,7 +61,8 @@ step("tags: add, duplicate refused, rename, move up, remove");
 await page.goto(`${BASE}/settings/lists/pet-codes`);
 await page.getByLabel("Code (up to 8 letters)").fill("#7 blade");
 await page.getByLabel("What it means (optional)").fill("Body with a #7 blade");
-await page.getByLabel("#0891b2").check({ force: true });
+// Tap the swatch itself (the real radio is a 1px screen-reader box that can sit under the tab bar).
+await page.locator('label:has(input[value="#0891b2"]) span').click();
 await page.getByRole("button", { name: "Add code" }).click();
 await page.getByText("Code added.").waitFor();
 await page.getByRole("button", { name: "Edit #7 blade" }).waitFor();

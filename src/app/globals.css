@@ -44,6 +44,8 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* Scrolling a field into view (focus, keyboard) leaves it clear of the fixed tab bar. */
+  scroll-padding-bottom: 5rem;
 }
 
 body {
