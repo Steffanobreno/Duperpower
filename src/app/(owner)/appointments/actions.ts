@@ -154,7 +154,7 @@ export async function createAppointmentAction(clientId: string, _: FormState, fo
   revalidatePath("/today");
   revalidatePath("/calendar");
   revalidatePath("/waitlist");
-  redirect(`/appointments/${id}?booked=1`, RedirectType.replace);
+  redirect("/today?done=booked", RedirectType.replace);
 }
 
 
@@ -230,7 +230,7 @@ export async function rescheduleAction(appointmentId: string, _: FormState, form
   if (booked && form.get("notify") === "on") await notifyAppointment(appointmentId, "booked");
   revalidatePath("/today");
   revalidatePath("/calendar");
-  redirect(`/appointments/${appointmentId}`, RedirectType.replace);
+  redirect("/today?done=moved", RedirectType.replace);
 }
 
 export async function updateNotesAction(appointmentId: string, form: FormData) {

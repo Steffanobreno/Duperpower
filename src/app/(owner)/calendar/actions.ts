@@ -51,7 +51,7 @@ export async function createBlockAction(_: FormState, form: FormData): Promise<F
     }
   });
   revalidatePath("/calendar");
-  redirect(`/calendar?date=${b.date}`, RedirectType.replace);
+  redirect("/today?done=blocked", RedirectType.replace);
 }
 
 export async function updateBlockAction(id: string, _: FormState, form: FormData): Promise<FormState> {

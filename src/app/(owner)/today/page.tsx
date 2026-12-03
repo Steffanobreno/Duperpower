@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { getOwnerI18n } from "@/lib/i18n/server";
 import type { Metadata } from "next";
 import Link from "@/components/app-link";
-import { Toast } from "@/components/toast";
+import { DoneToast, Toast } from "@/components/toast";
 import { requireStaff } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { closesOnlineBooking, listDay, listDots } from "@/lib/data/appointments";
@@ -277,6 +277,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
             </ol>
           </section>
         )}
+        <DoneToast kind={typeof sp.done === "string" ? sp.done : undefined} />
         {sp.reordered === "1" && <Toast>{t("The visits are in the new order, with their new times.")}</Toast>}
         {/* In map mode the map fills the screen down to the tab bar, so the tiles go under it (see below). */}
         {(stops.length === 0 || view === "list") && (

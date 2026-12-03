@@ -1880,4 +1880,8 @@ export const pt: string[] = ["Agendamento abandonado",
 "{minutesLabel} de trajeto de volta ao fim do dia",
 "Abriu uma vaga: {when} – {timeLabel}",
 "Sem conexão",
-"Sinal fraco"];
+"Sinal fraco",
+"Visita agendada",
+"Visita remarcada",
+"Adicionado à lista de espera",
+"Horário bloqueado"];

@@ -1880,4 +1880,8 @@ export const tl: string[] = ["Naiwang booking",
 "{minutesLabel} na biyahe pabalik sa dulo ng araw",
 "May bakante: {when} – {timeLabel}",
 "",
-"Mahinang signal"];
+"Mahinang signal",
+"Na-book ang appointment",
+"Nailipat ang appointment",
+"Naidagdag sa waitlist",
+"Na-block ang oras"];

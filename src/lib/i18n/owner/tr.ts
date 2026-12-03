@@ -1880,4 +1880,8 @@ export const tr: string[] = ["Yarım kalan randevu",
 "Gün sonuna dönüş {minutesLabel}",
 "Yer açıldı: {when} – {timeLabel}",
 "Çevrimdışı",
-"Zayıf sinyal"];
+"Zayıf sinyal",
+"Randevu alındı",
+"Randevu taşındı",
+"Bekleme listesine eklendi",
+"Zaman bloke edildi"];

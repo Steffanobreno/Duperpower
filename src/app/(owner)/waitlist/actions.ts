@@ -18,7 +18,7 @@ export async function addToWaitlistAction(clientId: string, _: FormState, form: 
   await sql`insert into waitlist (business_id, client_id, from_date, to_date, note)
             values (${staff.businessId}, ${clientId}, ${from}, ${to}, ${note})`;
   revalidatePath("/waitlist");
-  redirect("/waitlist?added=1", RedirectType.replace);
+  redirect("/today?done=waitlist", RedirectType.replace);
 }
 
 export async function removeFromWaitlistAction(id: string) {

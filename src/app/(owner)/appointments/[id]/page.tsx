@@ -2,7 +2,6 @@ import { msg } from "@/lib/i18n";
 import { getOwnerI18n } from "@/lib/i18n/server";
 import type { Metadata } from "next";
 import Link from "@/components/app-link";
-import { Toast } from "@/components/toast";
 import { clientTagsFor, petCodesFor } from "@/lib/data/options";
 import { PetCodeChips, TagChips } from "@/components/chips";
 import { notFound } from "next/navigation";
@@ -126,10 +125,9 @@ export default async function AppointmentPage({ params, searchParams }: PageProp
     <>
       <PageHeader title={t("Appointment")} back={`/today?date=${ymd(appt.start_at, tz)}`} />
       <Page>
-        {sp.booked === "1" && <Toast>{t("Appointment booked.")}</Toast>}
-        {/* Booking is done: one tap home (replacing this screen, like Payment received). */}
-        {sp.booked === "1" && (
-          <Link href="/today" replace className="block text-center text-sm font-semibold text-brand">{t("Back to Today")}</Link>
+        {/* After editing the services: the visit is the result, and Done goes home (replacing this screen). */}
+        {sp.saved === "1" && (
+          <Link href="/today" replace className="block rounded-xl bg-brand py-3.5 text-center font-semibold text-on-brand">{t("Done")}</Link>
         )}
         {picked && canMove && (
           <section className="card space-y-3 border-2 border-brand p-4" aria-label={t("Move this visit")}>
