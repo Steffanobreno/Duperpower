@@ -47,7 +47,7 @@ if (!(await page.getByRole("option", { name: "Medium (10–22 kg)" }).count())) 
 await page.getByLabel("Pet name").fill("Pluma");
 await page.getByLabel("Weight (kg)").fill("15");
 await page.getByRole("button", { name: "Save pet" }).click();
-await page.waitForURL(/\/clients\/[0-9a-f-]+$/);
+await page.waitForURL(/\/clients\/[0-9a-f-]+(\?saved=1)?$/);
 await page.getByText(/Medium \(10–22 kg\)/).first().waitFor();
 step("a 15 kg pet is sized Medium (10–22 kg) on its own");
 

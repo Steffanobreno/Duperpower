@@ -20,6 +20,7 @@
 //       closed around it; once the client's ZIP is added, the warning is gone.
 // The business's limit (and country) is restored at the end, and this test's rows removed.
 // Usage: node tests/e2e/drive-limit.mjs [baseUrl]
+import { bookedVisit } from "./_visit.mjs";
 import { chromium } from "playwright";
 import postgres from "postgres";
 
@@ -253,7 +254,7 @@ try {
   const drive = await book("15:45");
   if (!/About 61 min drive from Stop's visit \(limit 35 min\)/.test(drive)) fail(`manual booking at 15:45 should warn about the drive, got: ${drive}`);
   await page.getByRole("button", { name: "Book anyway" }).click();
-  await page.waitForURL(/\?booked=1/);
+  await bookedVisit(page, BASE);
   const [{ n: booked }] = await db`select count(*)::int as n from appointments where client_id = ${farClient}`;
   if (booked !== 1) fail(`Book anyway should save the visit, found ${booked}`);
   step(`(f) manual booking at 3:45 PM: "${drive.match(/About[^.]*\./)?.[0]}"; Book anyway saves it`);

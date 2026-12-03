@@ -1880,4 +1880,8 @@ export const id: string[] = ["Pemesanan yang ditinggalkan",
 "{minutesLabel} perjalanan kembali ke akhir hari",
 "Ada slot kosong: {when} – {timeLabel}",
 "",
-"Sinyal lemah"];
+"Sinyal lemah",
+"Kunjungan dipesan",
+"Kunjungan dipindah",
+"Ditambahkan ke daftar tunggu",
+"Waktu diblokir"];

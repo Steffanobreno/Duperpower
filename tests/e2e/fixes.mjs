@@ -27,7 +27,7 @@ await page.waitForURL(/\/today/);
 
 await page.goto(`${BASE}/clients?q=Maria`);
 await page.getByRole("link", { name: /Maria/ }).first().click();
-await page.waitForURL(/\/clients\/[0-9a-f-]+$/);
+await page.waitForURL(/\/clients\/[0-9a-f-]+(\?saved=1)?$/);
 const clientUrl = page.url();
 
 // Notes
@@ -57,11 +57,11 @@ await petLink.click();
 await page.waitForURL(/\/pets\/[0-9a-f-]+$/);
 const petUrl = page.url();
 await page.getByRole("button", { name: /passed away/ }).click();
-await page.waitForURL(clientUrl);
+await page.waitForURL((u) => u.pathname === new URL(clientUrl).pathname);
 await page.getByText("In memory").waitFor();
 await page.goto(petUrl);
 await page.getByRole("button", { name: /still with us/ }).click();
-await page.waitForURL(clientUrl);
+await page.waitForURL((u) => u.pathname === new URL(clientUrl).pathname);
 if (await page.getByText("In memory").count()) fail("pet should be back");
 step("pet passed away shows 'In memory' and can be undone");
 

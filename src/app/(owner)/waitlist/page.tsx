@@ -1,7 +1,6 @@
 import { getOwnerI18n } from "@/lib/i18n/server";
 import type { Metadata } from "next";
 import Link from "@/components/app-link";
-import { Toast } from "@/components/toast";
 import { requireStaff } from "@/lib/auth";
 import { listWaitlist, waitlistOpenings } from "@/lib/data/waitlist";
 import { hm, longDayLabel, phoneLabel, timeLabel, ymd } from "@/lib/format";
@@ -15,10 +14,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const fmt = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" });
 
-export default async function WaitlistPage({ searchParams }: PageProps<"/waitlist">) {
+export default async function WaitlistPage() {
   const { t } = await getOwnerI18n();
   const staff = await requireStaff();
-  const sp = await searchParams;
   const tz = staff.timezone;
   const [entries, openings] = await Promise.all([listWaitlist(staff), waitlistOpenings(staff)]);
   const openFor = (id: string) => openings.filter((o) => o.entry_id === id);
@@ -28,7 +26,6 @@ export default async function WaitlistPage({ searchParams }: PageProps<"/waitlis
     <>
       <PageHeader title={t("Waitlist")} back="/today" />
       <Page>
-        {sp.added === "1" && <Toast>{t("Added to the waitlist. You'll see it here and on Today when a spot opens.")}</Toast>}
         <p className="px-1 text-sm text-muted">
           {t("Clients who want a day that's full. Add one from their page (Clients → the client → + Waitlist).")}
         </p>

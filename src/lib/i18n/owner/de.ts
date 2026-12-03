@@ -1880,4 +1880,8 @@ export const de: string[] = ["Abgebrochene Buchung",
 "{minutesLabel} Fahrt zurück zum Tagesende",
 "Ein Platz ist frei: {when} – {timeLabel}",
 "",
-"Schwaches Signal"];
+"Schwaches Signal",
+"Termin gebucht",
+"Termin verschoben",
+"Zur Warteliste hinzugefügt",
+"Zeit blockiert"];

@@ -84,7 +84,7 @@ export async function createClientAction(_: FormState, form: FormData): Promise<
     const sizeClass = rg.sizeBy === "weight" && lbs ? sizeFromWeight(lbs) : SIZES.some((s) => s.value === size) ? size : null;
     await sql`insert into pets (client_id, name, breed, size_class, weight_lbs)
               values (${id}, ${petName}, ${text(form, "pet_breed")}, ${sizeClass}, ${lbs})`;
-    redirect(`/clients/${id}`, RedirectType.replace);
+    redirect(`/clients/${id}?saved=1`, RedirectType.replace);
   }
   redirect(`/clients/${id}/pets/new?first=1`, RedirectType.replace);
 }
@@ -122,7 +122,7 @@ export async function updateClientAction(clientId: string, _: FormState, form: F
     throw e;
   }
   revalidatePath(`/clients/${clientId}`);
-  redirect(`/clients/${clientId}`, RedirectType.replace);
+  redirect(`/clients/${clientId}?saved=1`, RedirectType.replace);
 }
 
 export async function addNoteAction(clientId: string, form: FormData) {
@@ -190,7 +190,7 @@ export async function savePetAction(clientId: string, petId: string | null, _: F
               ${v.sex}, ${v.behavior}, ${v.behavior_tags}, ${v.fixed}, ${v.vet_name}, ${v.vet_phone}, ${v.notes}, ${v.rebook_every_days})`;
   }
   revalidatePath(`/clients/${clientId}`);
-  redirect(form.get("then") === "book" ? `/appointments/new?client=${clientId}` : `/clients/${clientId}`, RedirectType.replace);
+  redirect(form.get("then") === "book" ? `/appointments/new?client=${clientId}` : `/clients/${clientId}?saved=1`, RedirectType.replace);
 }
 
 
@@ -254,7 +254,7 @@ export async function setPetPassedAction(clientId: string, petId: string, passed
   revalidatePath("/calendar");
   // Something to tell or to decide: the pet's profile says what happened to its visits.
   if (removed || alone) redirect(`/clients/${clientId}/pets/${petId}?removed=${removed}`, RedirectType.replace);
-  redirect(`/clients/${clientId}`, RedirectType.replace);
+  redirect(`/clients/${clientId}?saved=1`, RedirectType.replace);
 }
 
 /** "Cancel these visits": the upcoming visits that had only this (passed away) pet. No message is sent. */

@@ -1882,5 +1882,9 @@ export const OWNER_KEYS: string[] = [
  "{minutesLabel} drive back to the end of the day",
  "A spot opened: {when} – {timeLabel}",
  "Offline",
- "Weak signal"
+ "Weak signal",
+ "Visit booked",
+ "Visit moved",
+ "Added to the waitlist",
+ "Time blocked"
 ];

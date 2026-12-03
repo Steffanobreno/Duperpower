@@ -1880,4 +1880,8 @@ export const es: string[] = ["Reserva abandonada",
 "{minutesLabel} de manejo de vuelta al final del día",
 "Se abrió un lugar: {when} – {timeLabel}",
 "Sin conexión",
-"Señal débil"];
+"Señal débil",
+"Cita reservada",
+"Cita movida",
+"Añadido a la lista de espera",
+"Horario bloqueado"];

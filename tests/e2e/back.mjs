@@ -69,7 +69,7 @@ const fresh = await browser.newContext({ viewport: { width: 390, height: 800 }, 
 const p2 = await fresh.newPage();
 await p2.goto(`${BASE}/requests`);
 await p2.getByRole("link", { name: "Back", exact: true }).or(p2.getByRole("button", { name: "Back", exact: true })).first().click();
-await p2.waitForURL((u) => u.pathname === "/today", { timeout: 8000 });
+await p2.waitForURL((u) => u.pathname === "/today" && !u.search, { timeout: 8000 });
 if (new URL(p2.url()).origin !== new URL(BASE).origin) fail("left the app");
 step("direct /requests with no history: Back goes to /today, inside the app");
 

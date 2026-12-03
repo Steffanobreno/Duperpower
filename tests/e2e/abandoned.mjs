@@ -3,6 +3,7 @@
 // (the shell then runs the reminder step) → the owner sees it under Booking requests with
 // Text / Call / Clear, and the "finish" link opens /book with the phone filled in.
 // Usage: STAGE=start|after node tests/e2e/abandoned.mjs [baseUrl]
+import { bookedVisit } from "./_visit.mjs";
 import { chromium } from "playwright";
 
 const BASE = process.argv[2] ?? "http://localhost:3000";
@@ -75,7 +76,7 @@ if (STAGE === "start") {
   const sel = page.locator('select[name^="svc:"]');
   await sel.selectOption(await sel.locator("option", { hasText: "Bath - Small" }).getAttribute("value"));
   await page.getByRole("button", { name: "Book appointment" }).click();
-  await page.waitForURL(/\/appointments\/[0-9a-f-]+\?booked=1/);
+  await bookedVisit(page, BASE);
   await page.goto(`${BASE}/abandoned?status=recovered`);
   await page.getByRole("link", { name: /Lily Left/ }).getByText("Recovered").waitFor();
   step("after booking her, Lily is Recovered and counted in the stats");

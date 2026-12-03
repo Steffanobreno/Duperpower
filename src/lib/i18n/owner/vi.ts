@@ -1880,4 +1880,8 @@ export const vi: string[] = ["Lịch đặt bị bỏ dở",
 "{minutesLabel} lái xe về điểm kết thúc ngày",
 "Có chỗ trống: {when} – {timeLabel}",
 "Ngoại tuyến",
-"Sóng yếu"];
+"Sóng yếu",
+"Đã đặt lịch",
+"Đã dời lịch",
+"Đã thêm vào danh sách chờ",
+"Đã chặn thời gian"];

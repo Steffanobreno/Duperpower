@@ -76,7 +76,7 @@ export function ServicesEditor({
         return;
       }
       // A replace: Back from the visit goes where the owner came from, not to this editor again.
-      router.replace(`/appointments/${appointmentId}`);
+      router.replace(`/appointments/${appointmentId}?saved=1`);
     });
 
   return (

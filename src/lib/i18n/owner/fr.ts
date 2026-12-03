@@ -1880,4 +1880,8 @@ export const fr: string[] = ["Réservation abandonnée",
 "{minutesLabel} de route jusqu'à la fin de journée",
 "Une place s'est libérée : {when} – {timeLabel}",
 "Hors ligne",
-"Signal faible"];
+"Signal faible",
+"Rendez-vous réservé",
+"Rendez-vous déplacé",
+"Ajouté à la liste d'attente",
+"Créneau bloqué"];

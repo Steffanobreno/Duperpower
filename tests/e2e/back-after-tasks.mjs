@@ -1,7 +1,9 @@
 // Back after a finished task: the form leaves the history. After each task (new client, edit client,
 // edit pet, book a visit, edit services, reschedule, repeat, a settings page, waitlist add) the
 // browser back (the phone's gesture) and the header ← land on the screen the task started from,
-// never on a form already submitted. Screens that end a task offer "Back to Today".
+// never on a form already submitted. Tasks that finish a piece of work (book, reschedule, repeat,
+// waitlist, block time) land on Today with a short toast; record edits (client, pet, services) show
+// their result with a "Done" button that goes to Today.
 // Run after slice.mjs (Maria Lopez, Biscuit). Usage: node tests/e2e/back-after-tasks.mjs [baseUrl]
 import { chromium } from "playwright";
 
@@ -30,6 +32,18 @@ const at = async (want, what) => {
 const back = () => page.getByRole("banner").getByRole("link", { name: "Back", exact: true })
   .or(page.getByRole("banner").getByRole("button", { name: "Back", exact: true })).first().click();
 
+/** A finished task that returns home: Today with a toast, the ?done flag gone, never a form. */
+async function home(what, toast) {
+  await at("/today", `${what}: lands on Today`);
+  await page.getByText(toast, { exact: true }).first().waitFor({ timeout: 3000 }).catch(() => fail(`${what}: no "${toast}" toast`));
+  if (here().search) fail(`${what}: Today keeps ${here().search}`);
+}
+/** On a result screen: "Done" goes to Today. */
+const doneLink = async (what) => {
+  const href = await page.getByRole("link", { name: "Done", exact: true }).first().getAttribute("href").catch(() => null);
+  if (href !== "/today") fail(`${what}: expected a Done button to /today, got ${href}`);
+};
+
 /** On a finished task's screen: the phone's back, Forward again, then the header ←, all to `parent`. */
 async function backTwice(what, result, parent) {
   await at(result, `${what}: result`);
@@ -37,6 +51,7 @@ async function backTwice(what, result, parent) {
   await at(parent, `${what}: phone back`);
   await page.goForward();
   await at(result, `${what}: forward to the result`);
+  if (result === "/today") return; // Today is the home screen: it has no ← (the phone's back was checked)
   await back();
   await at(parent, `${what}: header ←`);
 }
@@ -62,7 +77,12 @@ await page.fill('input[name="last_name"]', "Back");
 await page.fill('input[name="phone"]', "(650) 555-0177");
 await page.fill('input[name="pet_name"]', "Pippa");
 await page.getByRole("button", { name: "Save client and pet" }).click();
-await backTwice("new client", /^\/clients\/[0-9a-f-]+$/, "/clients");
+await at(/^\/clients\/[0-9a-f-]+/, "new client: result");
+await doneLink("new client");
+await page.getByRole("link", { name: "Done", exact: true }).first().click();
+await at("/today", "new client: Done");
+await page.goBack();
+await at("/clients", "new client: back after Done");
 step("new client (with pet) → the client; back and ← go to the list");
 
 // 1b. New client without a pet → "add their pet": ← goes to the saved client, then to the list.
@@ -87,6 +107,8 @@ const maria = here().pathname.split("/")[2];
 await page.getByRole("link", { name: /^Edit/ }).first().click();
 await page.waitForURL(/\/edit$/);
 await page.locator('main form button[type="submit"]').first().click();
+await at(`/clients/${maria}`, "edit client: result");
+await doneLink("edit client");
 await backTwice("edit client", `/clients/${maria}`, "/clients");
 step("edit client → the client; back and ← go to the list");
 
@@ -96,6 +118,8 @@ await at(`/clients/${maria}`, "client again");
 await page.getByRole("link", { name: /Biscuit/ }).first().click();
 await page.waitForURL(/\/pets\/[0-9a-f-]+$/);
 await page.getByRole("button", { name: "Save pet" }).click();
+await at(`/clients/${maria}`, "edit pet: result");
+await doneLink("edit pet");
 await backTwice("edit pet", `/clients/${maria}`, "/clients");
 step("edit pet → the client; back and ← go to the list");
 
@@ -110,20 +134,24 @@ await page.waitForURL(/\/appointments\/new\?client=/);
 const select = page.locator('select[name^="svc:"]');
 await select.selectOption(await select.locator("option", { hasText: "Bath - Medium" }).getAttribute("value"));
 await page.getByRole("button", { name: "Book appointment" }).click();
-await Promise.race([page.waitForURL(/\?booked=1/), page.getByRole("button", { name: "Book anyway" }).click().catch(() => {})]);
-await page.waitForURL(/\?booked=1/);
+await Promise.race([home("book a visit", "Visit booked"), page.getByRole("button", { name: "Book anyway" }).click().catch(() => {})]);
+await home("book a visit", "Visit booked");
+await backTwice("book a visit", "/today", "/calendar");
+step("book from the calendar → Today with a toast; back and ← go to the calendar");
+
+// Find the booked visit again from the calendar.
+await page.goto(`${BASE}/calendar?view=day&date=${day}`);
+await page.getByRole("link", { name: /Maria/ }).first().click();
+await page.waitForURL(/\/appointments\/[0-9a-f-]+$/);
 const visit = here().pathname;
-await page.getByRole("link", { name: "Back to Today" }).waitFor();
-await backTwice("book a visit", visit, "/calendar");
-step("book from the calendar → the visit (with Back to Today); back and ← go to the calendar");
 
 // 5. Edit services → the visit; back → the calendar.
-await page.getByRole("link", { name: /Maria/ }).first().click();
-await at(visit, "visit from the calendar");
 await page.getByRole("link", { name: "Edit services" }).first().click();
 await page.waitForURL(/\/services$/);
 await page.getByRole("button", { name: /^More time for/ }).first().click();
 await page.getByRole("button", { name: "Save changes" }).click();
+await at(visit, "edit services: result");
+await doneLink("edit services");
 await backTwice("edit services", visit, "/calendar");
 step("edit services → the visit; back and ← go to the calendar");
 
@@ -136,32 +164,21 @@ const chosen = page.locator("#reschedule").getByRole("region", { name: "Chosen d
 await chosen.getByRole("link", { name: /^\d{1,2}:\d{2} [AP]M$/ }).last().click();
 await page.waitForURL(/move=1/);
 await page.getByRole("button", { name: "Move appointment" }).first().click();
-await Promise.race([page.waitForURL((u) => u.pathname === visit && !u.search), page.getByRole("button", { name: "Move it anyway" }).click().catch(() => {})]);
-await backTwice("reschedule", visit, "/calendar");
-step("reschedule → the visit; back and ← go to the calendar (never the planner)");
+await Promise.race([home("reschedule", "Visit moved"), page.getByRole("button", { name: "Move it anyway" }).click().catch(() => {})]);
+await home("reschedule", "Visit moved");
+await backTwice("reschedule", "/today", visit);
+step("reschedule → Today with a toast; back goes to the visit it started from (never the planner)");
 
-// 7. Repeat → the result (with Back to Today); ← → the visit; Done → the visit, back → the calendar.
-const calendarAt = here().search;
-await page.goto(`${BASE}/calendar${calendarAt}`);
+// 7. Repeat → Save → Today with a toast (no result screen); back never returns to the form.
+await page.goto(`${BASE}/calendar?view=day&date=${day}`);
 await page.getByRole("link", { name: /Maria/ }).first().click();
 await at(visit, "visit for repeat");
 await page.getByRole("link", { name: /Repeat this appointment/ }).click();
 await page.waitForURL(/\/repeat$/);
 await page.getByRole("button", { name: /^Save and book \d+ more/ }).click();
-await page.getByRole("link", { name: "Done" }).waitFor();
-await page.getByRole("link", { name: "Back to Today" }).waitFor();
-await back();
-await at(visit, "← from the repeat result");
-await back();
-await at("/calendar", "← again from the visit");
-await page.getByRole("link", { name: /Maria/ }).first().click();
-await at(visit, "visit to change the repeat");
-await page.getByRole("link", { name: /Repeat appointment/ }).click();
-await page.waitForURL(/\/repeat$/);
-await page.getByRole("button", { name: /^Save and book \d+ more/ }).click();
-await page.getByRole("link", { name: "Done" }).click();
-await backTwice("repeat", visit, "/calendar");
-step("repeat → result: ← goes to the visit; Done → the visit, back and ← go to the calendar");
+await home("repeat", "Saved");
+await backTwice("repeat", "/today", visit);
+step("repeat → Today with a toast; back and ← go to the visit (never the repeat form)");
 
 // 8. A settings page: save, back → Settings. Services: save one → the list; back → Settings.
 await page.goto(`${BASE}/settings`);
@@ -192,8 +209,19 @@ await page.getByRole("link", { name: "+ Waitlist" }).click();
 await page.waitForURL(/\/waitlist\/new/);
 await page.getByLabel("First day").fill(day);
 await page.getByRole("button", { name: "Add to waitlist" }).click();
-await backTwice("waitlist add", /^\/waitlist\?added=1$/, `/clients/${maria}`);
-step("waitlist add → the waitlist; back and ← go to the client");
+await home("waitlist add", "Added to the waitlist");
+await backTwice("waitlist add", "/today", `/clients/${maria}`);
+step("waitlist add → Today with a toast; back and ← go to the client");
+
+// 10. Block time → Today with a toast; back → the calendar.
+await page.goto(`${BASE}/calendar?view=day&date=${day}`);
+await page.getByRole("button", { name: / · 2:00 PM: book or block/ }).click();
+await page.getByRole("dialog").getByRole("link", { name: "Block time" }).click();
+await page.waitForURL(/\/calendar\/block/);
+await page.click('button[type="submit"]');
+await home("block time", "Time blocked");
+await backTwice("block time", "/today", "/calendar");
+step("block time → Today with a toast; back and ← go to the calendar");
 
 if (errors.length) fail(`page errors: ${errors.join(" | ")}`);
 await browser.close();

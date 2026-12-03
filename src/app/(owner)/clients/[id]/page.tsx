@@ -74,6 +74,10 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/c
         action={<ButtonLink kind="secondary" href={`/clients/${id}/edit`}>{t("Edit")}</ButtonLink>}
       />
       <Page>
+        {/* After saving the client or a pet: Done goes home (replacing this screen). */}
+        {sp.saved === "1" && (
+          <Link href="/today" replace className="block rounded-xl bg-brand py-3.5 text-center font-semibold text-on-brand">{t("Done")}</Link>
+        )}
         <div className="card px-4 pb-4 pt-5">
           <div className="flex items-center gap-4">
             <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-navy text-xl font-bold text-white">

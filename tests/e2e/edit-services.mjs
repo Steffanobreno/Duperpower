@@ -3,6 +3,7 @@
 // kept for Biscuit's next visits, add Maria's other dog (Luna) with a bath → saved; then take
 // Luna off again.
 // Usage: node tests/e2e/edit-services.mjs [baseUrl] [screenshotDir]
+import { bookedVisit } from "./_visit.mjs";
 import { chromium } from "playwright";
 import postgres from "postgres";
 
@@ -34,7 +35,7 @@ const sel = page.locator('select[name^="svc:"]').first();
 await sel.selectOption(await sel.locator("option", { hasText: "Bath - Medium" }).getAttribute("value"));
 await page.getByLabel(/Send the confirmation/).uncheck();
 await page.getByRole("button", { name: "Book appointment" }).click();
-await page.waitForURL(/\?booked=1/);
+await bookedVisit(page, BASE);
 const id = page.url().split("/").pop().split("?")[0];
 await db`insert into pets (client_id, name, breed, size_class) values (${client}, 'Luna', 'Poodle', 'medium')`;
 
@@ -54,7 +55,7 @@ const lunaAdd = page.getByLabel("Add a service for Luna");
 await lunaAdd.selectOption(await lunaAdd.locator("option", { hasText: "Bath - Medium" }).first().getAttribute("value"));
 if (SHOTS) await page.screenshot({ path: `${SHOTS}/E01-edit-services.png`, fullPage: true });
 await page.getByRole("button", { name: "Save changes" }).click();
-await page.waitForURL(new RegExp(`/appointments/${id}$`));
+await page.waitForURL(new RegExp(`/appointments/${id}(\\?saved=1)?$`));
 const rows = await db`
   select p.name as pet, s.name, s.price_cents from appointment_services s join appointment_pets ap on ap.id = s.appointment_pet_id
   join pets p on p.id = ap.pet_id where ap.appointment_id = ${id} order by p.name`;
@@ -73,7 +74,7 @@ if (!(await add.locator("option", { hasText: "Full Haircut - Medium" }).first().
 }
 await page.getByRole("button", { name: "Remove Luna" }).click();
 await page.getByRole("button", { name: "Save changes" }).click();
-await page.waitForURL(new RegExp(`/appointments/${id}$`));
+await page.waitForURL(new RegExp(`/appointments/${id}(\\?saved=1)?$`));
 const pets = await db`select p.name from appointment_pets ap join pets p on p.id = ap.pet_id where ap.appointment_id = ${id}`;
 if (pets.length !== 1 || pets[0].name !== "Biscuit") fail(`only Biscuit should be left: ${pets.map((p) => p.name)}`);
 step("Biscuit's menu shows his own $99; Luna taken off the visit");

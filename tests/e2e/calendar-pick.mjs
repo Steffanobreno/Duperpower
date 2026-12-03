@@ -3,6 +3,7 @@
 // Arrows turn a week · swiping the week strip turns a week, swiping the day turns a day ·
 // dots mark days with visits · Reschedule and Book again open the calendar to tap a time.
 // Usage: node tests/e2e/calendar-pick.mjs [baseUrl] [screenshotDir]
+import { bookedVisit } from "./_visit.mjs";
 import { chromium } from "playwright";
 
 const BASE = process.argv[2] ?? "http://localhost:3000";
@@ -48,7 +49,7 @@ await page.waitForURL(/\/today/);
 // Maria's finished visit (from slice.mjs) and its day.
 await page.goto(`${BASE}/clients?q=Maria`);
 await page.getByRole("link", { name: /Maria/ }).first().click();
-await page.waitForURL(/\/clients\/[0-9a-f-]+$/);
+await page.waitForURL(/\/clients\/[0-9a-f-]+(\?saved=1)?$/);
 const clientId = page.url().split("/").pop();
 await page.locator('a[href^="/appointments/"]:not([href*="new"])').first().click();
 await page.waitForURL(/\/appointments\/[0-9a-f-]+$/);
@@ -86,10 +87,10 @@ await select.selectOption(await select.locator("option", { hasText: "Bath - Medi
 await page.getByRole("button", { name: "Book appointment" }).click();
 // The day may be outside the hours (a weekend): the warning window offers "Book anyway".
 await Promise.race([
-  page.waitForURL(/\?booked=1/),
+  page.waitForURL((u) => u.pathname === "/today" && !u.search),
   page.getByRole("button", { name: "Book anyway" }).click(),
 ]);
-await page.waitForURL(/\?booked=1/);
+await bookedVisit(page, BASE);
 const apptUrl = page.url().split("?")[0];
 // Reschedule opens the planner in the visit: the week with dots, the day's visits and free times.
 await page.getByRole("link", { name: "Reschedule" }).first().click();
@@ -114,7 +115,8 @@ await page.waitForURL(/move=1/);
 await page.getByText(/Move to .* at 2:30 PM\?/).waitFor();
 await shot("C03-move-confirm");
 await page.getByRole("button", { name: "Move appointment" }).first().click();
-await page.waitForURL(apptUrl);
+await page.waitForURL((u) => u.pathname === "/today" && !u.search); // moved: home with a toast
+await page.goto(apptUrl);
 await page.getByText("2:30 PM – 4:30 PM · 2h").waitFor();
 step("Reschedule shows the week, the day's visits and free times; arrows and ▾ move around; tapping 2:30 PM moves the visit");
 
@@ -147,7 +149,8 @@ await page.getByRole("link", { name: "Move to 3:00 PM" }).click();
 await page.waitForURL(/move=1/);
 if (await page.getByLabel("Tell the client about the new time").count()) fail("a finished visit offered to text the client");
 await page.getByRole("button", { name: "Move appointment" }).first().click();
-await page.waitForURL(doneUrl);
+await page.waitForURL((u) => u.pathname === "/today" && !u.search);
+await page.goto(doneUrl);
 await page.getByText("3:00 PM – 5:00 PM · 2h").waitFor();
 await page.locator("summary", { hasText: "Finished" }).waitFor();
 step("a finished visit's time is corrected and it stays Finished");
