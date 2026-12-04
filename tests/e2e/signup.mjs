@@ -59,7 +59,7 @@ step("two groomers sign up: each lands on Today with the welcome steps, its own 
 const accepted = await db`
   select u.email, ta.terms_version, ta.context, ta.ip, ta.user_id is not null as has_user, ta.accepted_at > now() - interval '5 minutes' as recent
   from terms_acceptances ta join users u on u.id = ta.user_id order by u.email`;
-if (accepted.length !== 2 || accepted.some((r) => r.context !== "signup" || r.terms_version !== "2026-11-08" || !r.ip || !r.has_user || !r.recent)) {
+if (accepted.length !== 2 || accepted.some((r) => r.context !== "signup" || r.terms_version !== "2026-12-04" || !r.ip || !r.has_user || !r.recent)) {
   fail(`each signup should record one acceptance of the current Terms: ${JSON.stringify(accepted)}`);
 }
 step("each signup records one acceptance of the Terms (version, date, IP)");

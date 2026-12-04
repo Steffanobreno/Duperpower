@@ -67,7 +67,7 @@ const hasHeading = (h2s, wanted) => h2s.some((h) => h.replace(/^\d+\.\s*/, "") =
 // Terms.
 const terms = await open("/terms");
 for (const h of TERMS_HEADINGS) if (!hasHeading(terms.h2, h)) fail(`/terms: no "${h}" section (has ${terms.h2.join(" | ")})`);
-for (const s of ["[NOME DA EMPRESA]", "[FORO E LEI APLICÁVEL]", "14 days", "prorated", "Last updated: 2026-11-08", "US$29 a month or US$290 a year", "we may add it"]) {
+for (const s of ["[NOME DA EMPRESA]", "[FORO E LEI APLICÁVEL]", "14 days", "prorated", "Last updated: 2026-12-04", "US$29 a month or US$290 a year", "we may add it"]) {
   if (!terms.text.includes(s)) fail(`/terms: missing "${s}"`);
 }
 if (/honou?rs? .?STOP|which the app does for you/i.test(terms.text)) fail("/terms: still says the app honors STOP");
@@ -77,7 +77,7 @@ step(`/terms: ${TERMS_HEADINGS.length} sections, placeholders, refund policy and
 // Privacy.
 const privacy = await open("/privacy");
 for (const h of PRIVACY_HEADINGS) if (!hasHeading(privacy.h2, h)) fail(`/privacy: no "${h}" section (has ${privacy.h2.join(" | ")})`);
-for (const s of [...SUBPROCESSORS, ...COOKIES, "[NOME DA EMPRESA]", "Last updated: 2026-11-08"]) {
+for (const s of [...SUBPROCESSORS, ...COOKIES, "[NOME DA EMPRESA]", "Last updated: 2026-12-04"]) {
   if (!privacy.text.includes(s)) fail(`/privacy: missing "${s}"`);
 }
 if (/stop texts by replying STOP/i.test(privacy.text)) fail("/privacy: says a STOP reply stops texts by itself");

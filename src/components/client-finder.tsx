@@ -78,8 +78,9 @@ export function ClientFinder({ children, initialQuery = "", placeholder = msg("S
           autoComplete="off" className="block w-full rounded-full border border-line bg-surface px-5 py-2.5 text-ink placeholder:text-muted focus:border-brand focus:outline-none" />
       </form>
       <div ref={list} className="pr-6">{children}</div>
-      {/* One small letter per row (dragged through with a finger): data-compact keeps the 44px
-          minimum off them, or the 27 letters would run off the screen. */}
+      {/* One letter per row, dragged through with a finger. data-compact keeps the 44px minimum off
+          them (27 letters wouldn't fit); each is 24px (the accessibility minimum) when the screen
+          is tall enough, and shrinks on small phones so the bar never runs off it. */}
       {present.size > 4 && (
         <nav aria-label={tr("Jump to letter")}
           className="fixed right-0.5 top-1/2 z-20 flex -translate-y-1/2 touch-none select-none flex-col items-center rounded-full bg-surface/80 px-0.5 py-1 backdrop-blur"
@@ -87,7 +88,7 @@ export function ClientFinder({ children, initialQuery = "", placeholder = msg("S
           onTouchMove={(e) => fromTouch(e.touches[0].clientY, e.currentTarget)}>
           {LETTERS.map((l) => (
             <button key={l} type="button" data-compact onClick={() => jump(l)} aria-label={l === "#" ? tr("Jump to other") : tr("Jump to {letter}", { letter: l })}
-              className={`h-[1.05rem] w-5 text-[11px] font-bold leading-none ${present.has(l) ? "text-brand" : "text-muted/40"}`}>
+              className={`h-[clamp(1rem,calc((100dvh-9rem)/27),1.5rem)] w-6 text-xs font-bold leading-none ${present.has(l) ? "text-brand" : "text-muted/40"}`}>
               {l}
             </button>
           ))}

@@ -141,6 +141,9 @@ Design: `docs/superpowers/specs/2026-11-24-repetir-pagamento-pets-design.md`.
   - Visitas passadas, e visitas cujo endereço você trocou à mão para outro lugar, não mudam.
   - Na visita, **"Change address"** muda o endereço só daquela visita.
   - Teste: `visit-address.mjs`.
+- **E-mails:** quando o cliente responde um e-mail (recibo, lembrete, boletim, marketing), a resposta vai para o **e-mail da empresa em Ajustes**. Sem e-mail lá, continua como antes. O FAQ da landing e a Privacidade dizem isso (data da Privacidade e dos Termos: `2026-12-04`). Teste: `receipts.mjs`.
+- **Barra A–Z da lista de clientes:** letras de 24 px quando a tela cabe. Teste: `a11y.mjs`, que agora mostra a barra.
+- **Imagens mais leves:** o logo e a foto da van em WebP (84 → 25 KB e 66 → 42 KB). O agendamento e o boletim carregam mais rápido.
 - [ ] Dizer **"pode publicar"**.
 - [ ] **Depois de publicar, para testar a velocidade (5 minutos):**
   1. Netlify → Site configuration → Environment variables → Add a variable: `DB_PREPARE` = `1`.
@@ -269,9 +272,9 @@ Testes que falham também no código do `master`, sem esta mudança (falha do am
 17. [ ] Traga os 10 primeiros groomers e peça depoimentos, com autorização.
 
 **Decisões que o Claude espera de você (sem pressa)**
-- [ ] **Respostas de e-mail:** as respostas dos clientes aos e-mails do groomer ainda vão para o e-mail do Fino. Recomendação: fazer as respostas irem para o e-mail da empresa do groomer.
-- [ ] **Barra A–Z da lista de clientes:** os botões são pequenos demais para o dedo e reprovam na checagem de acessibilidade. A correção é rápida.
-- [ ] **Troca de plano no portal do Stripe:** deve exigir aceitar os Termos de novo? Recomendação: não.
+- [x] **Respostas de e-mail:** feito (2026-12-04). As respostas vão para o e-mail da empresa em Ajustes.
+- [x] **Barra A–Z da lista de clientes:** feito (2026-12-04). As letras têm 24 px quando a tela cabe, e a checagem de acessibilidade agora testa a barra.
+- [x] **Troca de plano no portal do Stripe:** decidido **não** exigir aceitar os Termos de novo (a recomendação). Se mudar de ideia, vira tarefa.
 - [ ] **Visual novo do app e do site,** no estilo do MoeGo: áreas desenhadas no mapa, áreas por data e Ajustes em lista agrupada. Mande 2 ou 3 sites de referência e o que mais sente falta de informação.
 
 ## Configurações suas (sem código)
@@ -314,7 +317,7 @@ Tudo fica em um único arquivo, `src/lib/legal.ts`. Os marcadores aparecem nas p
 - [ ] `jurisdiction`: `"[FORO E LEI APLICÁVEL]"`, a lei aplicável e o foro ou arbitragem (e se haverá renúncia a ação coletiva).
 - [ ] `dpo`: `"[ENCARREGADO / DPO]"`, nome ou canal do encarregado de dados (só se o advogado disser que precisa).
 - [ ] `supportEmail`: vem da variável **`SUPPORT_EMAIL` no Netlify** (se tiver vários, vale o primeiro). Vazia, aparece `"[E-MAIL DE SUPORTE]"`.
-- [ ] `termsVersion`: hoje `"2026-11-08"`. **Mude a data sempre que alterar os Termos ou a Privacidade**: é ela que fica gravada em cada aceite.
+- [ ] `termsVersion`: hoje `"2026-12-04"`. **Mude a data sempre que alterar os Termos ou a Privacidade**: é ela que fica gravada em cada aceite.
 - [ ] **`SUPPORT_EMAIL` exige novo deploy.** `/terms` e `/privacy` são páginas estáticas, geradas no build: trocar a variável no Netlify não muda o que elas mostram até o próximo deploy.
 - [ ] Quando a empresa existir, também: ID fiscal (EIN ou CNPJ) em faturas e no Stripe; agente DMCA (se empresa nos EUA); prazos de retenção; rodapé do site "© 2026 [empresa]"; nome jurídico e endereço no rodapé dos e-mails do sistema; painel do Stripe (nome jurídico, descritor da fatura, URLs dos Termos e da Privacidade, e-mail de suporte, Portal configurado para cancelar no fim do período, Stripe Tax se usar); e contas de terceiros (Google Maps, Anthropic, Resend, Netlify, banco de dados) em nome da empresa, a mesma dos Termos.
 
@@ -325,8 +328,8 @@ Tudo fica em um único arquivo, `src/lib/legal.ts`. Os marcadores aparecem nas p
 
 ### Outras pendências que apareceram
 - [ ] **Backups do Neon:** confirmar que o histórico e os backups do plano guardam **35 dias ou menos**. A Política de Privacidade promete que os backups somem em até 35 dias. Se o plano guarda mais, ajuste o plano ou o texto.
-- [ ] **Respostas dos clientes por e-mail não chegam ao groomer ainda.** Quando o cliente responde um e-mail do Fino, a resposta não vai para o groomer. A recomendação é pôr o reply-to como o e-mail comercial do groomer. É uma mudança de comportamento fora desta correção, então ficou na fila. Até lá, o FAQ da landing diz isso com honestidade.
-- [ ] **Pergunta sua:** trocar de plano no portal do Stripe deve exigir aceitar os Termos de novo? **Recomendação: não** (o aceite já foi gravado ao escolher o primeiro plano, e os preços são os mesmos). Se responder "sim", vira tarefa de código.
+- [x] **Respostas dos clientes por e-mail:** resolvido em 2026-12-04 (reply-to = e-mail da empresa em Ajustes; sem e-mail, segue o de antes). O FAQ e a Privacidade foram atualizados, data `2026-12-04`. Texto antigo: Quando o cliente responde um e-mail do Fino, a resposta não vai para o groomer. A recomendação é pôr o reply-to como o e-mail comercial do groomer. É uma mudança de comportamento fora desta correção, então ficou na fila. Até lá, o FAQ da landing diz isso com honestidade.
+- [x] **Pergunta sua (decidido: não):** trocar de plano no portal do Stripe deve exigir aceitar os Termos de novo? **Recomendação: não** (o aceite já foi gravado ao escolher o primeiro plano, e os preços são os mesmos). Se responder "sim", vira tarefa de código.
 - [ ] **Traduções:** as frases novas foram traduzidas para os 19 idiomas, mas precisam de **revisão de falante nativo**, sobretudo as mais jurídicas (aviso de renovação, caixa de aceite, consentimento de SMS, contrato de serviço, descadastro).
 
 ### Perguntas para o advogado e o contador
@@ -392,9 +395,9 @@ O que o groomer ganhou (detalhes na spec `docs/superpowers/specs/2026-11-07-fino
 O que precisa de você:
 - [ ] **E-mail automático do boletim (opcional):** se quiser que o boletim vá sozinho por e-mail depois do fechamento, ligar em **Ajustes → Mensagens e e-mail → Relatório de banho e tosa**. Desligado (o padrão), o groomer manda pelo botão.
 - [ ] **Traduções (opcional):** as frases novas foram traduzidas para os 19 idiomas. Se quiser, peça a alguém nativo para revisar (sobretudo espanhol e português).
-- [ ] **Aceitar o Lighthouse abaixo da meta:** a meta era desempenho ≥97, e as medições deram 91–98 no `/book` e 95–97 no `/g` (tabela abaixo). A causa principal são as imagens grandes da empresa de teste, não a Onda 1. Responder "aceito" ou pedir a otimização das imagens agora.
+- [x] **Aceitar o Lighthouse abaixo da meta:** as imagens foram otimizadas em 2026-12-04 (logo 84 → 25 KB, van 66 → 42 KB, WebP). a meta era desempenho ≥97, e as medições deram 91–98 no `/book` e 95–97 no `/g` (tabela abaixo). A causa principal são as imagens grandes da empresa de teste, não a Onda 1. Responder "aceito" ou pedir a otimização das imagens agora.
 - [x] **Privacidade × rodapé "Agendado com Fino":** resolvido na revisão jurídica (ver "Correções jurídicas" abaixo): a Política de Privacidade agora descreve o rodapé. A dúvida sobre CAN-SPAM e GDPR art. 28(10) segue nas perguntas ao advogado (item 17).
-- [ ] **Boletim e observação da tosa:** a observação da tosa aparece no boletim do cliente. O formulário agora avisa embaixo do campo ("O cliente vê esta nota no relatório de banho e tosa."). Uma observação separada, só para o groomer, ficou para depois.
+- [x] **Boletim e observação da tosa:** a nota só para o groomer já existe: "Visit notes" em cada visita (o cliente não vê). a observação da tosa aparece no boletim do cliente. O formulário agora avisa embaixo do campo ("O cliente vê esta nota no relatório de banho e tosa."). Uma observação separada, só para o groomer, ficou para depois.
 
 Problemas antigos encontrados nos testes (já existiam antes da Onda 1, não foram mexidos). Estes cinco testes já falhavam no começo da branch (`614a5b8`), do mesmo jeito:
 - [x] (2026-11-30: era o ambiente de teste; passa) **Hoje no modo mapa, teste do pino da rota:** o teste `today-map.mjs` falha no passo em que o cartão da 2ª visita deveria destacar o pino 2 (`.route-pin-active`).

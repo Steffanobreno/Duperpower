@@ -2,6 +2,7 @@ import { logoUrl } from "./business-logo";
 import { safeReferralCode } from "./discounts";
 import { poweredByUrl } from "./powered-by";
 import "server-only";
+import { sql } from "./db";
 import nodemailer, { type Transporter } from "nodemailer";
 
 // Two ways to send, picked by what is set on the server:
@@ -19,6 +20,8 @@ export const emailConfigured = () => resendOn() || gmailOn();
 export const emailSender = () => (resendOn() ? process.env.EMAIL_FROM!.trim() : process.env.GMAIL_USER?.trim() ?? null);
 
 type Mail = {
+  /** Where the client's reply goes: the business's own email. */
+  replyTo?: string;
   to: string; subject: string; text: string; html: string; headers?: Record<string, string>;
   attachments?: { filename: string; content: Buffer | string; contentType: string }[];
 };
@@ -32,7 +35,7 @@ const resendBody = (fromName: string, m: Mail) => ({
   subject: m.subject,
   text: m.text,
   html: m.html,
-  ...(process.env.GMAIL_USER ? { reply_to: process.env.GMAIL_USER.trim() } : {}),
+  ...(m.replyTo ? { reply_to: m.replyTo } : process.env.GMAIL_USER ? { reply_to: process.env.GMAIL_USER.trim() } : {}),
   ...(m.headers ? { headers: m.headers } : {}),
   ...(m.attachments?.length
     ? { attachments: m.attachments.map((a) => ({ filename: a.filename, content: Buffer.from(a.content).toString("base64"), content_type: a.contentType })) }
@@ -65,6 +68,17 @@ function getTransport() {
     auth: { user: process.env.GMAIL_USER?.trim(), pass: process.env.GMAIL_APP_PASSWORD?.replace(/\s+/g, "") },
   });
   return transport;
+}
+
+/**
+ * The business's own email (Settings), so a client who replies writes to the groomer and not to
+ * the app's sending address. Null when it isn't set or doesn't look like an email.
+ */
+async function businessReplyTo(businessId: string | undefined) {
+  if (!businessId) return undefined;
+  const [b] = await sql<{ email: string | null }[]>`select email from businesses where id = ${businessId}`;
+  const email = b?.email?.trim();
+  return email && /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(email) ? email : undefined;
 }
 
 const escape = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
@@ -148,6 +162,7 @@ export async function sendEmail({
   const code = businessId ? await safeReferralCode(businessId) : null;
   const poweredBy = code ? poweredByUrl(code) : null;
   const mail: Mail = {
+    replyTo: await businessReplyTo(businessId),
     to, subject, text: poweredBy ? `${text}\n\n—\nOnline booking by Fino: ${poweredBy}` : text,
     html: emailHtml(text, fromName, details, businessId ? await logoUrl(businessId) : null, poweredBy),
     // Gmail and Apple Mail show the attached visit with an "Add to calendar" option.
@@ -173,9 +188,13 @@ export async function sendEmail({
  */
 export async function sendMany(
   fromName: string,
-  mails: { to: string; subject: string; text: string; html: string; headers?: Record<string, string> }[],
+  list: { to: string; subject: string; text: string; html: string; headers?: Record<string, string> }[],
+  /** Whose emails these are: replies go to its email. */
+  businessId?: string,
 ) {
   if (!emailConfigured()) throw new Error("Email is not set up (RESEND_API_KEY + EMAIL_FROM, or GMAIL_USER + GMAIL_APP_PASSWORD).");
+  const replyTo = await businessReplyTo(businessId);
+  const mails: Mail[] = list.map((m) => ({ ...m, replyTo }));
   if (resendOn()) {
     // Up to 100 per request; one failed request marks its whole group as failed.
     const out: (string | null)[] = [];

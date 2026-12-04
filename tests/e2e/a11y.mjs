@@ -20,6 +20,12 @@ const [card] = visit ? await db`update appointments set report_token = coalesce(
 // Fill the gap on a day a week ahead, in the business's time zone.
 const [{ fillDay }] = await db`select to_char((now() at time zone timezone)::date + 7, 'YYYY-MM-DD') as "fillDay"
   from businesses where booking_slug = 'woofers'`;
+// Enough clients for the Clients list to show its A–Z bar (it appears with 5+ letters in use).
+const [{ biz }] = await db`select id as biz from businesses where booking_slug = 'woofers'`;
+await db`delete from clients where business_id = ${biz} and last_name = 'Azbar'`;
+for (const [i, name] of ["Ava", "Ben", "Cal", "Dee", "Eli", "Fay"].entries()) {
+  await db`insert into clients (business_id, first_name, last_name, phone) values (${biz}, ${name}, 'Azbar', ${`+1650555070${i}`})`;
+}
 await db.end();
 
 const browser = await chromium.launch({
@@ -80,5 +86,10 @@ for (const width of [390, 1280]) {
 }
 
 await browser.close();
+{
+  const db2 = postgres(process.env.DATABASE_URL ?? "postgres://postgres@127.0.0.1:5433/woofers", { max: 1 });
+  await db2`delete from clients where business_id = ${biz} and last_name = 'Azbar'`;
+  await db2.end();
+}
 if (problems.length) throw new Error(`accessibility problems:\n${problems.join("\n")}`);
 console.log("a11y: all good (WCAG 2.2 AA, axe-core)");

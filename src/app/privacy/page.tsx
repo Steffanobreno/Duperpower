@@ -63,7 +63,7 @@ export default function PrivacyPage() {
         <li><b>Stripe</b> (billing): your name, email, business name and payment details.</li>
         <li><b>Google Drive</b> (the optional weekly backup): if you turn it on in Settings → Backups, a copy of your data is saved to your own Google Drive.</li>
       </ul>
-      <p>Texts to your clients are sent from your own phone, through its messaging app, and replies reach your phone; we don’t receive them. Emails to your clients go out from our sending address with your business’s name, so a client’s reply to one of them can reach our mailbox. If you subscribe to your calendar in Google or Apple Calendar, or turn on notifications, those services receive your visits or the notification text.</p>
+      <p>Texts to your clients are sent from your own phone, through its messaging app, and replies reach your phone; we don’t receive them. Emails to your clients go out from our sending address with your business’s name; a client’s reply goes to the business email set in the app, or, when none is set, can reach our mailbox. If you subscribe to your calendar in Google or Apple Calendar, or turn on notifications, those services receive your visits or the notification text.</p>
 
       <h2>International transfers</h2>
       <p>Most of our providers are based in the United States, so your information may be processed there and in other countries with different data protection laws. Where the law requires a safeguard for these transfers, we rely on one, such as standard contractual clauses.</p>
