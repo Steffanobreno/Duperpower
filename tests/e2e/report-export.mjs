@@ -61,6 +61,7 @@ const year = new Date().getFullYear();
 const from = `${year - 1}-12-01`;
 const to = `${year + 1}-01-31`;
 await page.goto(`${BASE}/reports`);
+await page.getByText("Pick dates").click();
 await page.locator('input[name="from"]').fill(from);
 await page.locator('input[name="to"]').fill(to);
 await page.getByRole("button", { name: "Show" }).click();
