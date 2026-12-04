@@ -47,10 +47,15 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH 
 const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
+/** The day's home (collected, tips) and its Revenue page (with the top clients), as one text. */
 const day = async (d) => {
-  await page.goto(`${BASE}/reports?from=${d}&to=${d}`);
-  await page.getByText("Top clients by spending").or(page.getByText("Collected").first()).first().waitFor();
-  return (await page.locator("main, body").first().innerText()).replace(/\s+/g, " ");
+  let all = "";
+  for (const path of ["/reports", "/reports/revenue"]) {
+    await page.goto(`${BASE}${path}?from=${d}&to=${d}`);
+    await page.getByText("Collected").first().waitFor();
+    all += (await page.locator("main, body").first().innerText()).replace(/\s+/g, " ");
+  }
+  return all;
 };
 try {
   await page.goto(`${BASE}/login`);

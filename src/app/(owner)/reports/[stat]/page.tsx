@@ -11,6 +11,8 @@ import {
 } from "@/lib/data/stats";
 import { pendingIn } from "@/lib/data/pending";
 import { goalFor } from "@/lib/data/goals";
+import { monthKpis } from "@/lib/data/kpis";
+import { KpiTiles } from "@/components/kpi-tiles";
 import { isFuture, reportPeriod } from "@/lib/report-period";
 import type { Group } from "@/lib/data/reports";
 import { dayLabel, dayRangeUtc, money, todayYmd } from "@/lib/format";
@@ -363,9 +365,10 @@ async function dogsPage(c: Ctx) {
 
 async function appointmentsPage(c: Ctx) {
   const { t } = c;
-  const [a, n] = await Promise.all([appointmentStats(c.staff, c.from, c.to), cardNumbers(c.staff, c.from, c.to)]);
+  const [a, n, kpis] = await Promise.all([appointmentStats(c.staff, c.from, c.to), cardNumbers(c.staff, c.from, c.to), monthKpis(c.staff, c.today)]);
   const pct = (x: number, of: number) => (of ? `${Math.round((x / of) * 100)}%` : "—");
   return (
+    <>
     <Big items={[
       { label: t("Booked"), value: String(a.booked) },
       { label: t("Finished"), value: String(a.finished) },
@@ -376,6 +379,11 @@ async function appointmentsPage(c: Ctx) {
       { label: t("Dogs groomed"), value: String(n.dogs) },
       { label: t("New clients"), value: String(n.newClients) },
     ]} />
+    {/* The month so far against the same days of last month, whatever period is picked above. */}
+    <Section title={t("This month so far")}>
+      <KpiTiles kpis={kpis} t={t} today={c.today} />
+    </Section>
+    </>
   );
 }
 
