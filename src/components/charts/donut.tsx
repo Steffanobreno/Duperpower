@@ -15,18 +15,18 @@ export function Donut({ slices, center, href, active, format, label }: {
   const r = 80;
   const c = 2 * Math.PI * r;
   const gap = slices.length > 1 ? 2 : 0;
-  let at = 0;
+  // Where each slice starts on the ring: the lengths of the slices before it.
+  const starts = slices.map((_, i) => slices.slice(0, i).reduce((n, x) => n + (x.value / total) * c, 0));
   const pct = (v: number) => (total ? Math.round((v / total) * 100) : 0);
   return (
     <figure className="space-y-4" aria-label={label}>
       <div className="relative mx-auto size-[220px]">
         <svg viewBox="0 0 220 220" className="size-full -rotate-90" role="group" aria-label={label}>
           <circle cx="110" cy="110" r={r} fill="none" strokeWidth="28" className="stroke-line" />
-          {slices.map((s) => {
+          {slices.map((s, i) => {
             const len = (s.value / total) * c;
             const dash = `${Math.max(len - gap, 0.5)} ${c}`;
-            const offset = -at;
-            at += len;
+            const offset = -starts[i];
             return (
               <Link key={s.key} href={href(s.key)} scroll={false} aria-label={`${s.label}, ${format(s.value)}, ${pct(s.value)}%`}>
                 <circle cx="110" cy="110" r={r} fill="none" strokeWidth="28" stroke={s.color}

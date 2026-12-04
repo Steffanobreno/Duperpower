@@ -274,10 +274,19 @@ export async function series(staff: StaffContext, unit: "week" | "month", n: num
   }
   const ends = starts.map((s, i) => i + 1 < starts.length ? addDaysYmd(starts[i + 1], -1)
     : unit === "week" ? addDaysYmd(s, 6) : addDaysYmd(new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7), 1)).toISOString().slice(0, 10), -1));
-  return Promise.all(starts.map(async (s, i) => {
-    const t = await totals(staff, s, ends[i]);
-    return { start: s, end: ends[i], collected: t.collected, expected: t.expected, expenses: t.expenses };
-  }));
+  // One query per measure for the whole span, grouped by week or month (not one per bar).
+  const r = range(staff, starts[0], ends.at(-1)!);
+  const bucket = (col: Frag) => sql`to_char(date_trunc(${unit}, ${col}), 'YYYY-MM-DD')`;
+  const [pay, vis, exp] = await Promise.all([
+    sql<{ b: string; v: number }[]>`select ${bucket(sql`p.day at time zone ${r.tz}`)} as b, sum(p.amount_cents + p.tip_cents)::int as v
+      from (${periodPayments(r)}) p group by 1`,
+    sql<{ b: string; v: number }[]>`select ${bucket(sql`v.start_at at time zone ${r.tz}`)} as b, sum(v.price)::int as v
+      from (${liveVisits(r)}) v group by 1`,
+    sql<{ b: string; v: number }[]>`select ${bucket(sql`day::timestamp`)} as b, sum(amount_cents)::int as v
+      from expenses where business_id = ${r.biz} and day between ${r.from} and ${r.to} group by 1`,
+  ]);
+  const at = (rows: { b: string; v: number }[], s: string) => rows.find((x) => x.b === s)?.v ?? 0;
+  return starts.map((s, i) => ({ start: s, end: ends[i], collected: at(pay, s), expected: at(vis, s), expenses: at(exp, s) }));
 }
 
 /** The online booking funnel: page opened → started filling it in → booked. */
