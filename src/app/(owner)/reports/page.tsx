@@ -28,7 +28,6 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
   const today = todayYmd(staff.timezone);
   const { from, to, period, group, rangeQuery } = reportPeriod(sp, today);
   const [pFrom, pTo] = previousRange(from, to);
-  const future = isFuture(from, today);
   // The goal ring follows the month the period sits in (only when it sits in one month).
   const month = from.slice(0, 7) === to.slice(0, 7) ? from.slice(0, 7) : null;
   const holdsToday = from <= today && today <= to;
@@ -43,6 +42,8 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
     month === today.slice(0, 7) ? workingDays(staff, today, monthEnd(month)) : Promise.resolve(null),
   ]);
   const q = `?${rangeQuery}`;
+  // A period still ahead leads with what's booked, unless money already came in (prepaid visits).
+  const future = isFuture(from, today) && now.collected === 0;
   const main = future ? now.expected : now.collected;
   const mainBefore = future ? before.expected : before.collected;
   const pct = goal && monthNow ? Math.min(Math.round((monthNow.collected / goal) * 100), 999) : 0;
