@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { headers } from "next/headers";
+import { inBackground } from "@/lib/background";
+import { countBookingView } from "@/lib/data/page-views";
 import { getPublicBusiness } from "@/lib/booking";
 import { bookingStructuredData } from "@/lib/local-business-ld";
 import { BookScreen } from "../book-screen";
@@ -29,6 +32,10 @@ export default async function BusinessBookPage({ params, searchParams }: PagePro
   // A malformed link must not fall back to the first business on the app.
   if (!SLUG.test(slug)) notFound();
   const b = await getPublicBusiness(slug);
+  if (b?.online_booking_enabled) {
+    const ua = (await headers()).get("user-agent");
+    await inBackground(() => countBookingView(b.id, ua));
+  }
   // The groomer as a local business for search and AI answers, while booking is open.
   const ld = b?.online_booking_enabled ? await bookingStructuredData(b.id, `${appUrl()}/book/${slug}`, appUrl()) : null;
   return (
