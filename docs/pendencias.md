@@ -211,9 +211,9 @@ Especificação: issue #10 no GitHub, dividida em #11, #12, #13 e #14. Três age
 - O jeito certo de rodar cada teste está no README (seção Run locally).
 
 Testes que falham também no código do `master`, sem esta mudança (falha do ambiente de teste ou antiga; não mexidos):
-- [ ] `calendar-pick.mjs`: "no dot for the day with Maria's visit".
-- [ ] `fill-gap.mjs`: "Lou (San Lorenzo) fits the gap and should not be marked".
-- [ ] `booking.mjs` e `confirmation.mjs` num banco de teste já usado: esperam "Turn automatic messages on" e uma navegação. Falham igual sem as mudanças de 2026-11-22; precisam de banco zerado.
+- [x] (2026-12-04: passa rodando isolado depois do slice) `calendar-pick.mjs`: "no dot for the day with Maria's visit".
+- [x] (2026-12-04: passa rodando isolado depois do slice) `fill-gap.mjs`: "Lou (San Lorenzo) fits the gap and should not be marked".
+- [x] (2026-12-04: passam em banco zerado, como o README explica) `booking.mjs` e `confirmation.mjs` num banco de teste já usado: esperam "Turn automatic messages on" e uma navegação. Falham igual sem as mudanças de 2026-11-22; precisam de banco zerado.
 
 ## ⭐ Roteiro do dono, passo a passo (faça na ordem, quando puder)
 
@@ -393,10 +393,10 @@ O que precisa de você:
 Problemas antigos encontrados nos testes (já existiam antes da Onda 1, não foram mexidos). Estes cinco testes já falhavam no começo da branch (`614a5b8`), do mesmo jeito:
 - [x] (2026-11-30: era o ambiente de teste; passa) **Hoje no modo mapa, teste do pino da rota:** o teste `today-map.mjs` falha no passo em que o cartão da 2ª visita deveria destacar o pino 2 (`.route-pin-active`).
 - [x] (2026-11-21: passa agora) **Agendamento abandonado:** `abandoned.mjs` não encontra "Abandoned step: Address" no cartão da cliente (ela aparece como "Contacted").
-- [ ] **Clientes por perto:** `nearby.mjs` espera a ⭐ logo depois da visita das 9–11 e recebe "⭐ 7:00 AM, ⭐ 11:00 AM".
+- [x] (2026-12-04: passa; o cliente do teste precisa ter um pet) **Clientes por perto:** `nearby.mjs` espera a ⭐ logo depois da visita das 9–11 e recebe "⭐ 7:00 AM, ⭐ 11:00 AM".
 - [x] (2026-11-30: era o ambiente de teste; passa) **Sem internet:** `offline.mjs` não chega ao /today no login pelo endereço alternativo (127.0.0.1:3099). Parece coisa do ambiente de teste.
-- [ ] **Equipe e backup:** `team-backup.mjs` falha em "Today defaults to your own route (1 stop)".
-- [ ] **Hoje no modo mapa, "Cancelado ou faltou":** essa seção fica por cima dos cartões das visitas. Precisa de ajuste de layout.
+- [x] (2026-12-04: o teste contava a lista, mas Hoje abre no mapa; agora usa ?view=list e passa) **Equipe e backup:** `team-backup.mjs` falha em "Today defaults to your own route (1 stop)".
+- [x] (2026-12-04: corrigido, fica abaixo dos cartões) **Hoje no modo mapa, "Cancelado ou faltou":** essa seção fica por cima dos cartões das visitas. Precisa de ajuste de layout.
 
 Lighthouse (celular, build de produção `npm run build && npm start`, 3 medições cada, em 2026-11-08):
 

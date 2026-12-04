@@ -70,10 +70,13 @@ if ((await page.getByRole("link", { name: /Maria Lopez/ }).count()) !== 1) fail(
 await shot("calendar-groomer");
 step("calendar: All shows 2, Jess shows 1");
 
-await page.goto(`${BASE}/today?date=${date}`);
+// The list view (Today opens as a map; its list counts the stops).
+await page.goto(`${BASE}/today?date=${date}&view=list`);
+await page.locator("ol > li").first().waitFor();
 if ((await page.locator("ol > li").count()) !== 1) fail("Today defaults to your own route (1 stop)");
 await page.getByRole("navigation", { name: "Groomer" }).getByRole("link", { name: "All" }).click();
 await page.waitForURL(/groomer=all/);
+await page.locator("ol > li").nth(1).waitFor();
 if ((await page.locator("ol > li").count()) !== 2) fail("All routes: 2 stops");
 step("Today: your route by default, All shows both");
 
