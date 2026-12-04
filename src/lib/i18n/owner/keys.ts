@@ -2020,5 +2020,11 @@ export const OWNER_KEYS: string[] = [
  "Last 15 days",
  "Next 15 days",
  "This month",
- "This year"
+ "This year",
+ "That month already has a copy of this expense.",
+ "{n} payment",
+ "{n} expense",
+ "{n} dog",
+ "{n} paid visit",
+ "incl. {amount} tips"
 ];

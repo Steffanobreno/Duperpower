@@ -2018,4 +2018,10 @@ export const vi: string[] = ["Lịch đặt bị bỏ dở",
 "15 ngày qua",
 "15 ngày tới",
 "Tháng này",
-"Năm nay"];
+"Năm nay",
+"Tháng đó đã có một bản sao của chi phí này.",
+"{n} khoản thanh toán",
+"{n} chi phí",
+"{n} chó",
+"{n} lượt hẹn đã thanh toán",
+"gồm {amount} tiền tip"];

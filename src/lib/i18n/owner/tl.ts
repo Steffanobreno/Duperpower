@@ -2018,4 +2018,10 @@ export const tl: string[] = ["Naiwang booking",
 "Huling 15 araw",
 "Susunod na 15 araw",
 "Ngayong buwan",
-"Ngayong taon"];
+"Ngayong taon",
+"May kopya na ng gastos na ito sa buwang iyon.",
+"{n} bayad",
+"{n} gastos",
+"{n} aso",
+"{n} bayad na pagbisita",
+"kasama ang {amount} na tip"];

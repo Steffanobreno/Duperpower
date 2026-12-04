@@ -44,7 +44,7 @@ export async function readReceipt(bytes: Uint8Array, type: string, categories: s
           text: `This is a receipt or invoice for a mobile dog grooming business. Read the total paid, the date, who was paid, and pick the category from: ${categories.join(", ")}.`,
         }],
       }],
-    });
+    }, { timeout: 60_000 });
     if (response.stop_reason === "refusal") return null;
     const text = response.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
     const r = JSON.parse(text) as { amount: number | null; day: string | null; payee: string | null; category: string | null };

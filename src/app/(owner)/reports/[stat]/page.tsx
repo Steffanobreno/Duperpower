@@ -77,6 +77,9 @@ export default async function StatPage({ params, searchParams }: PageProps<"/rep
 
 // ---------------------------------------------------------------- pieces
 
+/** "1 visit" / "3 visits". */
+const visits = (t: T, n: number) => (n === 1 ? t("{n} visit", { n }) : t("{n} visits", { n }));
+
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section aria-label={title} className="space-y-2">
@@ -144,8 +147,9 @@ async function donutBlock(c: Ctx, view: View, title: string) {
   const fmt = isDogs ? (n: number) => String(n) : (n: number) => money(n);
   const total = slices.reduce((n, s) => n + s.value, 0);
   const href = (key: string) => key === active ? `${c.base}?${c.rangeQuery}` : `${c.base}?${c.rangeQuery}&by=${view}&slice=${encodeURIComponent(key)}`;
-  const unit = (n: number) => view === "payment" ? t("{n} payments", { n }) : view === "expenses" ? t("{n} expenses", { n })
-    : view === "size" ? t("{n} dogs", { n }) : t("{n} visits", { n });
+  const unit = (n: number) => view === "payment" ? (n === 1 ? t("{n} payment", { n }) : t("{n} payments", { n }))
+    : view === "expenses" ? (n === 1 ? t("{n} expense", { n }) : t("{n} expenses", { n }))
+    : view === "size" ? (n === 1 ? t("{n} dog", { n }) : t("{n} dogs", { n })) : visits(t, n);
   const picked = active ? slices.find((s) => s.key === active) : undefined;
   const items = picked
     ? await sliceItems(c.staff, c.from, c.to, view, picked.key, slices.filter((s) => s.key !== "other").map((s) => s.key))
@@ -231,7 +235,7 @@ async function ticketPage(c: Ctx) {
   return (
     <>
       <Big items={[
-        { label: t("Average ticket"), value: money(s.avg), sub: t("{n} paid visits", { n: s.count }) },
+        { label: t("Average ticket"), value: money(s.avg), sub: s.count === 1 ? t("{n} paid visit", { n: 1 }) : t("{n} paid visits", { n: s.count }) },
         { label: t("Paid visits"), value: String(s.count) },
         { label: t("Lowest"), value: s.min ? money(s.min.value) : "—", href: s.min?.href, sub: s.min?.title },
         { label: t("Highest"), value: s.max ? money(s.max.value) : "—", href: s.max?.href, sub: s.max?.title },
@@ -297,7 +301,7 @@ async function clientsPage(c: Ctx) {
     <>
       {await donutBlock(c, "clients", msg("New, returning and loyal"))}
       <Section title={t("Top clients by spending")}>
-        {top.length ? <List rows={top.map((x) => ({ key: x.id, href: `/clients/${x.id}`, title: x.name, value: money(x.spent), sub: t("{n} visits", { n: x.visits }) }))} />
+        {top.length ? <List rows={top.map((x) => ({ key: x.id, href: `/clients/${x.id}`, title: x.name, value: money(x.spent), sub: visits(t, x.visits) }))} />
           : <Empty>{t("No payments in this period.")}</Empty>}
       </Section>
       <Section title={t("Clients who stopped coming")}>
@@ -339,7 +343,7 @@ async function regionsPage(c: Ctx) {
     <>
       {await donutBlock(c, "region", msg("By area"))}
       <Section title={t("Top ZIP codes")}>
-        {zips.length ? <List rows={zips.map((z) => ({ key: z.zip, title: z.zip, value: money(z.expected), sub: t("{n} visits", { n: z.visits }) }))} />
+        {zips.length ? <List rows={zips.map((z) => ({ key: z.zip, title: z.zip, value: money(z.expected), sub: visits(t, z.visits) }))} />
           : <Empty>{t("No visits with a ZIP code in this period.")}</Empty>}
         <p className="px-1 text-xs text-muted">
           {t("Areas come from Settings → Service areas.")} <Link href="/settings/areas" className="font-semibold text-brand">{t("Edit areas")}</Link>

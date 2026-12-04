@@ -2018,4 +2018,10 @@ export const fr: string[] = ["Réservation abandonnée",
 "15 derniers jours",
 "15 prochains jours",
 "Ce mois-ci",
-"Cette année"];
+"Cette année",
+"Ce mois a déjà une copie de cette dépense.",
+"{n} paiement",
+"{n} dépense",
+"{n} chien",
+"{n} visite payée",
+"dont {amount} de pourboires"];

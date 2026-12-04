@@ -2018,4 +2018,10 @@ export const id: string[] = ["Pemesanan yang ditinggalkan",
 "15 hari terakhir",
 "15 hari ke depan",
 "Bulan ini",
-"Tahun ini"];
+"Tahun ini",
+"Bulan itu sudah punya salinan pengeluaran ini.",
+"{n} pembayaran",
+"{n} pengeluaran",
+"{n} anjing",
+"{n} kunjungan dibayar",
+"termasuk tip {amount}"];

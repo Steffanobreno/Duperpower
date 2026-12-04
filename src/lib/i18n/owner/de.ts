@@ -2018,4 +2018,10 @@ export const de: string[] = ["Abgebrochene Buchung",
 "Letzte 15 Tage",
 "Nächste 15 Tage",
 "Diesen Monat",
-"Dieses Jahr"];
+"Dieses Jahr",
+"Dieser Monat hat schon eine Kopie dieser Ausgabe.",
+"{n} Zahlung",
+"{n} Ausgabe",
+"{n} Hund",
+"{n} bezahlter Termin",
+"inkl. {amount} Trinkgeld"];

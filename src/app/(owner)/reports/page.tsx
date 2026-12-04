@@ -68,21 +68,21 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
               )}
               <p className="mt-2 text-sm text-white/80">
                 {future ? t("{n} visits booked", { n: now.appts })
-                  : [now.tips ? `incl. ${money(now.tips)} tips` : null, t("expected {amount}", { amount: money(now.expected) })].filter(Boolean).join(" · ")}
+                  : [now.tips ? t("incl. {amount} tips", { amount: money(now.tips) }) : null, t("expected {amount}", { amount: money(now.expected) })].filter(Boolean).join(" · ")}
               </p>
             </div>
             {goal && monthNow ? (
               <Ring pct={pct} label={t("{pct}% of the {month} goal", { pct, month: monthName })} />
             ) : null}
           </div>
-          {goal && monthNow && (
+          {goal && monthNow ? (
             <p className="text-sm text-white/80">
               {monthNow.collected >= goal
                 ? t("{month} goal of {goal} reached", { month: monthName, goal: money(goal) })
                 : t("{left} to go for the {month} goal of {goal}", { left: money(goal - monthNow.collected), month: monthName, goal: money(goal) })}
               {daysLeft ? ` · ${t("{n} working days left", { n: daysLeft.length })}` : ""}
             </p>
-          )}
+          ) : null}
           {proj && holdsToday && (
             <p className="rounded-xl bg-white/10 px-3 py-2 text-sm">
               {t("On track to about {amount} this month", { amount: money(proj.total) })}
@@ -124,7 +124,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
           <StatCard label={t("Where from")} value={t("{n} online", { n: f.booked })} href={`/reports/sources${q}`}
             sub={t("{n} page views", { n: f.views })} />
           <StatCard label={t("Regions")} value={zips[0]?.zip ?? "—"} href={`/reports/regions${q}`}
-            sub={zips[0] ? t("{n} visits", { n: zips[0].visits }) : t("No visits")} />
+            sub={zips[0] ? zips[0].visits === 1 ? t("{n} visit", { n: 1 }) : t("{n} visits", { n: zips[0].visits }) : t("No visits")} />
           <StatCard label={t("Dogs groomed")} value={String(now.dogs)} href={`/reports/dogs${q}`} now={now.dogs} before={before.dogs} />
           <StatCard label={t("Appointments")} value={String(now.appts)} href={`/reports/appointments${q}`} now={now.appts} before={before.appts}
             sub={t("{pct}% no-show", { pct: now.noShowPct })} />

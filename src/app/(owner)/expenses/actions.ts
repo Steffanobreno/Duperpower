@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requirePermission } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { MAX_RECEIPT, receiptBytes, receiptType } from "@/lib/data/expenses";
-import { isYmd } from "@/lib/format";
+import { isRealYmd, parseMoney } from "@/lib/format";
 import { optionLabels } from "@/lib/data/options";
 import { readReceipt, type ReceiptFields } from "@/lib/receipt-reader";
 
@@ -16,10 +16,10 @@ export type FormState = { error?: string } | undefined;
  */
 export async function saveExpenseAction(id: string | null, _: FormState, form: FormData): Promise<FormState> {
   const staff = await requirePermission("reports");
-  const amount = Math.round(Number(String(form.get("amount") ?? "").replace(/[^\d.]/g, "")) * 100);
-  if (!Number.isFinite(amount) || amount <= 0 || amount > 100_000_000) return { error: "Type the amount." };
+  const amount = parseMoney(form.get("amount"));
+  if (amount === null || amount <= 0 || amount > 100_000_000) return { error: "Type the amount." };
   const day = String(form.get("day") ?? "");
-  if (!isYmd(day)) return { error: "Pick the day." };
+  if (!isRealYmd(day)) return { error: "Pick the day." };
   const category = String(form.get("category") ?? "").trim().slice(0, 60);
   if (!category) return { error: "Pick a category." };
   const payee = String(form.get("payee") ?? "").trim().slice(0, 80) || null;
@@ -41,7 +41,10 @@ export async function saveExpenseAction(id: string | null, _: FormState, form: F
         receipt = ${keep ? sql`receipt` : receipt}, receipt_type = ${keep ? sql`receipt_type` : type},
         repeat_monthly = case when series_id is null or series_id = id then ${repeat} else repeat_monthly end,
         series_id = case when ${repeat} and series_id is null then id else series_id end
-      where id = ${id} and business_id = ${staff.businessId} returning id`;
+      where id = ${id} and business_id = ${staff.businessId} returning id`
+      // A monthly copy moved onto a month that already has one.
+      .catch((err: { code?: string }) => { if (err.code === "23505") return "taken" as const; throw err; });
+    if (e === "taken") return { error: "That month already has a copy of this expense." };
     if (!e) return { error: "Expense not found." };
   } else {
     const [e] = await sql<{ id: string }[]>`

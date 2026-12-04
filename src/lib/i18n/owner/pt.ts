@@ -2018,4 +2018,10 @@ export const pt: string[] = ["Agendamento abandonado",
 "Últimos 15 dias",
 "Próximos 15 dias",
 "Este mês",
-"Este ano"];
+"Este ano",
+"Esse mês já tem uma cópia desta despesa.",
+"{n} pagamento",
+"{n} despesa",
+"{n} cão",
+"{n} visita paga",
+"inclui {amount} de gorjetas"];

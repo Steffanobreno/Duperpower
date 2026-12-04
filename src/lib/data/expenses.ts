@@ -44,23 +44,30 @@ export async function receiptOf(staff: StaffContext, id: string) {
 /**
  * Adds every monthly copy that's due: from the month after the first one up to this month (in
  * the business's time zone), on the same day of the month or the last day of shorter months, and
- * only once that day has come. The unique index on (series, month) means running it twice adds
- * nothing. Copies don't carry the receipt.
+ * only once that day has come. Each series remembers the last month it reached (repeat_through),
+ * so a copy the owner deleted or moved isn't added again. Copies don't carry the receipt.
  */
 export async function runRecurringExpenses() {
-  const rows = await sql`
+  const rows = await sql<{ id: string }[]>`
     with s as (
-      select e.*, (now() at time zone b.timezone)::date as today
+      select e.*, (now() at time zone b.timezone)::date as today,
+             coalesce(e.repeat_through, date_trunc('month', e.day)::date) as done
       from expenses e join businesses b on b.id = e.business_id
       where e.repeat_monthly and e.series_id = e.id),
     due as (
       select s.*, (m::date + least(extract(day from s.day)::int,
                      extract(day from (m + interval '1 month' - interval '1 day'))::int) - 1) as copy_day
-      from s, generate_series(date_trunc('month', s.day) + interval '1 month', date_trunc('month', s.today), interval '1 month') m)
-    insert into expenses (business_id, day, amount_cents, category, payee, note, series_id, created_by)
-    select business_id, copy_day, amount_cents, category, payee, note, id, created_by from due where copy_day <= today
-    on conflict do nothing
-    returning id`;
+      from s, generate_series(s.done + interval '1 month', date_trunc('month', s.today), interval '1 month') m),
+    added as (
+      insert into expenses (business_id, day, amount_cents, category, payee, note, series_id, created_by)
+      select business_id, copy_day, amount_cents, category, payee, note, id, created_by from due where copy_day <= today
+      on conflict do nothing
+      returning id),
+    marked as (
+      update expenses e set repeat_through = d.last
+      from (select id, max(date_trunc('month', copy_day))::date as last from due where copy_day <= today group by id) d
+      where e.id = d.id)
+    select id from added`;
   return rows.length;
 }
 

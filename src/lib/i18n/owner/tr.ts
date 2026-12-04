@@ -2018,4 +2018,10 @@ export const tr: string[] = ["Yarım kalan randevu",
 "Son 15 gün",
 "Sonraki 15 gün",
 "Bu ay",
-"Bu yıl"];
+"Bu yıl",
+"Bu ayda bu giderin zaten bir kopyası var.",
+"{n} ödeme",
+"{n} gider",
+"{n} köpek",
+"{n} ödenmiş randevu",
+"{amount} bahşiş dahil"];

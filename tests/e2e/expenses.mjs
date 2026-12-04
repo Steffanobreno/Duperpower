@@ -41,7 +41,8 @@ try {
 
   // 1. Fuel with a receipt photo.
   await page.goto(`${BASE}/expenses/new`);
-  await page.fill('input[name="amount"]', "45.20");
+  // Typed the Brazilian/European way: the comma is the decimal mark.
+  await page.fill('input[name="amount"]', "45,20");
   await page.selectOption('select[name="category"]', "Fuel");
   await page.fill('input[name="payee"]', "Shell");
   await page.locator('input[type="file"]').setInputFiles({ name: "receipt.png", mimeType: "image/png", buffer: PNG });
@@ -96,7 +97,14 @@ try {
     from generate_series(${first}::date - interval '30 days', date_trunc('month', ${today}::date), interval '1 month') m`)
     .map((r) => r.day).filter((d) => d <= today);
   if (copies.map((c) => c.day).join(",") !== expected.join(",")) fail(`monthly copies ${copies.map((c) => c.day)} ≠ ${expected}`);
-  step(`monthly insurance from ${first}: one copy a month (${copies.length}), on the last day of shorter months, none twice`);
+  // A month the owner skipped (deleted copy) doesn't come back.
+  const [skip] = await db`select id, day::text as day from expenses where business_id = ${biz} and category = 'Insurance' and series_id <> id order by day limit 1`;
+  if (skip) {
+    await db`delete from expenses where id = ${skip.id}`;
+    await fetch(`${BASE}/api/cron/messages`, { headers: { authorization: `Bearer ${process.env.CRON_SECRET}` } });
+    if ((await db`select 1 from expenses where business_id = ${biz} and category = 'Insurance' and day = ${skip.day}`).length) fail(`the deleted copy of ${skip.day} came back`);
+  }
+  step(`monthly insurance from ${first}: one copy a month (${copies.length}), on the last day of shorter months, none twice; a deleted month stays deleted`);
 
   // 4. Refused files.
   const before = (await db`select count(*)::int as n from expenses where business_id = ${biz}`)[0].n;

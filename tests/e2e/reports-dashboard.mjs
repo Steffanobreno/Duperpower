@@ -171,6 +171,28 @@ try {
   if (g !== 100000 || !/^\d+% of the .+ goal$/.test(ring)) fail(`goal ${g}, ring "${ring}"`);
   step(`a $1,000 goal for this month shows the ring ("${ring}")`);
 
+  // The projection counts today's unpaid visits as booked.
+  const bookedNow = async () => {
+    await go("/reports?period=month");
+    const line = await page.getByText(/ in \+ .* booked \+ /).first().innerText();
+    return cents(line.split("+")[1]);
+  };
+  const b0 = await bookedNow();
+  const [{ todayYmd }] = await db`select to_char(now() at time zone ${tz}, 'YYYY-MM-DD') as "todayYmd"`;
+  await visit({ first: "Eve", date: todayYmd, service: "Bath", price: 7700, size: "small", zip: null, source: "manual", status: "confirmed" });
+  const b1 = await bookedNow();
+  if (b1 - b0 !== 7700) fail(`today's unpaid $77 visit should add $77 to booked: ${b0} → ${b1}`);
+  step("the month projection counts today's unpaid visits as booked");
+
+  // Clearing the goal (0) leaves no stray "0" on the card.
+  await page.locator("summary", { hasText: /Change goal/ }).click();
+  await page.fill('input[name="goal"]', "0");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await page.locator("summary", { hasText: /Set a goal/ }).waitFor();
+  const stray = await page.locator("section").first().evaluate((s) => [...s.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim() === "0"));
+  if (stray) fail("a cleared goal should leave no stray 0 on the card");
+  step("clearing the goal (0) removes the ring and leaves no stray 0");
+
   // Booking page views: people count, robots don't.
   const views = async () => (await db`select coalesce(sum(views), 0)::int as n from booking_page_views
     where business_id = ${biz} and day = (now() at time zone ${tz})::date`)[0].n;
