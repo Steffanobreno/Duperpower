@@ -144,6 +144,13 @@ Design: `docs/superpowers/specs/2026-11-24-repetir-pagamento-pets-design.md`.
 - **E-mails:** quando o cliente responde um e-mail (recibo, lembrete, boletim, marketing), a resposta vai para o **e-mail da empresa em Ajustes**. Sem e-mail lá, continua como antes. O FAQ da landing e a Privacidade dizem isso (data da Privacidade e dos Termos: `2026-12-04`). Teste: `receipts.mjs`.
 - **Barra A–Z da lista de clientes:** letras de 24 px quando a tela cabe. Teste: `a11y.mjs`, que agora mostra a barra.
 - **Imagens mais leves:** o logo e a foto da van em WebP (84 → 25 KB e 66 → 42 KB). O agendamento e o boletim carregam mais rápido.
+- **Painel de relatórios novo (Finance & reports):**
+  - Início limpo: períodos (hoje, esta semana, semana passada, retrasada, 15 dias, próxima semana, próximos 15 dias, mês, 30 dias, ano), um cartão grande com o recebido, a comparação com o período anterior, a **meta do mês** (anel) e a **projeção do mês**, e uma grade de números.
+  - Cada número abre a sua página: faturamento (8 semanas, 12 meses, este ano × ano passado, e os detalhes antigos em "More details"), ticket médio (menor e maior valor), gorjetas (melhores clientes), formas de pagamento, serviços, clientes (novos, recorrentes, fiéis; quem parou de vir), de onde vêm (funil: abriram a página → começaram → agendaram), regiões e CEPs, cães (porte e raças), agendamentos (com os blocos "This month so far" que ficavam no início) e despesas e lucro.
+  - Gráficos de rosca clicáveis: tocar numa fatia lista o que está nela.
+  - Teste: `reports-dashboard.mjs`.
+- **Despesas** (menu → Expenses, ou "Add expense" nos relatórios): combustível, seguro, manutenção do veículo, materiais, telefone e software, outros (as categorias se mudam em Ajustes). Foto ou PDF da nota (até 2,5 MB), **repetição mensal** (o app cria a cópia de cada mês sozinho), lucro e margem nos relatórios, no PDF e no Excel. Teste: `expenses.mjs`.
+- **Ler recibo com IA (opcional):** o botão "Read receipt" só aparece se a chave `ANTHROPIC_API_KEY` estiver no Netlify (a mesma do assistente de ajuda). Ele preenche valor, dia, quem recebeu e categoria; **nada é salvo** até você tocar em "Save expense". Teste: `receipt-reader.mjs`.
 - [ ] Dizer **"pode publicar"**.
 - [ ] **Depois de publicar, para testar a velocidade (5 minutos):**
   1. Netlify → Site configuration → Environment variables → Add a variable: `DB_PREPARE` = `1`.
