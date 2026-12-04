@@ -11,6 +11,7 @@ export const OPTION_KINDS = {
   behavior: { title: msg("Behavior"), one: msg("behavior"), hint: msg("Quick behavior tags on the pet.") },
   vaccine: { title: msg("Vaccines"), one: msg("vaccine"), hint: msg("Suggested names when adding a vaccine.") },
   breed: { title: msg("Extra breeds"), one: msg("breed"), hint: msg("Breeds or mixes missing from the built-in list (300+ breeds).") },
+  expense_category: { title: msg("Expense categories"), one: msg("category"), hint: msg("The kinds of expenses you log: fuel, insurance, van repairs…") },
 } as const;
 export type OptionKind = keyof typeof OPTION_KINDS;
 export const isOptionKind = (k: unknown): k is OptionKind => typeof k === "string" && k in OPTION_KINDS;
@@ -22,6 +23,7 @@ const DEFAULTS: Record<OptionKind, string[]> = {
   behavior: ["Friendly", "Shy", "Nervous", "Fearful", "Noisy", "Biter"],
   vaccine: ["Rabies", "DHPP", "Bordetella", "Leptospirosis", "Canine influenza", "Lyme", "Distemper", "Parvovirus"],
   breed: [],
+  expense_category: ["Fuel", "Insurance", "Vehicle maintenance", "Supplies", "Phone & software", "Other"],
 };
 
 const DEFAULT_CODES = [
