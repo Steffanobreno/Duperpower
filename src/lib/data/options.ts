@@ -23,7 +23,7 @@ const DEFAULTS: Record<OptionKind, string[]> = {
   behavior: ["Friendly", "Shy", "Nervous", "Fearful", "Noisy", "Biter"],
   vaccine: ["Rabies", "DHPP", "Bordetella", "Leptospirosis", "Canine influenza", "Lyme", "Distemper", "Parvovirus"],
   breed: [],
-  expense_category: ["Fuel", "Insurance", "Vehicle maintenance", "Supplies", "Phone & software", "Other"],
+  expense_category: [msg("Fuel"), msg("Insurance"), msg("Vehicle maintenance"), msg("Supplies"), msg("Phone & software"), msg("Other")],
 };
 
 const DEFAULT_CODES = [

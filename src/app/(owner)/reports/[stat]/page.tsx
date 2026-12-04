@@ -1,5 +1,5 @@
 import { getOwnerI18n } from "@/lib/i18n/server";
-import type { T } from "@/lib/i18n";
+import { msg, type T } from "@/lib/i18n";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
@@ -29,17 +29,17 @@ type Ctx = {
 };
 
 const STATS: Record<string, { title: string; render: (c: Ctx) => Promise<ReactNode> }> = {
-  revenue: { title: "Revenue", render: revenuePage },
-  ticket: { title: "Average ticket", render: ticketPage },
-  tips: { title: "Tips", render: tipsPage },
-  payments: { title: "Payments", render: paymentsPage },
-  services: { title: "Services", render: (c) => donutPage(c, [["service", "By service"]]) },
-  clients: { title: "Clients", render: clientsPage },
-  sources: { title: "Where from", render: sourcesPage },
-  regions: { title: "Regions", render: regionsPage },
-  dogs: { title: "Dogs groomed", render: dogsPage },
-  appointments: { title: "Appointments", render: appointmentsPage },
-  expenses: { title: "Expenses & profit", render: expensesPage },
+  revenue: { title: msg("Revenue"), render: revenuePage },
+  ticket: { title: msg("Average ticket"), render: ticketPage },
+  tips: { title: msg("Tips"), render: tipsPage },
+  payments: { title: msg("Payments"), render: paymentsPage },
+  services: { title: msg("Services"), render: (c) => donutPage(c, [["service", msg("By service")]]) },
+  clients: { title: msg("Clients"), render: clientsPage },
+  sources: { title: msg("Where from"), render: sourcesPage },
+  regions: { title: msg("Regions"), render: regionsPage },
+  dogs: { title: msg("Dogs groomed"), render: dogsPage },
+  appointments: { title: msg("Appointments"), render: appointmentsPage },
+  expenses: { title: msg("Expenses & profit"), render: expensesPage },
 };
 
 export async function generateMetadata({ params }: PageProps<"/reports/[stat]">): Promise<Metadata> {
@@ -275,7 +275,7 @@ async function paymentsPage(c: Ctx) {
     .filter((v) => v.kind === "collect");
   return (
     <>
-      {await donutBlock(c, "payment", "By payment method")}
+      {await donutBlock(c, "payment", msg("By payment method"))}
       <Section title={t("Not paid yet")}>
         {pending.length ? (
           <List rows={pending.map((v) => ({
@@ -293,7 +293,7 @@ async function clientsPage(c: Ctx) {
   const [top, lost] = await Promise.all([topClients(c.staff, c.from, c.to), lostClients(c.staff)]);
   return (
     <>
-      {await donutBlock(c, "clients", "New, returning and loyal")}
+      {await donutBlock(c, "clients", msg("New, returning and loyal"))}
       <Section title={t("Top clients by spending")}>
         {top.length ? <List rows={top.map((x) => ({ key: x.id, href: `/clients/${x.id}`, title: x.name, value: money(x.spent), sub: t("{n} visits", { n: x.visits }) }))} />
           : <Empty>{t("No payments in this period.")}</Empty>}
@@ -324,8 +324,8 @@ async function sourcesPage(c: Ctx) {
         </ol>
         <p className="px-1 text-xs text-muted">{t("Page openings are counted from today on, one number per day, nothing about who.")}</p>
       </Section>
-      {await donutBlock(c, "booked", "Who booked")}
-      {await donutBlock(c, "found", "How they found you")}
+      {await donutBlock(c, "booked", msg("Who booked"))}
+      {await donutBlock(c, "found", msg("How they found you"))}
     </>
   );
 }
@@ -335,7 +335,7 @@ async function regionsPage(c: Ctx) {
   const zips = await topZips(c.staff, c.from, c.to);
   return (
     <>
-      {await donutBlock(c, "region", "By area")}
+      {await donutBlock(c, "region", msg("By area"))}
       <Section title={t("Top ZIP codes")}>
         {zips.length ? <List rows={zips.map((z) => ({ key: z.zip, title: z.zip, value: money(z.expected), sub: t("{n} visits", { n: z.visits }) }))} />
           : <Empty>{t("No visits with a ZIP code in this period.")}</Empty>}
@@ -352,7 +352,7 @@ async function dogsPage(c: Ctx) {
   const breeds = await topBreeds(c.staff, c.from, c.to);
   return (
     <>
-      {await donutBlock(c, "size", "By size")}
+      {await donutBlock(c, "size", msg("By size"))}
       <Section title={t("Top breeds")}>
         {breeds.length ? <List rows={breeds.map((b) => ({ key: b.breed, title: t(b.breed), value: String(b.dogs) }))} />
           : <Empty>{t("Nothing in this period.")}</Empty>}
@@ -390,7 +390,7 @@ async function expensesPage(c: Ctx) {
         { label: t("Profit"), value: money(n.profit) },
         { label: t("Margin"), value: n.margin === null ? "—" : `${n.margin}%` },
       ]} />
-      {await donutBlock(c, "expenses", "Expenses by category")}
+      {await donutBlock(c, "expenses", msg("Expenses by category"))}
       <Section title={t("Last 6 months")}>
         <div className="card px-4 py-4">
           <p className="mb-2 flex gap-4 text-xs text-muted">

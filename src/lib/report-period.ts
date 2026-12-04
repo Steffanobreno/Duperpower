@@ -1,3 +1,4 @@
+import { msg } from "./i18n";
 import { addDaysYmd, isYmd, weekdayOf } from "./format";
 import type { Group } from "./data/reports";
 
@@ -5,16 +6,16 @@ import type { Group } from "./data/reports";
 // page and its PDF/CSV export so both always cover the same days.
 
 export const PERIODS = [
-  { key: "today", label: "Today" },
-  { key: "week", label: "This week" },
-  { key: "last_week", label: "Last week" },
-  { key: "week_before", label: "Week before" },
-  { key: "last15", label: "Last 15 days" },
-  { key: "next_week", label: "Next week" },
-  { key: "next15", label: "Next 15 days" },
-  { key: "month", label: "This month" },
-  { key: "last30", label: "Last 30 days" },
-  { key: "year", label: "This year" },
+  { key: "today", label: msg("Today") },
+  { key: "week", label: msg("This week") },
+  { key: "last_week", label: msg("Last week") },
+  { key: "week_before", label: msg("Week before") },
+  { key: "last15", label: msg("Last 15 days") },
+  { key: "next_week", label: msg("Next week") },
+  { key: "next15", label: msg("Next 15 days") },
+  { key: "month", label: msg("This month") },
+  { key: "last30", label: msg("Last 30 days") },
+  { key: "year", label: msg("This year") },
 ] as const;
 
 /** First and last day (yyyy-MM-dd) of a preset period around `today`. */
