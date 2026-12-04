@@ -180,6 +180,10 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
   const tiles = (className?: string) => (
     <Suspense fallback={null}><Tiles kpis={kpis} t={t} today={today} className={className} /></Suspense>
   );
+  // Today opens on the visit that's next (the first one not done), not the day's first; with every
+  // visit done, on the last one. Other days open on their first visit.
+  const nextUp = stops.findIndex((s) => s.status !== "completed");
+  const startCard = date !== today ? 0 : nextUp === -1 ? Math.max(stops.length - 1, 0) : nextUp;
   const expected = stops.reduce((sum, s) => sum + s.total_cents, 0);
   const done = stops.filter((s) => s.status === "completed").length;
 
@@ -347,7 +351,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
         ) : view === "map" ? (
           <>
             <div className="-mx-4 -mb-24">
-              <DayMap stops={cards} path={road?.path} route={route} compact={monthOpen}
+              <DayMap stops={cards} path={road?.path} route={route} compact={monthOpen} start={startCard}
                 overlay={<Suspense fallback={<span />}><FillLink fill={fill} date={date} t={t} overlay /></Suspense>} />
             </div>
             {/* The map's -mb-24 lets the cards reach down; this keeps whatever comes below it (the tiles,

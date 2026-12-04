@@ -135,6 +135,7 @@ Design: `docs/superpowers/specs/2026-11-24-repetir-pagamento-pets-design.md`.
 ## ⏳ Pronto, esperando "pode publicar" (2026-12-04)
 - **Tela Hoje, modo mapa:** a lista "Cancelled or no-show" ficava 84 px por cima dos cartões das visitas. Agora fica embaixo. Teste: `today-map.mjs`, com uma visita cancelada no dia.
 - **Chave para deixar o banco mais rápido: `DB_PREPARE`.** Sem a variável, nada muda. Teste: `tests/db-config.test.mjs`.
+- **Hoje abre no atendimento da hora:** no dia de hoje, o mapa e os cartões abrem na primeira visita ainda não concluída. Exemplo: o cliente das 13h concluído às 15h, a tela abre no das 15h. Com tudo concluído, abre na última; nos outros dias, na primeira. Teste: `today-focus.mjs`.
 - [ ] Dizer **"pode publicar"**.
 - [ ] **Depois de publicar, para testar a velocidade (5 minutos):**
   1. Netlify → Site configuration → Environment variables → Add a variable: `DB_PREPARE` = `1`.
