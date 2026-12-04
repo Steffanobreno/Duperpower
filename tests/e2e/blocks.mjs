@@ -28,12 +28,19 @@ await page.fill('input[name="password"]', "correct horse battery");
 await page.click('button[type="submit"]');
 await page.waitForURL(/\/today/);
 
+// After a save the app tidies its history a moment later: let it settle before leaving the screen.
+const go = async (url) => {
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(300);
+  await page.goto(url);
+};
+
 // A Monday a few weeks out, so nothing else is booked.
 const d = new Date();
 d.setDate(d.getDate() + 21 + ((8 - d.getDay()) % 7));
 const day = d.toISOString().slice(0, 10);
 
-await page.goto(`${BASE}/calendar?view=day&date=${day}`);
+await go(`${BASE}/calendar?view=day&date=${day}`);
 await page.getByRole("button", { name: /12:00 PM: book or block/ }).click();
 await page.getByRole("dialog").getByRole("link", { name: "Block time" }).click();
 await page.waitForURL(/\/calendar\/block\?/);
@@ -41,7 +48,7 @@ if ((await page.locator('input[name="start"]').inputValue()) !== "12:00") fail("
 await page.fill('textarea[name="reason"]', "Lunch");
 await page.click('button[type="submit"]');
 await page.waitForURL((u) => u.pathname === "/today" && !u.search); // a finished task returns home
-await page.goto(`${BASE}/calendar?view=day&date=${day}`);
+await go(`${BASE}/calendar?view=day&date=${day}`);
 const block = page.getByRole("link", { name: /Lunch/ });
 await block.first().waitFor();
 if (!(await block.first().textContent()).includes("12:00 PM – 1:00 PM")) fail("block times wrong on the day view");
@@ -56,14 +63,14 @@ await page.waitForURL(/\/calendar\?date=/);
 await page.getByRole("link", { name: /12:00 PM – 1:30 PM/ }).waitFor();
 step("edit the block");
 
-await page.goto(`${BASE}/calendar?view=week&date=${day}`);
+await go(`${BASE}/calendar?view=week&date=${day}`);
 await page.getByRole("link", { name: "Lunch" }).first().waitFor({ timeout: 10000 }).catch(() => fail("block missing on the week view"));
-await page.goto(`${BASE}/calendar?view=agenda&date=${day}`);
+await go(`${BASE}/calendar?view=agenda&date=${day}`);
 await page.getByRole("link", { name: /Lunch.*12:00 PM – 1:30 PM/ }).waitFor();
 step("block on week and agenda views");
 
 // Booking over the block warns.
-await page.goto(`${BASE}/calendar?view=day&date=${day}`);
+await go(`${BASE}/calendar?view=day&date=${day}`);
 await page.getByRole("link", { name: /Lunch/ }).first().click();
 await page.getByRole("button", { name: "Remove this block" }).click();
 await page.waitForURL(/\/calendar\?date=/);
@@ -71,7 +78,7 @@ if ((await page.getByRole("link", { name: /Lunch/ }).count()) !== 0) fail("block
 step("remove one block");
 
 // Every week for 3 weeks, all day.
-await page.goto(`${BASE}/calendar/block?date=${day}&start=09:00`);
+await go(`${BASE}/calendar/block?date=${day}&start=09:00`);
 await page.check('input[name="all_day"]');
 await page.fill('textarea[name="reason"]', "Van service");
 await page.selectOption('select[name="repeat"]', "1");
@@ -79,21 +86,21 @@ const until = new Date(d.getTime() + 15 * 86_400_000).toISOString().slice(0, 10)
 await page.fill('input[name="until"]', until);
 await page.click('button[type="submit"]');
 await page.waitForURL((u) => u.pathname === "/today" && !u.search);
-await page.goto(`${BASE}/calendar?view=day&date=${day}`);
+await go(`${BASE}/calendar?view=day&date=${day}`);
 await page.getByRole("link", { name: /Van service.*All day/ }).waitFor();
 const next = new Date(d.getTime() + 7 * 86_400_000).toISOString().slice(0, 10);
 const last = new Date(d.getTime() + 14 * 86_400_000).toISOString().slice(0, 10);
-await page.goto(`${BASE}/calendar?view=day&date=${last}`);
+await go(`${BASE}/calendar?view=day&date=${last}`);
 await page.getByRole("link", { name: /Van service/ }).waitFor();
 step("weekly all-day block repeats until the chosen day");
 
-await page.goto(`${BASE}/calendar?view=day&date=${next}`);
+await go(`${BASE}/calendar?view=day&date=${next}`);
 await page.getByRole("link", { name: /Van service/ }).click();
 await page.getByRole("button", { name: "Remove this and the next repeats" }).click();
 await page.waitForURL(/\/calendar\?date=/);
-await page.goto(`${BASE}/calendar?view=day&date=${last}`);
+await go(`${BASE}/calendar?view=day&date=${last}`);
 if ((await page.getByRole("link", { name: /Van service/ }).count()) !== 0) fail("later repeats not removed");
-await page.goto(`${BASE}/calendar?view=day&date=${day}`);
+await go(`${BASE}/calendar?view=day&date=${day}`);
 // Wait for the day to show before counting (count() doesn't wait).
 await page.getByRole("link", { name: /Van service/ }).first().waitFor({ timeout: 10_000 }).catch(() => {});
 if ((await page.getByRole("link", { name: /Van service/ }).count()) !== 1) fail("earlier block should stay");
