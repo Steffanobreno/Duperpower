@@ -7,6 +7,11 @@ import type { Group } from "./data/reports";
 export const PERIODS = [
   { key: "today", label: "Today" },
   { key: "week", label: "This week" },
+  { key: "last_week", label: "Last week" },
+  { key: "week_before", label: "Week before" },
+  { key: "last15", label: "Last 15 days" },
+  { key: "next_week", label: "Next week" },
+  { key: "next15", label: "Next 15 days" },
   { key: "month", label: "This month" },
   { key: "last30", label: "Last 30 days" },
   { key: "year", label: "This year" },
@@ -16,11 +21,20 @@ export const PERIODS = [
 export function presetRange(key: string, today: string): [string, string] {
   const [y, m] = today.split("-").map(Number);
   const lastOfMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const monday = addDaysYmd(today, -((weekdayOf(today) + 6) % 7));
   switch (key) {
-    case "week": {
-      const monday = addDaysYmd(today, -((weekdayOf(today) + 6) % 7));
+    case "week":
       return [monday, addDaysYmd(monday, 6)];
-    }
+    case "last_week":
+      return [addDaysYmd(monday, -7), addDaysYmd(monday, -1)];
+    case "week_before":
+      return [addDaysYmd(monday, -14), addDaysYmd(monday, -8)];
+    case "last15":
+      return [addDaysYmd(today, -14), today];
+    case "next_week":
+      return [addDaysYmd(monday, 7), addDaysYmd(monday, 13)];
+    case "next15":
+      return [addDaysYmd(today, 1), addDaysYmd(today, 15)];
     case "month":
       return [`${today.slice(0, 7)}-01`, `${today.slice(0, 7)}-${String(lastOfMonth).padStart(2, "0")}`];
     case "last30":
@@ -34,6 +48,14 @@ export function presetRange(key: string, today: string): [string, string] {
 
 const utc = (d: string) => new Date(`${d}T12:00:00Z`);
 export const periodDays = (from: string, to: string) => Math.round((utc(to).getTime() - utc(from).getTime()) / 86_400_000) + 1;
+
+/** The period just before [from, to], of the same length (for the ▲▼ comparisons). */
+export function previousRange(from: string, to: string): [string, string] {
+  return [addDaysYmd(from, -periodDays(from, to)), addDaysYmd(from, -1)];
+}
+
+/** A period that starts after today: nothing collected yet, only what's booked. */
+export const isFuture = (from: string, today: string) => from > today;
 
 type Query = Record<string, string | string[] | undefined>;
 
