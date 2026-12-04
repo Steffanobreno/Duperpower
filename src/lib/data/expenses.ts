@@ -70,3 +70,9 @@ export function receiptBytes(dataUrl: string): Uint8Array | null {
   if (!m || m[1].length > MAX_RECEIPT * 1.4) return null;
   return new Uint8Array(Buffer.from(m[1], "base64"));
 }
+
+/** The expenses between two days (inclusive), oldest first: the report file lists them. */
+export function rangeExpenses(staff: StaffContext, from: string, to: string) {
+  return sql<Expense[]>`select ${COLS} from expenses
+    where business_id = ${staff.businessId} and day between ${from} and ${to} order by day, created_at`;
+}

@@ -1,6 +1,7 @@
 import { getStaff } from "@/lib/auth";
 import { report } from "@/lib/data/reports";
 import { reportDetails } from "@/lib/data/report-details";
+import { rangeExpenses } from "@/lib/data/expenses";
 import { todayYmd } from "@/lib/format";
 import { reportPeriod } from "@/lib/report-period";
 import { reportCsv, reportPdf } from "@/lib/report-export";
@@ -12,8 +13,8 @@ export async function GET(req: Request) {
   if (!staff.can.reports) return new Response("Not allowed", { status: 403 });
   const sp = Object.fromEntries(new URL(req.url).searchParams);
   const { from, to, group } = reportPeriod(sp, todayYmd(staff.timezone));
-  const [r, d] = await Promise.all([report(staff, from, to, group), reportDetails(staff, from, to)]);
-  const file = { business: staff.businessName, from, to, group, r, d };
+  const [r, d, x] = await Promise.all([report(staff, from, to, group), reportDetails(staff, from, to), rangeExpenses(staff, from, to)]);
+  const file = { business: staff.businessName, from, to, group, r, d, x };
   const name = `report-${from}-to-${to}`;
   if (sp.format === "csv") {
     return new Response(reportCsv(file), {
