@@ -46,6 +46,7 @@ try {
   await page.fill('input[name="payee"]', "Shell");
   await page.locator('input[type="file"]').setInputFiles({ name: "receipt.png", mimeType: "image/png", buffer: PNG });
   await page.getByText("Receipt attached").waitFor();
+  if (!process.env.ANTHROPIC_API_KEY && (await page.getByRole("button", { name: "Read receipt" }).count())) fail("no AI key: Read receipt should not show");
   await page.getByRole("button", { name: "Save expense" }).click();
   await page.waitForURL(new RegExp(`/expenses\\?month=${month}`));
   await page.getByText("Shell").waitFor();
