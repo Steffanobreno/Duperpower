@@ -1,6 +1,6 @@
-# Painel de relatórios (design)
+# Painel de relatórios, metas e despesas (design)
 
-Data: 2026-12-04. Abordagem A escolhida pelo dono na conversa. Projeto 1 de 2; o projeto 2 (clientes agrupados por região, filtro na agenda e mensagem em massa para dias vazios) vem depois, com um desenho próprio.
+Data: 2026-12-04. Abordagem A escolhida pelo dono para o painel. Para as despesas, também a A, com a leitura automática da foto (B) como opção. Projeto 1 de 2; o projeto 2 (clientes agrupados por região, filtro na agenda e mensagem em massa para dias vazios) vem depois, com um desenho próprio.
 
 ## Por quê
 O dono quer abrir Reports como o diretor financeiro de uma empresa de serviços e ver o quadro completo:
@@ -24,6 +24,9 @@ Referência visual: os painéis de finanças do Dribbble que ele mandou (Nixtio,
   - para trás: esta semana, semana passada, semana retrasada, últimos 15 dias;
   - para frente: próxima semana, próximos 15 dias;
   - os de hoje continuam: hoje, este mês, 30 dias, este ano e de/até.
+
+- **Metas, projeção, visão semanal e indicadores** de uma empresa séria de serviços.
+- **Despesas** (combustível, seguro, manutenção do carro, despesas gerais), para o painel mostrar **lucro** e **margem**.
 
 ## Fora do escopo
 - Agrupar clientes por região na tela Clientes, filtro na agenda e mensagem em massa (projeto 2).
@@ -111,7 +114,13 @@ Escolhas minhas, para o dono conferir:
 ## Traduções
 Todas as frases novas do dono vão para os 19 idiomas (`node scripts/owner-keys.mjs` + os arquivos de idioma), e `tests/i18n-check.mjs` precisa passar.
 
-## Testes
+## Testes (além dos de cada etapa)
+- **Despesas:** lançar com foto, editar, apagar; a fixa se repete no mês seguinte (rotina chamada no teste); o lucro bate com recebido − despesas.
+- **Meta:** definir a meta, ver o anel; a projeção com dados conhecidos dá o valor esperado.
+- **Funil:** abrir `/book/woofers` conta uma visualização; um robô não conta.
+- **Ler a foto:** testado com um servidor falso no lugar do Claude, como os e-mails do Resend.
+
+## Testes do painel
 - **Unitário:** as faixas de datas dos períodos novos (virada de mês e de ano, semana começando na segunda) e o período anterior.
 - **E2E novo `tests/e2e/reports-dashboard.mjs`:**
   - cria visitas e pagamentos conhecidos;
@@ -148,6 +157,70 @@ Estas decisões vieram das perguntas do revisor. O dono pode corrigir qualquer u
   - Um ZIP em duas áreas conta só na primeira, em ordem alfabética, para não contar duas vezes.
   - Sem nenhuma área criada, mostra os ZIPs mais pedidos.
 - **Comparação num período futuro:** Esperado contra o Esperado do período anterior de mesmo tamanho.
+
+## Metas e projeção
+- **Meta do mês** em dinheiro recebido. O dono define em Reports, num botão "Set goal" no cartão do topo. Fica guardada por mês (`business_goals`: business_id, month `yyyy-mm`, revenue_cents). Um mês sem meta própria usa a do mês anterior, até o dono mudar.
+- **Anel de progresso** no cartão do topo, em períodos que caem dentro de um mês só: "68% of goal · $3,800 to go · 9 working days left". Os dias úteis vêm do horário de trabalho e dos dias fechados que o app já tem.
+- **Projeção do mês** = recebido até hoje + esperado das visitas agendadas daqui até o fim do mês + estimativa para os dias úteis ainda vazios.
+  - A estimativa = média recebida por dia útil nas 4 semanas anteriores × dias úteis sem nenhuma visita.
+  - Aparece como "On track to ~$11,400". Ela some em períodos passados.
+- **Meta de lucro:** fora por enquanto. A meta é de faturamento, e o lucro aparece ao lado.
+
+## Visão semanal
+- Uma faixa "Last 8 weeks": 8 barras, uma por semana (de segunda a domingo), com o recebido e uma linha da meta semanal (meta do mês ÷ semanas do mês).
+- A semana atual fica destacada, e tocar numa semana abre aquele período.
+
+## Indicadores (cartões pequenos abaixo da rosca, 2 por linha)
+Cada um vem com a comparação com o período anterior.
+
+| Indicador | Conta |
+|---|---|
+| Ticket médio | recebido ÷ visitas concluídas |
+| Por hora | recebido ÷ horas agendadas das visitas concluídas |
+| Por dia de rota | recebido ÷ dias com pelo menos 1 visita concluída |
+| Ocupação | a de hoje (`kpis.ts`, occupancy) |
+| Voltam | % dos clientes do período que já têm uma próxima visita marcada |
+| No-show | % das visitas do período |
+| Clientes novos | o número de hoje |
+| Lucro e margem | recebido − despesas, e (recebido − despesas) ÷ recebido; aparece quando houver despesa no período |
+
+## Funil do agendamento online ("olhos")
+- **Viram a página:** contagem nova, só um número por dia por empresa (`booking_page_views`: business_id, day, views), sem cookie e sem dado pessoal. Conta uma vez por carregamento da página `/book/<slug>`, sem contar robôs (user-agent com "bot").
+- **Começaram:** os rascunhos que o app já guarda (`booking_drafts`).
+- **Agendaram:** visitas com `source = 'online'` criadas no período.
+- Aparece como uma barra de 3 degraus com as % entre eles: "120 viram → 34 começaram → 19 agendaram".
+
+## Mapa do dinheiro
+- A visão "Região" da rosca, mais uma lista "Top ZIP codes": ZIP, visitas, esperado e recebido, os 10 primeiros.
+- Um mapa com bolhas por ZIP fica para o projeto 2 (regiões), que vai usar o mesmo mapeamento.
+
+## Despesas (tela nova: Expenses)
+- **Onde fica:** no menu, perto de Reports, e com um atalho "Add expense" em Reports. Precisa da permissão `payments`, como Reports.
+- **Lançar:**
+  - campos: valor, data (hoje por padrão), categoria, quem recebeu (opcional, ex.: Shell, Geico) e nota;
+  - foto ou print da invoice (JPEG, PNG ou PDF, até 5 MB), guardado no banco como as fotos de pet;
+  - categorias fixas: Fuel, Insurance, Vehicle maintenance, Supplies, Phone & software, Other. O dono pode acrescentar outras em Settings → Client and pet options, na mesma lista onde já ficam as tags.
+- **Despesa fixa:** "Repeats every month" no lançamento. O app cria o lançamento do mês sozinho no mesmo dia (dia 31 vira o último dia de meses mais curtos), pela rotina diária que já existe (`/api/cron/…`). Parar a repetição não apaga os meses que já foram lançados.
+- **Lista:** por mês, com total por categoria no topo, cada lançamento com 📎 se tiver anexo; tocar abre para editar ou apagar.
+- **Ler a foto (opcional, B):**
+  - O botão "Read receipt" aparece só quando `ANTHROPIC_API_KEY` está configurada. Ele manda a imagem ao Claude e preenche valor, data, quem recebeu e categoria.
+  - O dono confere e salva: nada é salvo sozinho.
+  - Sem a chave, o botão não aparece. Cada leitura custa uma fração de centavo.
+- **No painel:**
+  - uma visão "Expenses" na rosca, por categoria;
+  - o lucro no cartão do topo, quando houver despesa;
+  - lucro e margem nos indicadores.
+- **PDF e CSV de Reports:** ganham uma seção de despesas e o lucro.
+- **Tabela** `expenses`: id, business_id, day, amount_cents, category, payee, note, receipt (bytea), receipt_type, repeat_monthly (bool), series_id, created_by, created_at.
+
+## Ordem de construção
+1. **Períodos novos + painel:** cartão, rosca com as 7 visões, toque na fatia, barras por dia, últimos pagamentos.
+2. **Metas, projeção, visão semanal e indicadores.**
+3. **Despesas:** tela, despesa fixa e anexo; depois a visão "Expenses", o lucro e o PDF/CSV.
+4. **Funil e top ZIPs.**
+5. **Ler a foto com IA** (opcional).
+
+Cada etapa é testada e fica pronta para publicar sozinha. O dono publica quando quiser, de uma vez.
 
 ## Fica para quem constrói
 - Desenho exato dos arcos em SVG, espaçamento e tamanhos.
