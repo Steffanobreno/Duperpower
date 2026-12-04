@@ -136,6 +136,11 @@ Design: `docs/superpowers/specs/2026-11-24-repetir-pagamento-pets-design.md`.
 - **Tela Hoje, modo mapa:** a lista "Cancelled or no-show" ficava 84 px por cima dos cartões das visitas. Agora fica embaixo. Teste: `today-map.mjs`, com uma visita cancelada no dia.
 - **Chave para deixar o banco mais rápido: `DB_PREPARE`.** Sem a variável, nada muda. Teste: `tests/db-config.test.mjs`.
 - **Hoje abre no atendimento da hora:** no dia de hoje, o mapa e os cartões abrem na primeira visita ainda não concluída. Exemplo: o cliente das 13h concluído às 15h, a tela abre no das 15h. Com tudo concluído, abre na última; nos outros dias, na primeira. Teste: `today-focus.mjs`.
+- **Endereço do agendamento:**
+  - Quando você muda o endereço no perfil do cliente, as próximas visitas que ainda iam para a rua antiga, ou que não tinham endereço, passam para o novo. Isso vale também para as agendadas online.
+  - Visitas passadas, e visitas cujo endereço você trocou à mão para outro lugar, não mudam.
+  - Na visita, **"Change address"** muda o endereço só daquela visita.
+  - Teste: `visit-address.mjs`.
 - [ ] Dizer **"pode publicar"**.
 - [ ] **Depois de publicar, para testar a velocidade (5 minutos):**
   1. Netlify → Site configuration → Environment variables → Add a variable: `DB_PREPARE` = `1`.

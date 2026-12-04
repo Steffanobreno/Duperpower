@@ -1893,4 +1893,6 @@ export const de: string[] = ["Abgebrochene Buchung",
 "Du wirst benachrichtigt, wenn ein Kunde online bucht, bestätigt, storniert oder um einen anderen Termin bittet.",
 "Jeder Groomer hat eine eigene Farbe und Route in Heute. Wer den Termin übernimmt, wählst du bei der Buchung.",
 "Mit einem Login kann jemand die App auf dem eigenen Handy nutzen. Online-Anfragen kommen zu dir; du kannst sie jedem zuweisen.",
-"Richte dein Konto in wenigen Minuten ein"];
+"Richte dein Konto in wenigen Minuten ein",
+"Adresse ändern",
+"Nur dieser Termin ändert sich. Wenn der Kunde umzieht, bearbeite sein Profil: seine nächsten Termine ziehen mit."];

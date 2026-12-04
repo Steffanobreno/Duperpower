@@ -1893,4 +1893,6 @@ export const fr: string[] = ["Réservation abandonnée",
 "Vous êtes prévenu quand un client réserve en ligne, confirme, annule ou demande un autre horaire.",
 "Chaque toiletteur a sa couleur et son trajet dans Aujourd'hui. Vous choisissez qui fait chaque visite lors de la réservation.",
 "Un identifiant permet d'utiliser l'appli sur son propre téléphone. Les demandes en ligne arrivent chez vous ; vous pouvez les attribuer à n'importe qui.",
-"Configurez votre compte en quelques minutes"];
+"Configurez votre compte en quelques minutes",
+"Changer l'adresse",
+"Seule cette visite change. Quand le client déménage, modifiez son profil : ses prochaines visites suivent."];

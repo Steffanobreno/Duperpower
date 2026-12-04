@@ -1893,4 +1893,6 @@ export const es: string[] = ["Reserva abandonada",
 "Recibes un aviso cuando un cliente reserva en línea, confirma, cancela o pide otra hora.",
 "Cada peluquero tiene su propio color y ruta en Hoy. Eliges quién hace cada visita al reservar.",
 "Un acceso permite usar la app en el propio teléfono. Las solicitudes en línea te llegan a ti; puedes asignarlas a cualquiera.",
-"Configura tu cuenta en unos minutos"];
+"Configura tu cuenta en unos minutos",
+"Cambiar dirección",
+"Solo cambia esta visita. Cuando el cliente se mude, edita su perfil: sus próximas visitas lo siguen."];

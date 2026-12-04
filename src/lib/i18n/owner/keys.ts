@@ -1895,5 +1895,7 @@ export const OWNER_KEYS: string[] = [
  "You are notified when a client books online, confirms, cancels or asks for another time.",
  "Each groomer has their own color and route on Today. You choose who does each visit when booking.",
  "A login lets someone use the app on their own phone. Online requests come to you; you can assign them to anyone.",
- "Set up your account in a few minutes"
+ "Set up your account in a few minutes",
+ "Change address",
+ "Only this visit changes. When the client moves, edit their profile: their upcoming visits follow."
 ];

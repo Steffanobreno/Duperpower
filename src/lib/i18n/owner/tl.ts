@@ -1893,4 +1893,6 @@ export const tl: string[] = ["Naiwang booking",
 "Aabisuhan ka kapag nag-book online, nagkumpirma, nagkansela o humiling ng ibang oras ang kliyente.",
 "May sariling kulay at ruta ang bawat groomer sa Ngayon. Ikaw ang pipili kung sino ang gagawa ng bawat bisita sa pag-book.",
 "Sa login, magagamit ng isang tao ang app sa sarili niyang telepono. Sa iyo papunta ang mga online na request; maitatalaga mo ang mga ito kahit kanino.",
-"I-set up ang account mo sa loob ng ilang minuto"];
+"I-set up ang account mo sa loob ng ilang minuto",
+"Palitan ang address",
+"Itong bisita lang ang magbabago. Kapag lumipat ang kliyente, i-edit ang profile niya: susunod ang mga darating na bisita."];

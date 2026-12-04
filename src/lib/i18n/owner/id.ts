@@ -1893,4 +1893,6 @@ export const id: string[] = ["Pemesanan yang ditinggalkan",
 "Anda diberi tahu saat klien memesan online, mengonfirmasi, membatalkan, atau meminta waktu lain.",
 "Setiap groomer punya warna dan rute sendiri di Hari ini. Anda memilih siapa yang mengerjakan tiap kunjungan saat memesan.",
 "Login memungkinkan seseorang memakai aplikasi di ponselnya sendiri. Permintaan online masuk ke Anda; Anda bisa menugaskannya ke siapa saja.",
-"Atur akun Anda dalam beberapa menit"];
+"Atur akun Anda dalam beberapa menit",
+"Ubah alamat",
+"Hanya kunjungan ini yang berubah. Jika klien pindah, ubah profilnya: kunjungan berikutnya ikut berubah."];

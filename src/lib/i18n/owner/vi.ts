@@ -1893,4 +1893,6 @@ export const vi: string[] = ["Lịch đặt bị bỏ dở",
 "Bạn được báo khi khách đặt lịch trực tuyến, xác nhận, hủy hoặc xin giờ khác.",
 "Mỗi groomer có màu và lộ trình riêng trong Hôm nay. Bạn chọn ai thực hiện từng lượt khi đặt lịch.",
 "Tài khoản đăng nhập cho phép ai đó dùng ứng dụng trên điện thoại của họ. Yêu cầu trực tuyến gửi đến bạn; bạn có thể giao cho bất kỳ ai.",
-"Thiết lập tài khoản của bạn trong vài phút"];
+"Thiết lập tài khoản của bạn trong vài phút",
+"Đổi địa chỉ",
+"Chỉ lượt hẹn này thay đổi. Khi khách chuyển nhà, hãy sửa hồ sơ của họ: các lượt hẹn sắp tới sẽ cập nhật theo."];

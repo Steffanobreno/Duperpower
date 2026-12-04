@@ -1893,4 +1893,6 @@ export const pt: string[] = ["Agendamento abandonado",
 "Você é avisado quando um cliente agenda online, confirma, cancela ou pede outro horário.",
 "Cada tosador tem sua própria cor e rota em Hoje. Você escolhe quem faz cada visita ao agendar.",
 "Um login permite usar o app no próprio celular. Os pedidos online chegam até você; você pode atribuí-los a qualquer pessoa.",
-"Configure sua conta em poucos minutos"];
+"Configure sua conta em poucos minutos",
+"Mudar endereço",
+"Só esta visita muda. Quando o cliente se mudar, edite o perfil dele: as próximas visitas acompanham."];

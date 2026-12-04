@@ -1893,4 +1893,6 @@ export const tr: string[] = ["Yarım kalan randevu",
 "Bir müşteri online randevu aldığında, onayladığında, iptal ettiğinde veya başka bir saat istediğinde bildirim alırsınız.",
 "Her bakımcının Bugün'de kendi rengi ve rotası vardır. Randevu alırken her ziyareti kimin yapacağını seçersiniz.",
 "Giriş hesabı, birinin uygulamayı kendi telefonunda kullanmasını sağlar. Online talepler size gelir; dilediğinize atayabilirsiniz.",
-"Hesabınızı birkaç dakikada kurun"];
+"Hesabınızı birkaç dakikada kurun",
+"Adresi değiştir",
+"Yalnızca bu ziyaret değişir. Müşteri taşınınca profilini düzenleyin: sonraki ziyaretleri de değişir."];
