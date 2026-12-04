@@ -51,7 +51,37 @@ Referência visual: os painéis de finanças do Dribbble que ele mandou (Nixtio,
 - **Período no futuro** (próxima semana, próximos 15 dias): ainda não há dinheiro recebido. O cartão do topo mostra o **Esperado** com o rótulo "Booked". A rosca usa o esperado em todas as visões, e "Forma de pagamento" mostra "Nada recebido ainda".
 - **Comparação:** o mesmo número no período anterior de mesmo tamanho (a semana anterior, os 15 dias anteriores…), mostrado em %. Sem dado anterior, a comparação não aparece.
 
-## A tela, de cima para baixo
+## Estrutura aprovada pelo dono (2026-12-04): início limpo + uma página por estatística
+"Todos os dados da empresa na palma da mão, mas nada poluindo o dashboard. Clean e clicável, mudando de página para cada estatística."
+
+- **`/reports` (início) mostra só:**
+  - os chips de período;
+  - o cartão do topo: recebido, % contra o período anterior, anel da meta e projeção;
+  - uma **grade de cartões pequenos**, cada um com um número, um rótulo e uma setinha ▲▼ contra o período anterior;
+  - os botões PDF/Excel e "Add expense".
+
+  Nada de tabela nesta tela.
+- **Cada cartão abre a sua página `/reports/<estatística>`,** no mesmo período (`?period=` ou `?from&to`), com um gráfico, os comparativos e a lista:
+
+| Cartão | Página |
+|---|---|
+| Revenue | por dia/semana/mês; **comparativos**: esta semana × as 8 anteriores, este mês × os 12 anteriores, este ano × o ano passado (mês a mês); tabela de hoje "By day/week/month" |
+| Average ticket | ticket médio, **valor mais baixo e mais alto** (com a visita), distribuição por faixa de valor ($0–50, 50–100, …) |
+| Tips | total, % sobre o recebido, **melhores clientes em gorjeta** (total e média), gorjeta média por forma de pagamento |
+| Payments | a rosca por forma de pagamento + a lista de pagamentos; não pago (Unpaid) |
+| Services | a rosca por serviço, o ranking com o valor e a quantidade |
+| Clients | novos / voltaram / fiéis, **melhores clientes** (por valor), clientes que sumiram (sem visita há mais de 2× o intervalo deles) |
+| Where from | as roscas "Agendado por" e "Como conheceu", e o funil do site |
+| Regions | a rosca por Área e o top ZIPs |
+| Dogs | por tamanho, número de cachorros, por raça (top 10) |
+| Appointments | agendadas, concluídas, canceladas, no-show, ocupação, % de clientes que já marcaram a próxima |
+| Expenses & profit | despesas por categoria, lucro, margem, mês a mês |
+
+- **As roscas e o "tocar na fatia"** descritos abaixo moram nessas páginas, não no início.
+- **Voltar:** a seta ← de cada página volta ao início com o mesmo período.
+- "This month so far" (os KPIs de hoje) passa a ser coberto pelos cartões e sai do início.
+
+## A tela (rascunho anterior, válido para as páginas de detalhe)
 
 ```
 [Reports]                                   [Payroll]
