@@ -132,7 +132,7 @@ Design: `docs/superpowers/specs/2026-11-24-repetir-pagamento-pets-design.md`.
 - [ ] **Netlify → Deploys:** confirmar que o deploy do PR #9 terminou **verde**.
 - [ ] Abrir Reports em 24/11: só os valores e as gorjetas das visitas daquele dia.
 
-## ⏳ Pronto, esperando "pode publicar" (2026-12-04)
+## 🆕 Publicado em 2026-12-05: painel de relatórios, despesas, ler recibo com IA e mais
 - **Tela Hoje, modo mapa:** a lista "Cancelled or no-show" ficava 84 px por cima dos cartões das visitas. Agora fica embaixo. Teste: `today-map.mjs`, com uma visita cancelada no dia.
 - **Chave para deixar o banco mais rápido: `DB_PREPARE`.** Sem a variável, nada muda. Teste: `tests/db-config.test.mjs`.
 - **Hoje abre no atendimento da hora:** no dia de hoje, o mapa e os cartões abrem na primeira visita ainda não concluída. Exemplo: o cliente das 13h concluído às 15h, a tela abre no das 15h. Com tudo concluído, abre na última; nos outros dias, na primeira. Teste: `today-focus.mjs`.
@@ -151,7 +151,12 @@ Design: `docs/superpowers/specs/2026-11-24-repetir-pagamento-pets-design.md`.
   - Teste: `reports-dashboard.mjs`.
 - **Despesas** (menu → Expenses, ou "Add expense" nos relatórios): combustível, seguro, manutenção do veículo, materiais, telefone e software, outros (as categorias se mudam em Ajustes). Foto ou PDF da nota (até 2,5 MB), **repetição mensal** (o app cria a cópia de cada mês sozinho), lucro e margem nos relatórios, no PDF e no Excel. Teste: `expenses.mjs`.
 - **Ler recibo com IA (opcional):** o botão "Read receipt" só aparece se a chave `ANTHROPIC_API_KEY` estiver no Netlify (a mesma do assistente de ajuda). Ele preenche valor, dia, quem recebeu e categoria; **nada é salvo** até você tocar em "Save expense". Teste: `receipt-reader.mjs`.
-- [ ] Dizer **"pode publicar"**.
+- **Últimos ajustes da revisão (2026-12-05):**
+  - As visitas à página de agendamento não contam quando é você (logado) olhando, nem quando o app só atualiza a tela.
+  - O período anterior segue os meses do calendário (ex.: novembro inteiro compara com outubro inteiro), e períodos personalizados vão até 5 anos.
+  - A meta da semana é a meta do mês proporcional a 7 dias.
+  - Uma categoria sua chamada "other" não se mistura mais com a fatia "Outros" do gráfico.
+  - A foto ou o PDF da nota abre em modo isolado (mais seguro).
 - [ ] **Depois de publicar, para testar a velocidade (5 minutos):**
   1. Netlify → Site configuration → Environment variables → Add a variable: `DB_PREPARE` = `1`.
   2. Deploys → Trigger deploy → Deploy site (15 créditos).
