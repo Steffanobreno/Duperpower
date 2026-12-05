@@ -4,7 +4,7 @@ import { sql } from "../db";
 import { addDaysYmd, dayRangeUtc } from "../format";
 import { msg } from "../i18n";
 import { methodLabel } from "../payment-methods";
-import { toSlices, type Slice } from "../slices";
+import { OTHER_KEY, toSlices, type Slice } from "../slices";
 import { LIVE } from "./reports";
 
 // The numbers behind the Reports dashboard and its pages. Same rules as report():
@@ -129,7 +129,7 @@ export type Item = { id: string; href: string; when: Date; title: string; sub: s
 export async function sliceItems(staff: StaffContext, from: string, to: string, view: View, key: string, otherKeys: string[] = []): Promise<Item[]> {
   const r = range(staff, from, to);
   // "Other" holds the slices that were folded in: the keys not shown on their own.
-  const inSlice = (expr: Frag) => key === "other" ? sql`not (${expr} = any(${otherKeys}))` : sql`${expr} = ${key}`;
+  const inSlice = (expr: Frag) => key === OTHER_KEY ? sql`not (${expr} = any(${otherKeys}))` : sql`${expr} = ${key}`;
   if (view === "payment") {
     const rows = await sql<{ id: string; appointment_id: string | null; day: Date; name: string; method: string; amount: number; tip: number }[]>`
       select p.id, p.appointment_id, p.day, trim(c.first_name || ' ' || c.last_name) as name, p.method,

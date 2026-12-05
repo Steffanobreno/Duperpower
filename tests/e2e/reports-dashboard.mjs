@@ -160,7 +160,8 @@ try {
   if (!/No paid visits in this period\./.test(await (go("/reports/ticket?from=2019-01-01&to=2019-01-01").then(text)))) fail("ticket should say there are no paid visits");
   step("an empty day opens the home and all 11 pages with empty states");
 
-  // Goal.
+  // Goal (start from none, so the ring only shows once the new goal is saved).
+  await db`delete from business_goals where business_id = ${biz} and month = ${month}`;
   await go("/reports?period=month");
   await page.locator("summary", { hasText: /Set a goal|Change goal/ }).click();
   await page.fill('input[name="goal"]', "1000");
@@ -201,7 +202,12 @@ try {
   await fetch(`${BASE}/book/woofers`, { headers: { "user-agent": "Googlebot/2.1 (+http://www.google.com/bot.html)" } }).then((r) => r.text());
   await new Promise((r) => setTimeout(r, 800));
   if ((await views()) !== v0 + 1) fail(`views ${v0} → ${await views()} (want +1)`);
-  step("booking page views: a phone counts, Googlebot doesn't");
+  // In-app refreshes (RSC requests) and the owner's own look (signed in) don't count.
+  await fetch(`${BASE}/book/woofers`, { headers: { "user-agent": "Mozilla/5.0 (iPhone)", rsc: "1", "sec-fetch-dest": "empty", "sec-fetch-mode": "cors" } }).then((r) => r.text());
+  await page.goto(`${BASE}/book/woofers`); await page.waitForLoadState("networkidle");
+  await new Promise((r) => setTimeout(r, 800));
+  if ((await views()) !== v0 + 1) fail(`refreshes and the owner's own look shouldn't count: ${v0} → ${await views()}`);
+  step("booking page views: a phone counts; Googlebot, in-app refreshes and the owner don't");
 
   if (errors.length) fail(`page errors: ${errors.join(" | ")}`);
   console.log("reports-dashboard: all good");

@@ -24,7 +24,7 @@ export default async function ExpensePage({ params }: PageProps<"/expenses/[id]"
   if (!e) notFound();
   // A monthly copy says which expense it repeats; the first one keeps the "Repeats" switch.
   const [first] = e.series_id && e.series_id !== e.id
-    ? await sql<{ day: string }[]>`select day::text as day from expenses where id = ${e.series_id}` : [];
+    ? await sql<{ day: string }[]>`select day::text as day from expenses where id = ${e.series_id} and business_id = ${staff.businessId}` : [];
   return (
     <>
       <PageHeader title={t("Expense")} back={`/expenses?month=${e.day.slice(0, 7)}`} />

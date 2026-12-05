@@ -9,6 +9,6 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   const r = await receiptOf(staff, (await params).id);
   if (!r) return new Response("Not found", { status: 404 });
   return new Response(new Uint8Array(r.data), {
-    headers: { "Content-Type": r.type, "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" },
+    headers: { "Content-Type": r.type, "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "sandbox", "Content-Disposition": "inline" },
   });
 }

@@ -18,6 +18,7 @@ import type { Group } from "@/lib/data/reports";
 import { dayLabel, dayRangeUtc, money, todayYmd } from "@/lib/format";
 import { Page, PageHeader } from "@/components/ui";
 import { Donut } from "@/components/charts/donut";
+import { OTHER_KEY } from "@/lib/slices";
 import { Bars } from "@/components/charts/bars";
 import { PeriodNav } from "../period-nav";
 import { ReportDetails } from "../details";
@@ -152,7 +153,7 @@ async function donutBlock(c: Ctx, view: View, title: string) {
     : view === "size" ? (n === 1 ? t("{n} dog", { n }) : t("{n} dogs", { n })) : visits(t, n);
   const picked = active ? slices.find((s) => s.key === active) : undefined;
   const items = picked
-    ? await sliceItems(c.staff, c.from, c.to, view, picked.key, slices.filter((s) => s.key !== "other").map((s) => s.key))
+    ? await sliceItems(c.staff, c.from, c.to, view, picked.key, slices.filter((s) => s.key !== OTHER_KEY).map((s) => s.key))
     : [];
   return (
     <Section title={t(title)}>
@@ -191,7 +192,9 @@ async function revenuePage(c: Ctx) {
     series(c.staff, "month", 12, `${Number(c.today.slice(0, 4)) - 1}-12-31`),
     goalFor(c.staff, c.today.slice(0, 7)),
   ]);
-  const weekly = goal ? Math.round((goal * 12) / 52) : null;
+  // The month's goal spread over its weeks (days in the month ÷ 7).
+  const monthDays = new Date(Date.UTC(Number(c.today.slice(0, 4)), Number(c.today.slice(5, 7)), 0)).getUTCDate();
+  const weekly = goal ? Math.round((goal * 7) / monthDays) : null;
   const yearTotal = (s: typeof thisYear) => s.reduce((n, x) => n + x.collected, 0);
   return (
     <>

@@ -1,5 +1,5 @@
 import { msg } from "./i18n";
-import { addDaysYmd, isYmd, weekdayOf } from "./format";
+import { addDaysYmd, isRealYmd, weekdayOf } from "./format";
 import type { Group } from "./data/reports";
 
 // The Reports period, from the page's query (?period=… or ?from=…&to=…, and ?group=), shared by the
@@ -50,10 +50,30 @@ export function presetRange(key: string, today: string): [string, string] {
 const utc = (d: string) => new Date(`${d}T12:00:00Z`);
 export const periodDays = (from: string, to: string) => Math.round((utc(to).getTime() - utc(from).getTime()) / 86_400_000) + 1;
 
-/** The period just before [from, to], of the same length (for the ▲▼ comparisons). */
+const lastDay = (y: number, m: number) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+const ymd = (y: number, m: number, d: number) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+
+/**
+ * The period just before [from, to], for the ▲▼ comparisons: whole calendar months (this month,
+ * a quarter, a year) compare with the same number of months before; anything else with the days
+ * just before, of the same length.
+ */
 export function previousRange(from: string, to: string): [string, string] {
+  const [fy, fm, fd] = from.split("-").map(Number);
+  const [ty, tm, td] = to.split("-").map(Number);
+  if (fd === 1 && td === lastDay(ty, tm)) {
+    const months = (ty - fy) * 12 + (tm - fm) + 1;
+    const start = fy * 12 + (fm - 1) - months;
+    const end = fy * 12 + (fm - 1) - 1;
+    const [sy, sm] = [Math.floor(start / 12), (start % 12) + 1];
+    const [ey, em] = [Math.floor(end / 12), (end % 12) + 1];
+    return [ymd(sy, sm, 1), ymd(ey, em, lastDay(ey, em))];
+  }
   return [addDaysYmd(from, -periodDays(from, to)), addDaysYmd(from, -1)];
 }
+
+/** The longest period a typed range can cover (about 5 years), so a page never asks for millions of days. */
+export const MAX_DAYS = 1827;
 
 /** A period that starts after today: nothing collected yet, only what's booked. */
 export const isFuture = (from: string, today: string) => from > today;
@@ -62,9 +82,10 @@ type Query = Record<string, string | string[] | undefined>;
 
 /** The days, the preset (or "custom"), the grouping and the query that names them. */
 export function reportPeriod(sp: Query, today: string) {
-  const custom = isYmd(sp.from) && isYmd(sp.to) && (sp.from as string) <= (sp.to as string);
+  const custom = isRealYmd(sp.from) && isRealYmd(sp.to) && (sp.from as string) <= (sp.to as string);
   const period = custom ? "custom" : PERIODS.some((p) => p.key === sp.period) ? String(sp.period) : "month";
-  const [from, to] = custom ? [sp.from as string, sp.to as string] : presetRange(period, today);
+  const [start, to] = custom ? [sp.from as string, sp.to as string] : presetRange(period, today);
+  const from = periodDays(start, to) > MAX_DAYS ? addDaysYmd(to, -(MAX_DAYS - 1)) : start;
   const length = periodDays(from, to);
   const group: Group = sp.group === "day" || sp.group === "week" || sp.group === "month"
     ? sp.group : length <= 31 ? "day" : length <= 120 ? "week" : "month";

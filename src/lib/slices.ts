@@ -9,6 +9,9 @@ export const MUTED_COLOR = "#94a3b8";
 export type Slice = { key: string; label: string; value: number; count: number; color: string };
 type Row = { key: string; label: string; value: number; count: number; color?: string };
 
+/** The key of the folded "Other" slice; never a real key (a payment method can be "other"). */
+export const OTHER_KEY = "__other";
+
 export function toSlices(rows: Row[], opts: { max?: number; otherBelow?: number; otherLabel: string }): Slice[] {
   const max = opts.max ?? 6;
   const below = opts.otherBelow ?? 0.04;
@@ -20,11 +23,11 @@ export function toSlices(rows: Row[], opts: { max?: number; otherBelow?: number;
   let i = 0;
   const out: Slice[] = big.map((r) => ({
     ...r,
-    color: r.color ?? (r.key === "none" || r.key === "other" ? MUTED_COLOR : CHART_COLORS[i++ % CHART_COLORS.length]),
+    color: r.color ?? (r.key === "none" ? MUTED_COLOR : CHART_COLORS[i++ % CHART_COLORS.length]),
   }));
   if (small.length) {
     out.push({
-      key: "other", label: opts.otherLabel, color: MUTED_COLOR,
+      key: OTHER_KEY, label: opts.otherLabel, color: MUTED_COLOR,
       value: small.reduce((n, r) => n + r.value, 0), count: small.reduce((n, r) => n + r.count, 0),
     });
   }
