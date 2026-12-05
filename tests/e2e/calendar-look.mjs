@@ -32,6 +32,9 @@ await visit().getByText("Maria Lopez").waitFor();
 const firstHour = async () => (await page.locator('section[aria-label="Day schedule"] .card > button span').first().textContent()).trim();
 
 const save = async (fill) => {
+  // Let the screen before settle (the app may still be tidying its history) before leaving it.
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(300);
   await page.goto(`${BASE}/settings/calendar-view`);
   await fill();
   await page.getByRole("button", { name: "Save", exact: true }).click();

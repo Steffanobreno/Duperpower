@@ -13,6 +13,6 @@ export const LEGAL: {
   jurisdiction: "[FORO E LEI APLICÁVEL]",
   supportEmail: process.env.SUPPORT_EMAIL?.split(",")[0]?.trim() || "[E-MAIL DE SUPORTE]",
   /** The date of the current Terms and Privacy Policy ("Last updated"). */
-  termsVersion: "2026-11-08",
+  termsVersion: "2026-12-04",
   dpo: "[ENCARREGADO / DPO]",
 };

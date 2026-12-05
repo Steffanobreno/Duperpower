@@ -34,5 +34,6 @@ with wrong tries). A few need more:
 | variable | needed | what for |
 | --- | --- | --- |
 | `DATABASE_URL` | yes | Postgres (Supabase or Neon in production) |
+| `DB_PREPARE` | optional | `1` turns prepared statements on for Neon's pooled URL (one round trip per query instead of two); `0` turns them off everywhere. Unset: on for direct URLs, off for `-pooler` ones |
 | `GOOGLE_MAPS_API_KEY` | optional | address geocoding and the route map; restrict it to your domain |
 | `APP_URL` | later | links sent to clients |

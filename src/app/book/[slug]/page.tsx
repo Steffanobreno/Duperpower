@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { headers } from "next/headers";
+import { inBackground } from "@/lib/background";
+import { getStaff } from "@/lib/auth";
+import { countBookingView } from "@/lib/data/page-views";
 import { getPublicBusiness } from "@/lib/booking";
 import { bookingStructuredData } from "@/lib/local-business-ld";
 import { BookScreen } from "../book-screen";
@@ -29,6 +33,14 @@ export default async function BusinessBookPage({ params, searchParams }: PagePro
   // A malformed link must not fall back to the first business on the app.
   if (!SLUG.test(slug)) notFound();
   const b = await getPublicBusiness(slug);
+  if (b?.online_booking_enabled) {
+    // Only page loads are visits: not the app's own refreshes (a browser marks those
+    // "sec-fetch-dest: empty"; Next.js hides its own "rsc" header), nor the staff's own looks.
+    const h = await headers();
+    const ua = h.get("user-agent");
+    const dest = h.get("sec-fetch-dest");
+    if ((!dest || dest === "document") && !(await getStaff())) await inBackground(() => countBookingView(b.id, ua));
+  }
   // The groomer as a local business for search and AI answers, while booking is open.
   const ld = b?.online_booking_enabled ? await bookingStructuredData(b.id, `${appUrl()}/book/${slug}`, appUrl()) : null;
   return (

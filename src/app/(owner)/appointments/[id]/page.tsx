@@ -16,7 +16,8 @@ import { Button, Card, Notice, Page, PageHeader, statusLabel, Textarea } from "@
 import { Calendar, Card as Card2, Chat, Check, ChevronDown, ChevronRight, Clock, Close, Hourglass, Pencil, Phone, Pin, Plus, Van } from "@/components/icons";
 import { NEXT_STATUS } from "@/lib/appointment-status";
 import { ruleLabel, type RepeatRule } from "@/lib/repeat";
-import { assignGroomerAction, removePetFromVisitAction, setStatusAction, rescheduleAction, startCheckoutAction, updateNotesAction } from "../actions";
+import { assignGroomerAction, removePetFromVisitAction, setStatusAction, rescheduleAction, startCheckoutAction, updateNotesAction, updateVisitAddressAction } from "../actions";
+import { VisitAddress } from "./visit-address";
 import { listGroomers } from "@/lib/data/staff";
 import { alertText, vaccineAlerts } from "@/lib/data/vaccines";
 import { RescheduleForm } from "../reschedule-form";
@@ -367,6 +368,9 @@ export default async function AppointmentPage({ params, searchParams }: PageProp
               </AddressLink>
             ) : (
               <div className="flex items-center gap-3 px-4 py-3 text-muted"><Pin size={18} /> {" "}{t("No address on file")}</div>
+            )}
+            {appt.status !== "completed" && appt.status !== "cancelled" && (
+              <VisitAddress action={updateVisitAddressAction.bind(null, id)} address={appt.address_line} zip={appt.zip} />
             )}
             {closesOnlineBooking(appt) && (
               <div className="px-4 py-3">

@@ -35,8 +35,10 @@ export type DayStop = {
 // The smallest map: still room for a visit card and the "Route in Google Maps" button.
 const MIN_HEIGHT = 300;
 
-export function DayMap({ stops, path, route, compact = false, overlay }: {
+export function DayMap({ stops, path, route, compact = false, overlay, start = 0 }: {
   stops: DayStop[]; path?: [number, number][]; route?: string | null;
+  /** The card to open on (Today: the visit that's next, not the day's first). */
+  start?: number;
   /** Smaller, when the whole month is open above it. */
   compact?: boolean;
   /** A chip over the map's top-left corner (it takes no room above the map). */
@@ -48,7 +50,7 @@ export function DayMap({ stops, path, route, compact = false, overlay }: {
   const rail = useRef<HTMLDivElement>(null);
   const engine = useRef<MapEngine | null>(null);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState(() => Math.min(Math.max(start, 0), Math.max(stops.length - 1, 0)));
   const [height, setHeight] = useState<number | null>(null);
   const key = JSON.stringify(stops.map((s) => [s.id, s.lat, s.lng])) + (path?.length ?? 0);
 
@@ -113,6 +115,12 @@ export function DayMap({ stops, path, route, compact = false, overlay }: {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- redraw only when the stops or the path change
   }, [key]);
+
+  // Open on the starting card (without animation), before the rail's scroll starts tracking it.
+  useEffect(() => {
+    if (active > 0) show(active, false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on mount
+  }, []);
 
   // The card in the middle of the rail is the active visit: highlight and center its pin.
   useEffect(() => {

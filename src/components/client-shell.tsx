@@ -62,7 +62,7 @@ export function ClientShell({
               </>
             ) : hasBuiltInArtwork(brand?.name) ? (
               // eslint-disable-next-line @next/next/no-img-element -- small static logo
-              <img src="/logo-light.png" alt={brand?.name ?? ""} width={594} height={160} className="h-11 w-auto" />
+              <img src="/logo-light.webp" alt={brand?.name ?? ""} width={594} height={160} className="h-11 w-auto" />
             ) : (
               <>
                 <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white font-extrabold text-navy">
@@ -87,7 +87,7 @@ export function ClientShell({
         <div className="mx-auto max-w-lg space-y-4 px-5 py-8 text-sm">
           {hasBuiltInArtwork(brand?.name) && !brand?.logo ? (
             // eslint-disable-next-line @next/next/no-img-element -- small static logo
-            <img src="/logo-light.png" alt="" width={594} height={160} className="h-12 w-auto" />
+            <img src="/logo-light.webp" alt="" width={594} height={160} className="h-12 w-auto" />
           ) : (
             <p className="text-lg font-extrabold text-white">{brand?.name}</p>
           )}

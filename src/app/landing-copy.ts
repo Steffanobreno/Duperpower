@@ -88,7 +88,7 @@ const en = {
       { q: "Can I bring my clients from another app?", a: "Yes. Export your client list as a CSV file and import it in Settings. Clients are matched by phone number, so nothing is duplicated." },
       { q: "Does it work outside the US?", a: "Yes. Pick your country and the app follows it: currency, phone numbers, postal codes, kilometers or miles, kilos or pounds, and local holidays." },
       { q: "What if I have no signal in the van?", a: "The app keeps your day on the phone and shows the last saved copy. It updates as soon as the signal is back." },
-      { q: "How do texts go out?", a: "From your own iPhone number, through a one-time Shortcuts setup, so clients reply to you directly. Emails go out with your business's name from Fino's sending address; replies to them don't reach your own inbox yet." },
+      { q: "How do texts go out?", a: "From your own iPhone number, through a one-time Shortcuts setup, so clients reply to you directly. Emails go out with your business's name from Fino's sending address, and a client's reply goes to the business email in your Settings." },
       { q: "Can my team use it?", a: "Yes. Each groomer gets a color, their own route and, if you want, their own login, with you deciding what they can see and do." },
     ],
   },

@@ -7,10 +7,17 @@ import { bookedVisit } from "./_visit.mjs";
 import { readdirSync, readFileSync } from "node:fs";
 import { chromium } from "playwright";
 import { PDFDocument } from "pdf-lib";
+import postgres from "postgres";
 
 const BASE = process.argv[2] ?? "http://localhost:3000";
 const SHOTS = process.argv[3];
 const MAIL_DIR = process.env.MAIL_DIR;
+// The business's email (Settings): a client who replies to the receipt writes to it.
+if (process.env.DATABASE_URL) {
+  const db = postgres(process.env.DATABASE_URL);
+  await db`update businesses set email = 'hello@woofers.example' where booking_slug = 'woofers'`;
+  await db.end();
+}
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH ?? "/opt/pw-browsers/chromium-1194/chrome-linux/chrome",
 });
@@ -80,6 +87,7 @@ if (MAIL_DIR) {
   if (!/To: maria@example\.com/i.test(sent) || !sent.includes("application/pdf") || !sent.includes(`receipt-${number}.pdf`)) {
     fail("the receipt email is missing the client or the PDF");
   }
+  if (process.env.DATABASE_URL && !/^Reply-To: hello@woofers\.example/im.test(sent)) fail("a reply to the receipt should go to the business's email");
 }
 step(`finishing the order emailed receipt #${number} to Maria with the PDF attached`);
 

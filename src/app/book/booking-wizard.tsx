@@ -309,7 +309,7 @@ export function BookingWizard({
           {hasBuiltInArtwork(businessName) && (
             <div className="px-4 pt-4">
               {/* eslint-disable-next-line @next/next/no-img-element -- static photo */}
-              <img src="/van.jpg" alt={t("The Woofers Dog Spa grooming van")} width={900} height={507} className="mx-auto w-full max-w-sm" />
+              <img src="/van.webp" alt={t("The Woofers Dog Spa grooming van")} width={900} height={507} className="mx-auto w-full max-w-sm" />
             </div>
           )}
           <div className="p-5 pt-2 sm:p-7 sm:pt-2">
@@ -1135,7 +1135,7 @@ function Submitted({ when, accepted, pets, businessPhone, onAgain, artwork = fal
       {artwork && (
         <div className="px-4 pt-4" aria-hidden>
           {/* eslint-disable-next-line @next/next/no-img-element -- static photo */}
-          <img src="/van.jpg" alt="" width={900} height={507} className="mx-auto w-full max-w-sm" />
+          <img src="/van.webp" alt="" width={900} height={507} className="mx-auto w-full max-w-sm" />
         </div>
       )}
       <div className="p-6 sm:p-8">

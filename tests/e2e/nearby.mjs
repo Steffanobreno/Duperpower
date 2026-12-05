@@ -4,7 +4,8 @@
 // A new client in 94402 (≈2 miles away) sees "We're already in your area" with that day picked
 // first and green on the time right after the visit; the owner's booking form for a client in
 // 94402 lists that day with "after 11:00 AM".
-// Usage: NEAR_DATE=yyyy-mm-dd CLIENT_ID=<client in 94402> node tests/e2e/nearby.mjs [baseUrl]
+// CLIENT_ID must have a pet (the owner form only suggests nearby days then).
+// Usage: NEAR_DATE=yyyy-mm-dd CLIENT_ID=<client in 94402 with a pet> node tests/e2e/nearby.mjs [baseUrl]
 import { chromium } from "playwright";
 
 const BASE = process.argv[2] ?? "http://localhost:3000";

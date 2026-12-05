@@ -96,6 +96,7 @@ export async function updateClientAction(clientId: string, _: FormState, form: F
   const v = parsed.values;
   const geo = await locate(v, staff.region.country);
   try {
+    const [before] = await sql<{ address_line: string | null; city: string | null; state: string | null; zip: string | null }[]>`select address_line, city, state, zip from clients where id = ${clientId} and business_id = ${staff.businessId}`;
     const rows = await sql`
       update clients set first_name = ${v.first_name}, last_name = ${v.last_name}, phone = ${v.phone},
         email = ${v.email}, address_line = ${v.address_line}, city = ${v.city ?? geo?.city ?? null},
@@ -107,6 +108,23 @@ export async function updateClientAction(clientId: string, _: FormState, form: F
       returning id`;
     if (rows.length === 0) return { error: "Client not found." };
     await saveTags(clientId, v.tags);
+    // The client moved: upcoming visits still going to the old street (or to none) go to the new
+    // address. A visit whose address was changed by hand (somewhere else) keeps it.
+    const visitAddress = (c: { address_line: string | null; city: string | null; state: string | null }) =>
+      [c.address_line, c.city, c.state].filter(Boolean).join(", ") || null;
+    const oldAddress = before ? visitAddress(before) : null;
+    const newAddress = visitAddress({ address_line: v.address_line, city: v.city ?? geo?.city ?? null, state: v.state });
+    const newZip = v.zip ?? geo?.zip ?? null;
+    // Visits are matched on the old street (online bookings write the rest of the address their own way).
+    const oldStreet = (before?.address_line ?? "").replace(/\s/g, "").toLowerCase() || "#nostreet#";
+    if (before && (oldAddress !== newAddress || (before.zip ?? null) !== newZip)) {
+      await sql`update appointments set address_line = ${newAddress}, zip = ${newZip},
+          lat = ${geo?.lat ?? null}, lng = ${geo?.lng ?? null}, drive_minutes_from_prev = null, geocode_tried_at = null
+        where client_id = ${clientId} and business_id = ${staff.businessId}
+          and (coalesce(address_line, '') = ''
+               or left(lower(regexp_replace(address_line, '[[:space:]]', '', 'g')), length(${oldStreet})) = ${oldStreet})
+          and start_at > now() and status in ('requested', 'waitlist', 'unconfirmed', 'confirmed')`;
+    }
     // Upcoming visits booked without a ZIP take the new one, so online booking can measure the
     // drive around them again (a visit with no ZIP and no coordinates closes the times next to it).
     const zip = v.zip ?? geo?.zip ?? null;

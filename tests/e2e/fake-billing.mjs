@@ -112,7 +112,7 @@ step("the plan page shows both renewal notices; choosing without the Terms box i
 if (!(await choose(a, "Choose monthly")).includes("/billing/fake-checkout?interval=month")) fail(`monthly should open the fake checkout: ${a.url()}`);
 await a.getByText("Renews automatically every month for $29 until you cancel.", { exact: false }).waitFor(); // the test checkout shows it too
 const withBox = await db`select terms_version, ip, user_id is not null as has_user from terms_acceptances where business_id = ${aId} and context = 'checkout'`;
-if (withBox.length !== 1 || withBox[0].terms_version !== "2026-11-08" || !withBox[0].ip || !withBox[0].has_user) fail(`one checkout acceptance expected: ${JSON.stringify(withBox)}`);
+if (withBox.length !== 1 || withBox[0].terms_version !== "2026-12-04" || !withBox[0].ip || !withBox[0].has_user) fail(`one checkout acceptance expected: ${JSON.stringify(withBox)}`);
 step("with the box ticked it goes on and records one checkout acceptance; the test checkout shows the notice");
 await a.getByText(BANNER).waitFor();
 await a.getByText("Monthly", { exact: true }).waitFor();

@@ -2,7 +2,7 @@
 // and seeds by SQL: two finished visits today paid $100 and $50, one finished visit paid $70 on
 // the last day of last month at 23:30 Los Angeles time (already the 1st in UTC: not this month),
 // and one no-show today.
-// /reports shows Revenue $150.00 ("new": nothing last month), Average ticket $75.00 and
+// Reports → Appointments shows (This month so far) Revenue $150.00 ("new": nothing last month), Average ticket $75.00 and
 // No-shows and cancellations 1. Today (map mode) shows the 3 tiles with the visit cards still
 // above the tab bar. A groomer (no "reports") sees no tiles on Today and is sent away from /reports.
 // Usage: node tests/e2e/kpis.mjs [baseUrl]
@@ -93,7 +93,7 @@ const occupancy = `${Math.round((120 / (480 * days)) * 100)}%`;
 
 // 3. Reports: the month-to-date tiles, read by their names.
 // Signed in by the signup.
-await owner.goto(`${BASE}/reports`);
+await owner.goto(`${BASE}/reports/appointments`);
 const tile = (name) => owner.locator(`[role="group"][aria-label="${name}"]`);
 await tile("Revenue").waitFor();
 const text = async (name) => (await tile(name).innerText()).replace(/\s+/g, " ");

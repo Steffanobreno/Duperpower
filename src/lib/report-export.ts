@@ -2,6 +2,7 @@ import "server-only";
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import type { report } from "./data/reports";
 import type { reportDetails } from "./data/report-details";
+import type { Expense } from "./data/expenses";
 import { money } from "./format";
 import { methodLabel } from "./payment-methods";
 
@@ -17,6 +18,8 @@ export type ReportFile = {
   group: "day" | "week" | "month";
   r: Awaited<ReturnType<typeof report>>;
   d: Awaited<ReturnType<typeof reportDetails>>;
+  /** The period's expenses (fuel, insurance…): profit = collected (with tips) − these. */
+  x: Expense[];
 };
 
 const STATUS: Record<string, string> = {
@@ -46,6 +49,7 @@ function tables(f: ReportFile, cell: (cents: number) => string): Table[] {
   const { r, d } = f;
   const avg = r.appts ? Math.round(r.expected / r.appts) : 0;
   const sum = <T,>(xs: T[], g: (x: T) => number) => xs.reduce((s, x) => s + g(x), 0);
+  const spent = sum(f.x, (e) => e.amount_cents);
   return [
     {
       title: "Summary",
@@ -54,6 +58,8 @@ function tables(f: ReportFile, cell: (cents: number) => string): Table[] {
         ["Collected (with tips)", cell(r.collected + r.tips)],
         ["Collected (without tips)", cell(r.collected)],
         ["Tips", cell(r.tips)],
+        ["Expenses", cell(spent)],
+        ["Profit (collected with tips - expenses)", cell(r.collected + r.tips - spent)],
         ["Payments received", String(r.paymentsCount)],
         ["Expected (services booked)", cell(r.expected)],
         ["Unpaid (finished, not checked out)", cell(r.unpaid)],
@@ -111,6 +117,12 @@ function tables(f: ReportFile, cell: (cents: number) => string): Table[] {
         cell(sum(d.payments, (p) => p.amount + p.tip))],
     },
     {
+      title: "Expenses",
+      head: ["Date", "Category", "Paid to", "Note", "Amount"],
+      rows: f.x.map((e) => [e.day, e.category, e.payee ?? "", e.note ?? "", cell(e.amount_cents)]),
+      foot: ["Total", "", "", "", cell(spent)],
+    },
+    {
       title: "Visits",
       head: ["Date", "Time", "Client", "City", "Pets", "Services", "Groomer", "Status", "Price", "Payment"],
       rows: d.visits.map((v) => [v.date, time12(v.time), v.client, v.city ?? "", v.pets, v.services, v.groomer,
@@ -159,6 +171,7 @@ const LAYOUT: Record<string, Layout> = {
   "By groomer": { widths: [0.3, 0.12, 0.12, 0.16, 0.16, 0.14], numeric: [1, 2, 3, 4, 5] },
   "By service": { widths: [0.62, 0.14, 0.24], numeric: [1, 2] },
   "Top clients by spending": { widths: [0.62, 0.14, 0.24], numeric: [1, 2] },
+  Expenses: { widths: [0.14, 0.22, 0.22, 0.28, 0.14], numeric: [4] },
   Payments: { widths: [0.13, 0.07, 0.17, 0.1, 0.09, 0.14, 0.1, 0.09, 0.11], numeric: [6, 7, 8], size: 7.5, landscape: true },
   Visits: { widths: [0.08, 0.07, 0.13, 0.09, 0.1, 0.24, 0.09, 0.08, 0.06, 0.06], numeric: [8], size: 7, landscape: true },
 };

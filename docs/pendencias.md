@@ -132,6 +132,37 @@ Design: `docs/superpowers/specs/2026-11-24-repetir-pagamento-pets-design.md`.
 - [ ] **Netlify → Deploys:** confirmar que o deploy do PR #9 terminou **verde**.
 - [ ] Abrir Reports em 24/11: só os valores e as gorjetas das visitas daquele dia.
 
+## 🆕 Publicado em 2026-12-05: painel de relatórios, despesas, ler recibo com IA e mais
+- **Tela Hoje, modo mapa:** a lista "Cancelled or no-show" ficava 84 px por cima dos cartões das visitas. Agora fica embaixo. Teste: `today-map.mjs`, com uma visita cancelada no dia.
+- **Chave para deixar o banco mais rápido: `DB_PREPARE`.** Sem a variável, nada muda. Teste: `tests/db-config.test.mjs`.
+- **Hoje abre no atendimento da hora:** no dia de hoje, o mapa e os cartões abrem na primeira visita ainda não concluída. Exemplo: o cliente das 13h concluído às 15h, a tela abre no das 15h. Com tudo concluído, abre na última; nos outros dias, na primeira. Teste: `today-focus.mjs`.
+- **Endereço do agendamento:**
+  - Quando você muda o endereço no perfil do cliente, as próximas visitas que ainda iam para a rua antiga, ou que não tinham endereço, passam para o novo. Isso vale também para as agendadas online.
+  - Visitas passadas, e visitas cujo endereço você trocou à mão para outro lugar, não mudam.
+  - Na visita, **"Change address"** muda o endereço só daquela visita.
+  - Teste: `visit-address.mjs`.
+- **E-mails:** quando o cliente responde um e-mail (recibo, lembrete, boletim, marketing), a resposta vai para o **e-mail da empresa em Ajustes**. Sem e-mail lá, continua como antes. O FAQ da landing e a Privacidade dizem isso (data da Privacidade e dos Termos: `2026-12-04`). Teste: `receipts.mjs`.
+- **Barra A–Z da lista de clientes:** letras de 24 px quando a tela cabe. Teste: `a11y.mjs`, que agora mostra a barra.
+- **Imagens mais leves:** o logo e a foto da van em WebP (84 → 25 KB e 66 → 42 KB). O agendamento e o boletim carregam mais rápido.
+- **Painel de relatórios novo (Finance & reports):**
+  - Início limpo: períodos (hoje, esta semana, semana passada, retrasada, 15 dias, próxima semana, próximos 15 dias, mês, 30 dias, ano), um cartão grande com o recebido, a comparação com o período anterior, a **meta do mês** (anel) e a **projeção do mês**, e uma grade de números.
+  - Cada número abre a sua página: faturamento (8 semanas, 12 meses, este ano × ano passado, e os detalhes antigos em "More details"), ticket médio (menor e maior valor), gorjetas (melhores clientes), formas de pagamento, serviços, clientes (novos, recorrentes, fiéis; quem parou de vir), de onde vêm (funil: abriram a página → começaram → agendaram), regiões e CEPs, cães (porte e raças), agendamentos (com os blocos "This month so far" que ficavam no início) e despesas e lucro.
+  - Gráficos de rosca clicáveis: tocar numa fatia lista o que está nela.
+  - Teste: `reports-dashboard.mjs`.
+- **Despesas** (menu → Expenses, ou "Add expense" nos relatórios): combustível, seguro, manutenção do veículo, materiais, telefone e software, outros (as categorias se mudam em Ajustes). Foto ou PDF da nota (até 2,5 MB), **repetição mensal** (o app cria a cópia de cada mês sozinho), lucro e margem nos relatórios, no PDF e no Excel. Teste: `expenses.mjs`.
+- **Ler recibo com IA (opcional):** o botão "Read receipt" só aparece se a chave `ANTHROPIC_API_KEY` estiver no Netlify (a mesma do assistente de ajuda). Ele preenche valor, dia, quem recebeu e categoria; **nada é salvo** até você tocar em "Save expense". Teste: `receipt-reader.mjs`.
+- **Últimos ajustes da revisão (2026-12-05):**
+  - As visitas à página de agendamento não contam quando é você (logado) olhando, nem quando o app só atualiza a tela.
+  - O período anterior segue os meses do calendário (ex.: novembro inteiro compara com outubro inteiro), e períodos personalizados vão até 5 anos.
+  - A meta da semana é a meta do mês proporcional a 7 dias.
+  - Uma categoria sua chamada "other" não se mistura mais com a fatia "Outros" do gráfico.
+  - A foto ou o PDF da nota abre em modo isolado (mais seguro).
+- [ ] **Depois de publicar, para testar a velocidade (5 minutos):**
+  1. Netlify → Site configuration → Environment variables → Add a variable: `DB_PREPARE` = `1`.
+  2. Deploys → Trigger deploy → Deploy site (15 créditos).
+  3. Use o app: Hoje, um cliente, uma visita. Deve abrir um pouco mais rápido.
+  4. Se algo der erro ("Something went wrong" ou telas que não carregam), apague a variável e faça outro deploy. Volta a ser como antes.
+
 ## 🆕 Publicado em 2026-12-03: visual novo (#14), volta para Hoje (opção C) e pente fino nos formulários
 - **Visual (#14), aprovado pelo dono:**
   - botões sólidos, sem degradê nem borda dourada;
@@ -201,9 +232,9 @@ Especificação: issue #10 no GitHub, dividida em #11, #12, #13 e #14. Três age
 - O jeito certo de rodar cada teste está no README (seção Run locally).
 
 Testes que falham também no código do `master`, sem esta mudança (falha do ambiente de teste ou antiga; não mexidos):
-- [ ] `calendar-pick.mjs`: "no dot for the day with Maria's visit".
-- [ ] `fill-gap.mjs`: "Lou (San Lorenzo) fits the gap and should not be marked".
-- [ ] `booking.mjs` e `confirmation.mjs` num banco de teste já usado: esperam "Turn automatic messages on" e uma navegação. Falham igual sem as mudanças de 2026-11-22; precisam de banco zerado.
+- [x] (2026-12-04: passa rodando isolado depois do slice) `calendar-pick.mjs`: "no dot for the day with Maria's visit".
+- [x] (2026-12-04: passa rodando isolado depois do slice) `fill-gap.mjs`: "Lou (San Lorenzo) fits the gap and should not be marked".
+- [x] (2026-12-04: passam em banco zerado, como o README explica) `booking.mjs` e `confirmation.mjs` num banco de teste já usado: esperam "Turn automatic messages on" e uma navegação. Falham igual sem as mudanças de 2026-11-22; precisam de banco zerado.
 
 ## ⭐ Roteiro do dono, passo a passo (faça na ordem, quando puder)
 
@@ -253,9 +284,9 @@ Testes que falham também no código do `master`, sem esta mudança (falha do am
 17. [ ] Traga os 10 primeiros groomers e peça depoimentos, com autorização.
 
 **Decisões que o Claude espera de você (sem pressa)**
-- [ ] **Respostas de e-mail:** as respostas dos clientes aos e-mails do groomer ainda vão para o e-mail do Fino. Recomendação: fazer as respostas irem para o e-mail da empresa do groomer.
-- [ ] **Barra A–Z da lista de clientes:** os botões são pequenos demais para o dedo e reprovam na checagem de acessibilidade. A correção é rápida.
-- [ ] **Troca de plano no portal do Stripe:** deve exigir aceitar os Termos de novo? Recomendação: não.
+- [x] **Respostas de e-mail:** feito (2026-12-04). As respostas vão para o e-mail da empresa em Ajustes.
+- [x] **Barra A–Z da lista de clientes:** feito (2026-12-04). As letras têm 24 px quando a tela cabe, e a checagem de acessibilidade agora testa a barra.
+- [x] **Troca de plano no portal do Stripe:** decidido **não** exigir aceitar os Termos de novo (a recomendação). Se mudar de ideia, vira tarefa.
 - [ ] **Visual novo do app e do site,** no estilo do MoeGo: áreas desenhadas no mapa, áreas por data e Ajustes em lista agrupada. Mande 2 ou 3 sites de referência e o que mais sente falta de informação.
 
 ## Configurações suas (sem código)
@@ -298,7 +329,7 @@ Tudo fica em um único arquivo, `src/lib/legal.ts`. Os marcadores aparecem nas p
 - [ ] `jurisdiction`: `"[FORO E LEI APLICÁVEL]"`, a lei aplicável e o foro ou arbitragem (e se haverá renúncia a ação coletiva).
 - [ ] `dpo`: `"[ENCARREGADO / DPO]"`, nome ou canal do encarregado de dados (só se o advogado disser que precisa).
 - [ ] `supportEmail`: vem da variável **`SUPPORT_EMAIL` no Netlify** (se tiver vários, vale o primeiro). Vazia, aparece `"[E-MAIL DE SUPORTE]"`.
-- [ ] `termsVersion`: hoje `"2026-11-08"`. **Mude a data sempre que alterar os Termos ou a Privacidade**: é ela que fica gravada em cada aceite.
+- [ ] `termsVersion`: hoje `"2026-12-04"`. **Mude a data sempre que alterar os Termos ou a Privacidade**: é ela que fica gravada em cada aceite.
 - [ ] **`SUPPORT_EMAIL` exige novo deploy.** `/terms` e `/privacy` são páginas estáticas, geradas no build: trocar a variável no Netlify não muda o que elas mostram até o próximo deploy.
 - [ ] Quando a empresa existir, também: ID fiscal (EIN ou CNPJ) em faturas e no Stripe; agente DMCA (se empresa nos EUA); prazos de retenção; rodapé do site "© 2026 [empresa]"; nome jurídico e endereço no rodapé dos e-mails do sistema; painel do Stripe (nome jurídico, descritor da fatura, URLs dos Termos e da Privacidade, e-mail de suporte, Portal configurado para cancelar no fim do período, Stripe Tax se usar); e contas de terceiros (Google Maps, Anthropic, Resend, Netlify, banco de dados) em nome da empresa, a mesma dos Termos.
 
@@ -309,8 +340,8 @@ Tudo fica em um único arquivo, `src/lib/legal.ts`. Os marcadores aparecem nas p
 
 ### Outras pendências que apareceram
 - [ ] **Backups do Neon:** confirmar que o histórico e os backups do plano guardam **35 dias ou menos**. A Política de Privacidade promete que os backups somem em até 35 dias. Se o plano guarda mais, ajuste o plano ou o texto.
-- [ ] **Respostas dos clientes por e-mail não chegam ao groomer ainda.** Quando o cliente responde um e-mail do Fino, a resposta não vai para o groomer. A recomendação é pôr o reply-to como o e-mail comercial do groomer. É uma mudança de comportamento fora desta correção, então ficou na fila. Até lá, o FAQ da landing diz isso com honestidade.
-- [ ] **Pergunta sua:** trocar de plano no portal do Stripe deve exigir aceitar os Termos de novo? **Recomendação: não** (o aceite já foi gravado ao escolher o primeiro plano, e os preços são os mesmos). Se responder "sim", vira tarefa de código.
+- [x] **Respostas dos clientes por e-mail:** resolvido em 2026-12-04 (reply-to = e-mail da empresa em Ajustes; sem e-mail, segue o de antes). O FAQ e a Privacidade foram atualizados, data `2026-12-04`. Texto antigo: Quando o cliente responde um e-mail do Fino, a resposta não vai para o groomer. A recomendação é pôr o reply-to como o e-mail comercial do groomer. É uma mudança de comportamento fora desta correção, então ficou na fila. Até lá, o FAQ da landing diz isso com honestidade.
+- [x] **Pergunta sua (decidido: não):** trocar de plano no portal do Stripe deve exigir aceitar os Termos de novo? **Recomendação: não** (o aceite já foi gravado ao escolher o primeiro plano, e os preços são os mesmos). Se responder "sim", vira tarefa de código.
 - [ ] **Traduções:** as frases novas foram traduzidas para os 19 idiomas, mas precisam de **revisão de falante nativo**, sobretudo as mais jurídicas (aviso de renovação, caixa de aceite, consentimento de SMS, contrato de serviço, descadastro).
 
 ### Perguntas para o advogado e o contador
@@ -376,17 +407,17 @@ O que o groomer ganhou (detalhes na spec `docs/superpowers/specs/2026-11-07-fino
 O que precisa de você:
 - [ ] **E-mail automático do boletim (opcional):** se quiser que o boletim vá sozinho por e-mail depois do fechamento, ligar em **Ajustes → Mensagens e e-mail → Relatório de banho e tosa**. Desligado (o padrão), o groomer manda pelo botão.
 - [ ] **Traduções (opcional):** as frases novas foram traduzidas para os 19 idiomas. Se quiser, peça a alguém nativo para revisar (sobretudo espanhol e português).
-- [ ] **Aceitar o Lighthouse abaixo da meta:** a meta era desempenho ≥97, e as medições deram 91–98 no `/book` e 95–97 no `/g` (tabela abaixo). A causa principal são as imagens grandes da empresa de teste, não a Onda 1. Responder "aceito" ou pedir a otimização das imagens agora.
+- [x] **Aceitar o Lighthouse abaixo da meta:** as imagens foram otimizadas em 2026-12-04 (logo 84 → 25 KB, van 66 → 42 KB, WebP). a meta era desempenho ≥97, e as medições deram 91–98 no `/book` e 95–97 no `/g` (tabela abaixo). A causa principal são as imagens grandes da empresa de teste, não a Onda 1. Responder "aceito" ou pedir a otimização das imagens agora.
 - [x] **Privacidade × rodapé "Agendado com Fino":** resolvido na revisão jurídica (ver "Correções jurídicas" abaixo): a Política de Privacidade agora descreve o rodapé. A dúvida sobre CAN-SPAM e GDPR art. 28(10) segue nas perguntas ao advogado (item 17).
-- [ ] **Boletim e observação da tosa:** a observação da tosa aparece no boletim do cliente. O formulário agora avisa embaixo do campo ("O cliente vê esta nota no relatório de banho e tosa."). Uma observação separada, só para o groomer, ficou para depois.
+- [x] **Boletim e observação da tosa:** a nota só para o groomer já existe: "Visit notes" em cada visita (o cliente não vê). a observação da tosa aparece no boletim do cliente. O formulário agora avisa embaixo do campo ("O cliente vê esta nota no relatório de banho e tosa."). Uma observação separada, só para o groomer, ficou para depois.
 
 Problemas antigos encontrados nos testes (já existiam antes da Onda 1, não foram mexidos). Estes cinco testes já falhavam no começo da branch (`614a5b8`), do mesmo jeito:
 - [x] (2026-11-30: era o ambiente de teste; passa) **Hoje no modo mapa, teste do pino da rota:** o teste `today-map.mjs` falha no passo em que o cartão da 2ª visita deveria destacar o pino 2 (`.route-pin-active`).
 - [x] (2026-11-21: passa agora) **Agendamento abandonado:** `abandoned.mjs` não encontra "Abandoned step: Address" no cartão da cliente (ela aparece como "Contacted").
-- [ ] **Clientes por perto:** `nearby.mjs` espera a ⭐ logo depois da visita das 9–11 e recebe "⭐ 7:00 AM, ⭐ 11:00 AM".
+- [x] (2026-12-04: passa; o cliente do teste precisa ter um pet) **Clientes por perto:** `nearby.mjs` espera a ⭐ logo depois da visita das 9–11 e recebe "⭐ 7:00 AM, ⭐ 11:00 AM".
 - [x] (2026-11-30: era o ambiente de teste; passa) **Sem internet:** `offline.mjs` não chega ao /today no login pelo endereço alternativo (127.0.0.1:3099). Parece coisa do ambiente de teste.
-- [ ] **Equipe e backup:** `team-backup.mjs` falha em "Today defaults to your own route (1 stop)".
-- [ ] **Hoje no modo mapa, "Cancelado ou faltou":** essa seção fica por cima dos cartões das visitas. Precisa de ajuste de layout.
+- [x] (2026-12-04: o teste contava a lista, mas Hoje abre no mapa; agora usa ?view=list e passa) **Equipe e backup:** `team-backup.mjs` falha em "Today defaults to your own route (1 stop)".
+- [x] (2026-12-04: corrigido, fica abaixo dos cartões) **Hoje no modo mapa, "Cancelado ou faltou":** essa seção fica por cima dos cartões das visitas. Precisa de ajuste de layout.
 
 Lighthouse (celular, build de produção `npm run build && npm start`, 3 medições cada, em 2026-11-08):
 

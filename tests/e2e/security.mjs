@@ -75,6 +75,7 @@ step("private areas: login required, exports and device links need their key, th
 // 4. An upload that isn't a picture is refused, whatever its name says (the phone can't read it;
 // the server checks the first bytes too, in lib/pet-photos.ts sniff()).
 await page.goto(`${BASE}/settings/business`);
+await page.waitForLoadState("networkidle"); // the picker reacts only once the page is ready
 await page.locator('input[type="file"]').setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: Buffer.from("<script>alert(1)</script>") });
 await page.getByText(/Use a PNG or JPEG picture|Could not read that picture/).waitFor();
 if (await page.locator('img[alt="Business logo"][src^="/logo/"]').count()) fail("a fake picture became the logo");

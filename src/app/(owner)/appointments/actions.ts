@@ -11,6 +11,7 @@ import { dropPetFromVisit } from "@/lib/data/visit-pets";
 import { notifyAppointment } from "@/lib/messaging";
 import { emailReceipt } from "@/lib/receipt-email";
 import { NEXT_STATUS } from "@/lib/appointment-status";
+import { geocode } from "@/lib/maps";
 import { bookedFromWaitlist } from "@/lib/data/waitlist";
 import { forPet, petPrices } from "@/lib/data/pet-prices";
 import { asGroomer, ownGroomer } from "@/lib/data/staff";
@@ -238,6 +239,19 @@ export async function updateNotesAction(appointmentId: string, form: FormData) {
   const notes = String(form.get("notes") ?? "").trim() || null;
   await sql`update appointments set notes = ${notes} where id = ${appointmentId} and business_id = ${staff.businessId}`;
   revalidatePath(`/appointments/${appointmentId}`);
+}
+
+/** Where this one visit happens (the client's profile keeps its own address). */
+export async function updateVisitAddressAction(appointmentId: string, form: FormData) {
+  const staff = await requireStaff();
+  const address = String(form.get("address_line") ?? "").trim().slice(0, 300) || null;
+  const zip = String(form.get("zip") ?? "").trim().slice(0, 10) || null;
+  const geo = address ? await geocode([address, zip].filter(Boolean).join(" "), staff.region.country) : null;
+  await sql`update appointments set address_line = ${address}, zip = ${zip ?? geo?.zip ?? null},
+      lat = ${geo?.lat ?? null}, lng = ${geo?.lng ?? null}, drive_minutes_from_prev = null, geocode_tried_at = null
+    where id = ${appointmentId} and business_id = ${staff.businessId}`;
+  revalidatePath(`/appointments/${appointmentId}`);
+  redirect(`/appointments/${appointmentId}?saved=1`, RedirectType.replace);
 }
 
 // ---------------------------------------------------------------- checkout

@@ -142,7 +142,7 @@ export async function sendCampaignBatch(campaignId: string, max = 8) {
         headers: { "List-Unsubscribe": `<${appUrl()}/api/unsubscribe/${r.token}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
       };
     });
-    const results = mails.length ? await sendMany(c.name, mails) : [];
+    const results = mails.length ? await sendMany(c.name, mails, c.business_id) : [];
     for (const [i, r] of batch.entries()) {
       const error = results[i];
       await sql`update campaign_recipients set status = ${error ? "failed" : "sent"}, error = ${error}, sent_at = ${error ? null : new Date()}
