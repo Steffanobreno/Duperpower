@@ -2024,4 +2024,9 @@ export const vi: string[] = ["Lịch đặt bị bỏ dở",
 "{n} chi phí",
 "{n} chó",
 "{n} lượt hẹn đã thanh toán",
-"gồm {amount} tiền tip"];
+"gồm {amount} tiền tip",
+"Không gửi được: {reason}",
+"Chưa gửi: {reason}",
+"Email gần đây",
+"Chưa có email nào.",
+"Gửi ngay các email đang chờ"];

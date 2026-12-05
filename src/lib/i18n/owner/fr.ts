@@ -2024,4 +2024,9 @@ export const fr: string[] = ["Réservation abandonnée",
 "{n} dépense",
 "{n} chien",
 "{n} visite payée",
-"dont {amount} de pourboires"];
+"dont {amount} de pourboires",
+"Non parti : {reason}",
+"Non envoyé : {reason}",
+"E-mails récents",
+"Pas encore d'e-mails.",
+"Envoyer maintenant les e-mails en attente"];

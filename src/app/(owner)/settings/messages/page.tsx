@@ -10,7 +10,7 @@ import { TestTextForm } from "./test-text";
 import { phoneLabel } from "@/lib/format";
 import { Button, Card, Field, Input, Notice, Page, PageHeader, Textarea } from "@/components/ui";
 import { CopyField } from "@/components/copy-field";
-import { newDeviceKeyAction, saveDeliveryAction, saveMessagingSettingsAction, saveTemplateAction, setAutoMessagesAction } from "../actions";
+import { newDeviceKeyAction, saveDeliveryAction, sendWaitingEmailsAction, saveMessagingSettingsAction, saveTemplateAction, setAutoMessagesAction } from "../actions";
 import { SimpleForm } from "../forms";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -58,6 +58,16 @@ export default async function MessagesSettingsPage() {
            send_sms, send_email
     from message_templates where business_id = ${staff.businessId}`,
   ]);
+  // The last emails, so the owner sees what went out and, for one that didn't, why.
+  const recent = await sql<{ id: string; to_email: string | null; subject: string | null; status: string; error: string | null; at: Date }[]>`
+    select id, to_email, subject, status, error, coalesce(sent_at, created_at) as at from messages
+    where business_id = ${staff.businessId} and channel = 'email' and direction = 'out'
+    order by created_at desc limit 10`;
+  const emailState = (m: { status: string; error: string | null }) =>
+    m.status === "sent" || m.status === "delivered" ? { label: tr("Sent"), kind: "text-success" }
+      : m.status === "queued" || m.status === "handed_off" ? { label: tr("Waiting"), kind: "text-warn" }
+      : m.status === "failed" ? { label: tr("Didn't go out: {reason}", { reason: m.error ?? "?" }), kind: "text-danger" }
+      : { label: tr("Not sent: {reason}", { reason: m.error ?? m.status }), kind: "text-muted" };
   templates.sort((x, y) => ORDER.indexOf(x.trigger) - ORDER.indexOf(y.trigger));
   const appUrl = (process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
   const outbox = `${appUrl}/api/device/outbox?key=${b.device_key}`;
@@ -124,6 +134,34 @@ export default async function MessagesSettingsPage() {
               <Input name="website_url" defaultValue={b.website_url ?? ""} placeholder="https://woofersdogspa.com" />
             </Field>
           </SimpleForm>
+        </Card>
+
+        <Card>
+          <section className="space-y-3" aria-labelledby="recent-emails">
+            <h2 id="recent-emails" className="font-bold">{tr("Recent emails")}</h2>
+            {recent.length === 0 ? <p className="text-sm text-muted">{tr("No emails yet.")}</p> : (
+              <ul className="divide-y divide-line text-sm">
+                {recent.map((m) => {
+                  const st = emailState(m);
+                  return (
+                    <li key={m.id} className="py-2">
+                      <div className="flex justify-between gap-2">
+                        <span className="min-w-0 truncate font-semibold">{m.subject ?? "—"}</span>
+                        <span className="shrink-0 text-xs text-muted">{m.at.toLocaleString(locale, { timeZone: staff.timezone, dateStyle: "short", timeStyle: "short" })}</span>
+                      </div>
+                      <div className="truncate text-xs text-muted">{m.to_email}</div>
+                      <div className={`break-words text-xs font-semibold ${st.kind}`}>{st.label}</div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            {recent.some((m) => m.status === "queued") && (
+              <form action={sendWaitingEmailsAction}>
+                <Button type="submit" kind="secondary" className="w-full">{tr("Send waiting emails now")}</Button>
+              </form>
+            )}
+          </section>
         </Card>
 
         <Card className="space-y-3">

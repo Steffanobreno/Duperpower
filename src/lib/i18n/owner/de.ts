@@ -2024,4 +2024,9 @@ export const de: string[] = ["Abgebrochene Buchung",
 "{n} Ausgabe",
 "{n} Hund",
 "{n} bezahlter Termin",
-"inkl. {amount} Trinkgeld"];
+"inkl. {amount} Trinkgeld",
+"Nicht rausgegangen: {reason}",
+"Nicht gesendet: {reason}",
+"Letzte E-Mails",
+"Noch keine E-Mails.",
+"Wartende E-Mails jetzt senden"];

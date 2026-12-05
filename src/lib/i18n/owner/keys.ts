@@ -2026,5 +2026,10 @@ export const OWNER_KEYS: string[] = [
  "{n} expense",
  "{n} dog",
  "{n} paid visit",
- "incl. {amount} tips"
+ "incl. {amount} tips",
+ "Didn't go out: {reason}",
+ "Not sent: {reason}",
+ "Recent emails",
+ "No emails yet.",
+ "Send waiting emails now"
 ];

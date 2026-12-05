@@ -2024,4 +2024,9 @@ export const pt: string[] = ["Agendamento abandonado",
 "{n} despesa",
 "{n} cão",
 "{n} visita paga",
-"inclui {amount} de gorjetas"];
+"inclui {amount} de gorjetas",
+"Não saiu: {reason}",
+"Não enviado: {reason}",
+"E-mails recentes",
+"Nenhum e-mail ainda.",
+"Enviar agora os e-mails em espera"];

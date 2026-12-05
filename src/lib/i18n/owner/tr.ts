@@ -2024,4 +2024,9 @@ export const tr: string[] = ["Yarım kalan randevu",
 "{n} gider",
 "{n} köpek",
 "{n} ödenmiş randevu",
-"{amount} bahşiş dahil"];
+"{amount} bahşiş dahil",
+"Gitmedi: {reason}",
+"Gönderilmedi: {reason}",
+"Son e-postalar",
+"Henüz e-posta yok.",
+"Bekleyen e-postaları şimdi gönder"];

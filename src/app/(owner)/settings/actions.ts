@@ -6,6 +6,7 @@ import { requirePermission } from "@/lib/auth";
 import { isUniqueViolation, sql } from "@/lib/db";
 import { normalizePhone, parseMoney, SIZES } from "@/lib/format";
 import { sendEmail } from "@/lib/email";
+import { sendQueuedEmails } from "@/lib/messaging";
 import { saveLogo } from "@/lib/business-logo";
 import { currencyOf, isCountry, isCurrency, isZone } from "@/lib/countries";
 import { distanceIn, postalOk } from "@/lib/region";
@@ -278,6 +279,13 @@ export async function saveAgreementAction(_: FormState, form: FormData): Promise
 export async function setAutoMessagesAction(on: boolean) {
   const staff = await requirePermission("settings");
   await sql`update businesses set auto_messages_enabled = ${on} where id = ${staff.businessId}`;
+  revalidatePath("/settings/messages");
+}
+
+/** Sends the emails still waiting (the hourly job sends them too, when it is set up). */
+export async function sendWaitingEmailsAction() {
+  const staff = await requirePermission("settings");
+  await sendQueuedEmails(staff.businessId);
   revalidatePath("/settings/messages");
 }
 

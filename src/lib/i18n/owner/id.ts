@@ -2024,4 +2024,9 @@ export const id: string[] = ["Pemesanan yang ditinggalkan",
 "{n} pengeluaran",
 "{n} anjing",
 "{n} kunjungan dibayar",
-"termasuk tip {amount}"];
+"termasuk tip {amount}",
+"Tidak terkirim: {reason}",
+"Tidak dikirim: {reason}",
+"Email terbaru",
+"Belum ada email.",
+"Kirim email yang menunggu sekarang"];

@@ -2024,4 +2024,9 @@ export const es: string[] = ["Reserva abandonada",
 "{n} gasto",
 "{n} perro",
 "{n} visita pagada",
-"incl. {amount} de propinas"];
+"incl. {amount} de propinas",
+"No salió: {reason}",
+"No enviado: {reason}",
+"Correos recientes",
+"Aún no hay correos.",
+"Enviar ahora los correos en espera"];

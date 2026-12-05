@@ -2024,4 +2024,9 @@ export const tl: string[] = ["Naiwang booking",
 "{n} gastos",
 "{n} aso",
 "{n} bayad na pagbisita",
-"kasama ang {amount} na tip"];
+"kasama ang {amount} na tip",
+"Hindi naipadala: {reason}",
+"Hindi ipinadala: {reason}",
+"Mga bagong email",
+"Wala pang email.",
+"Ipadala na ang mga naghihintay na email"];
