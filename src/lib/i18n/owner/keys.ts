@@ -2031,5 +2031,16 @@ export const OWNER_KEYS: string[] = [
  "Not sent: {reason}",
  "Recent emails",
  "No emails yet.",
- "Send waiting emails now"
+ "Send waiting emails now",
+ "By day",
+ "By week",
+ "By month",
+ "Trend",
+ "Tap a bar to open that day",
+ "Money mix",
+ "See all",
+ "Payment methods",
+ "Goal",
+ "Recent payments",
+ "Walk-in"
 ];

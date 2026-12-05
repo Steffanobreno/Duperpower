@@ -161,7 +161,7 @@ async function donutBlock(c: Ctx, view: View, title: string) {
         <>
           <Donut slices={slices} href={href} active={active} format={fmt} label={t(title)}
             center={<><span className="text-xs font-semibold text-muted">{isDogs ? t("Dogs") : t("Total")}</span>
-              <span className="text-2xl font-extrabold tabular-nums">{fmt(total)}</span></>} />
+              <span className="text-xl font-extrabold tabular-nums">{fmt(total)}</span></>} />
           {picked && (
             <div className="space-y-2" id="slice">
               <h3 className="px-1 font-bold">{picked.label} · {unit(picked.count)} · {fmt(picked.value)}</h3>

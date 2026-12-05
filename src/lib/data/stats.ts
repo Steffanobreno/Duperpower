@@ -366,3 +366,43 @@ export async function appointmentStats(staff: StaffContext, from: string, to: st
     from a`;
   return row;
 }
+
+/**
+ * What came in over the period, one bar per day (up to 14 days), week (up to 120) or month,
+ * plus the day-by-day values for the trend line. Weeks start on Monday, cut to the period.
+ */
+export async function periodBars(staff: StaffContext, from: string, to: string) {
+  const r = range(staff, from, to);
+  const rows = await sql<{ d: string; v: number }[]>`
+    select to_char(p.day at time zone ${r.tz}, 'YYYY-MM-DD') as d, sum(p.amount_cents + p.tip_cents)::int as v
+    from (${periodPayments(r)}) p group by 1`;
+  const byDay = new Map(rows.map((x) => [x.d, x.v]));
+  const days: { day: string; value: number }[] = [];
+  for (let d = from; d <= to; d = addDaysYmd(d, 1)) days.push({ day: d, value: byDay.get(d) ?? 0 });
+  const unit: "day" | "week" | "month" = days.length <= 14 ? "day" : days.length <= 120 ? "week" : "month";
+  const keyOf = (d: string) => {
+    if (unit === "day") return d;
+    if (unit === "month") return `${d.slice(0, 7)}-01`;
+    const wd = new Date(`${d}T12:00:00Z`).getUTCDay();
+    const monday = addDaysYmd(d, -((wd + 6) % 7));
+    return monday < from ? from : monday;
+  };
+  const buckets: { start: string; end: string; value: number }[] = [];
+  for (const x of days) {
+    const k = keyOf(x.day);
+    const last = buckets.at(-1);
+    if (last && last.start === (k < from ? from : k)) { last.value += x.value; last.end = x.day; }
+    else buckets.push({ start: k < from ? from : k, end: x.day, value: x.value });
+  }
+  return { unit, days, buckets };
+}
+
+/** The last payments of the period, newest first, with who paid. */
+export async function recentPayments(staff: StaffContext, from: string, to: string, n = 5) {
+  const r = range(staff, from, to);
+  return sql<{ id: string; total: number; tip: number; method: string; day: Date; received_at: Date; name: string | null }[]>`
+    select p.id, (p.amount_cents + p.tip_cents)::int as total, p.tip_cents::int as tip, p.method, p.day, p.received_at,
+           nullif(trim(concat_ws(' ', c.first_name, c.last_name)), '') as name
+    from (${periodPayments(r)}) p left join clients c on c.id = p.client_id
+    order by p.day desc, p.received_at desc limit ${n}`;
+}
