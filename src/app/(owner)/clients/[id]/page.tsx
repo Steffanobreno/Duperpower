@@ -12,7 +12,8 @@ import { clientHistory, clientSummary, fullAddress, fullName, getClient, listCli
 import { AddressLink, PhoneLink } from "@/components/contact-sheet";
 import { Chat, Phone } from "@/components/icons";
 import { methodLabel } from "@/lib/payment-methods";
-import { dayLabel, isUuid, money, phoneLabel, sizeLabel, timeLabel, todayYmd } from "@/lib/format";
+import { dayLabel, isUuid, money, phoneLabel, sizeLabel, timeLabel, todayYmd, ymd } from "@/lib/format";
+import { countFor, type ClientShow } from "@/lib/client-appointments";
 import { alertText, vaccineAlerts } from "@/lib/data/vaccines";
 import { petPrices } from "@/lib/data/pet-prices";
 import { sql } from "@/lib/db";
@@ -39,7 +40,7 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/c
     getClient(staff, id),
     listPets(staff, id),
     listClientNotes(staff, id),
-    clientHistory(staff, id),
+    clientHistory(staff, id, 2000),
     activeAgreement(staff.businessId),
     clientSummary(staff, id),
     sql<{ id: string; name: string }[]>`select id, name from pets where client_id = ${id} and deceased_at is not null order by name`,
@@ -62,7 +63,12 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/c
   // Soonest upcoming first, then the past, most recent first.
   const upcoming = history.filter((a) => a.upcoming).reverse();
   const past = history.filter((a) => !a.upcoming);
-  const noShows = history.filter((a) => a.status === "no_show").length;
+  const noShows = countFor(history, "no_show");
+  const list = (show: ClientShow) => `/clients/${id}/appointments?show=${show}`;
+  // "Total paid" opens the report over all their visits (first visit to today).
+  const today = todayYmd(staff.timezone);
+  const firstDay = history.length ? ymd(history[history.length - 1].start_at, staff.timezone) : today;
+  const allTime = `/clients/${id}/report?from=${firstDay < today ? firstDay : today}&to=${today}`;
   const frequencies = pets.map((p) => p.rebook_every_days).filter((d): d is number => d != null);
   const preferredDays = frequencies.length ? Math.min(...frequencies) : null;
 
@@ -90,23 +96,26 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/c
             <a href={`sms:${client.phone}`} aria-label={t("Text")} className="rounded-full p-2 text-brand hover:bg-brand-soft"><Chat size={24} /></a>
             <a href={`tel:${client.phone}`} aria-label={t("Call")} className="rounded-full p-2 text-brand hover:bg-brand-soft"><Phone size={24} /></a>
           </div>
-          <dl className="mt-5 grid grid-cols-4 gap-y-4 text-center">
+          {/* Each number opens what it counts. */}
+          <ul className="mt-4 grid grid-cols-4 gap-1 text-center">
             {([
-              [msg("Upcoming"), String(upcoming.length), ""],
-              [msg("Finished"), String(history.filter((a) => a.status === "completed").length), ""],
-              [msg("Cancelled"), String(history.filter((a) => a.status === "cancelled").length), ""],
-              [msg("No-show"), String(noShows), noShows ? "text-danger" : ""],
-              [msg("Total paid"), money(summary.paid + summary.tips), ""],
-              [msg("Unpaid"), money(summary.unpaid), summary.unpaid ? "text-danger" : ""],
-              [msg("Total appts"), String(history.filter((a) => !["cancelled", "declined"].includes(a.status)).length), ""],
-              [msg("Old app"), client.imported_total_sales_cents ? money(client.imported_total_sales_cents) : "—", ""],
-            ] as const).map(([label, value, tone]) => (
-              <div key={label} className="flex flex-col-reverse">
-                <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted">{t(label)}</dt>
-                <dd className={`text-lg font-bold tabular-nums ${tone}`}>{value}</dd>
-              </div>
+              [msg("Upcoming"), String(upcoming.length), "", list("upcoming")],
+              [msg("Finished"), String(countFor(history, "completed")), "", list("completed")],
+              [msg("Cancelled"), String(countFor(history, "cancelled")), "", list("cancelled")],
+              [msg("No-show"), String(noShows), noShows ? "text-danger" : "", list("no_show")],
+              [msg("Total paid"), money(summary.paid + summary.tips), "", allTime],
+              [msg("Unpaid"), money(summary.unpaid), summary.unpaid ? "text-danger" : "", list("unpaid")],
+              [msg("Total appts"), String(countFor(history, "all")), "", list("all")],
+              [msg("Old app"), client.imported_total_sales_cents ? money(client.imported_total_sales_cents) : "—", "", "#payments"],
+            ] as const).map(([label, value, tone, href]) => (
+              <li key={label}>
+                <Link href={href} className="flex h-full flex-col items-center justify-center rounded-xl px-1 py-2 hover:bg-bg active:bg-bg">
+                  <span className={`text-lg font-bold tabular-nums ${tone}`}>{value}</span>
+                  <span className="text-[11px] font-semibold uppercase tracking-wide text-muted">{t(label)}</span>
+                </Link>
+              </li>
             ))}
-          </dl>
+          </ul>
         </div>
 
         <section className="space-y-2">
@@ -118,13 +127,13 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/c
             </span>
           </div>
           {upcoming[0] && (
-            <Link href={`/appointments/${upcoming[0].id}`} className="block rounded-2xl bg-success-soft px-4 py-3">
+            <Link href={upcoming.length > 1 ? list("upcoming") : `/appointments/${upcoming[0].id}`} className="block rounded-2xl bg-success-soft px-4 py-3">
               <span className="block text-sm font-bold text-success">{t("UPCOMING ({n})", { n: upcoming.length })}</span>
               <span className="block font-semibold">{dayLabel(upcoming[0].start_at, tz)} · {timeLabel(upcoming[0].start_at, tz)}</span>
             </Link>
           )}
           {past[0] && (
-            <Link href={`/appointments/${past[0].id}`} className="block rounded-2xl bg-bg px-4 py-3">
+            <Link href={list("past")} className="block rounded-2xl bg-bg px-4 py-3">
               <span className="block text-sm font-bold text-muted">{t("HISTORY ({n})", { n: past.length })}</span>
               <span className="block font-semibold">{dayLabel(past[0].start_at, tz)} · {timeLabel(past[0].start_at, tz)}</span>
             </Link>
@@ -276,7 +285,7 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/c
             <Empty title={t("No appointments yet")} />
           ) : (
             <ul className="card divide-y divide-line overflow-hidden">
-              {[...upcoming, ...past].map((a) => (
+              {[...upcoming, ...past].slice(0, 20).map((a) => (
                 <li key={a.id}>
                   <Link href={`/appointments/${a.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-bg">
                     <div className="min-w-0 flex-1">
@@ -294,15 +303,24 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/c
               ))}
             </ul>
           )}
+          {history.length > 20 && (
+            <ButtonLink kind="secondary" href={list("all")} className="w-full">{t("See all ({n})", { n: history.length })}</ButtonLink>
+          )}
         </section>
 
-        <section className="space-y-2">
+        <section id="payments" className="scroll-mt-20 space-y-2">
           <h2 className="section-label">{t("Payment history")}</h2>
           <div className="card divide-y divide-line">
             <div className="grid grid-cols-2 px-4 py-3 text-sm">
               <span><span className="text-muted">{t("Total paid")}{" "} </span><strong>{money(summary.paid + summary.tips)}</strong></span>
               <span><span className="text-muted">{t("Unpaid")}{" "} </span><strong className={summary.unpaid ? "text-danger" : ""}>{money(summary.unpaid)}</strong></span>
             </div>
+            {client.imported_total_sales_cents ? (
+              <p className="px-4 py-3 text-sm">
+                <span className="text-muted">{t("In the old app")}{" "}</span><strong>{money(client.imported_total_sales_cents)}</strong>
+                {client.imported_last_service_at && <span className="text-muted"> · {t("Last visit in the old app: {dayLabel}", { dayLabel: dayLabel(client.imported_last_service_at, tz) })}</span>}
+              </p>
+            ) : null}
             {summary.payments.length === 0 ? (
               <p className="px-4 py-3 text-sm text-muted">{t("No payments recorded in this app yet.")}</p>
             ) : (

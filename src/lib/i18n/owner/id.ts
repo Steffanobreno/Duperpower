@@ -2092,4 +2092,7 @@ export const id: string[] = ["Pemesanan yang ditinggalkan",
 "Utang {amount}",
 "Ubah nilai",
 "Belum ada pembayaran: tip dimasukkan saat checkout.",
-"Bulan lalu"];
+"Bulan lalu",
+"Lihat semua ({n})",
+"Di aplikasi lama",
+"Riwayat"];

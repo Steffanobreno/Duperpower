@@ -2092,4 +2092,7 @@ export const pt: string[] = ["Agendamento abandonado",
 "Deve {amount}",
 "Editar valores",
 "Sem pagamento ainda: a gorjeta entra no checkout.",
-"Mês passado"];
+"Mês passado",
+"Ver todos ({n})",
+"No app antigo",
+"Histórico"];

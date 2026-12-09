@@ -2092,4 +2092,7 @@ export const es: string[] = ["Reserva abandonada",
 "Debe {amount}",
 "Editar valores",
 "Aún sin pago: la propina se pone al cobrar.",
-"Mes pasado"];
+"Mes pasado",
+"Ver todos ({n})",
+"En la app anterior",
+"Historial"];

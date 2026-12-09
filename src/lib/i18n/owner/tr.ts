@@ -2092,4 +2092,7 @@ export const tr: string[] = ["Yarım kalan randevu",
 "Borcu {amount}",
 "Tutarları düzenle",
 "Henüz ödeme yok: bahşiş ödemede eklenir.",
-"Geçen ay"];
+"Geçen ay",
+"Tümünü gör ({n})",
+"Eski uygulamada",
+"Geçmiş"];

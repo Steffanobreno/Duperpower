@@ -123,7 +123,7 @@ export async function listClientNotes(staff: StaffContext, clientId: string) {
     order by n.created_at desc`;
 }
 
-export async function clientHistory(staff: StaffContext, clientId: string) {
+export async function clientHistory(staff: StaffContext, clientId: string, limit = 50) {
   return sql<{ id: string; start_at: Date; status: string; total_cents: number; pets: string | null; paid: boolean; upcoming: boolean }[]>`
     select a.id, a.start_at, a.status,
       (a.start_at >= now() and a.status not in ('cancelled', 'no_show', 'declined')) as upcoming,
@@ -136,7 +136,7 @@ export async function clientHistory(staff: StaffContext, clientId: string) {
     from appointments a
     where a.client_id = ${clientId} and a.business_id = ${staff.businessId}
     order by a.start_at desc
-    limit 50`;
+    limit ${limit}`;
 }
 
 

@@ -2092,4 +2092,7 @@ export const fr: string[] = ["Réservation abandonnée",
 "Doit {amount}",
 "Modifier les montants",
 "Pas encore de paiement : le pourboire se met à l'encaissement.",
-"Mois dernier"];
+"Mois dernier",
+"Tout voir ({n})",
+"Dans l'ancienne app",
+"Historique"];

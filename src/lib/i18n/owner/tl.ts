@@ -2092,4 +2092,7 @@ export const tl: string[] = ["Naiwang booking",
 "Utang {amount}",
 "I-edit ang halaga",
 "Wala pang bayad: ang tip ay idinadagdag sa checkout.",
-"Nakaraang buwan"];
+"Nakaraang buwan",
+"Tingnan lahat ({n})",
+"Sa lumang app",
+"Kasaysayan"];

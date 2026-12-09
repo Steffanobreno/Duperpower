@@ -108,7 +108,7 @@ export default async function MarketingPage() {
             )}
             <div className="flex items-center gap-3 p-4">
               <span className="min-w-0 flex-1">
-                <span className="block text-xs font-bold uppercase tracking-wide text-gold-deep">{t("Suggested this month")}</span>
+                <span className="block text-xs font-bold uppercase tracking-wide text-warn">{t("Suggested this month")}</span>
                 <span className="block truncate text-lg font-bold">{pick.name}</span>
                 <span className="block truncate text-sm text-muted">{pick.subject}</span>
               </span>

@@ -2092,4 +2092,7 @@ export const vi: string[] = ["Lịch đặt bị bỏ dở",
 "Nợ {amount}",
 "Sửa số tiền",
 "Chưa thanh toán: tiền tip thêm khi thanh toán.",
-"Tháng trước"];
+"Tháng trước",
+"Xem tất cả ({n})",
+"Trong ứng dụng cũ",
+"Lịch sử"];

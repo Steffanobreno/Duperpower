@@ -2094,5 +2094,8 @@ export const OWNER_KEYS: string[] = [
  "Owes {amount}",
  "Edit values",
  "No payment yet: the tip goes in at checkout.",
- "Last month"
+ "Last month",
+ "See all ({n})",
+ "In the old app",
+ "History"
 ];

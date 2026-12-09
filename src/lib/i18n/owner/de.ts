@@ -2092,4 +2092,7 @@ export const de: string[] = ["Abgebrochene Buchung",
 "Schuldet {amount}",
 "Beträge ändern",
 "Noch keine Zahlung: Das Trinkgeld kommt beim Kassieren dazu.",
-"Letzter Monat"];
+"Letzter Monat",
+"Alle ansehen ({n})",
+"In der alten App",
+"Verlauf"];
