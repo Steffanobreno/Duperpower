@@ -2080,5 +2080,19 @@ export const OWNER_KEYS: string[] = [
  "Loyal",
  "3+ visits in the last 12 months",
  "Everyone",
- "Every client with an email"
+ "Every client with an email",
+ "Report by period",
+ "Change this tip on the visit's checkout.",
+ "Client report",
+ "Totals",
+ "Services in the period",
+ "Owed",
+ "Discounts and charges",
+ "{n} still to come in this period",
+ "No visits in this period",
+ "By pet",
+ "Owes {amount}",
+ "Edit values",
+ "No payment yet: the tip goes in at checkout.",
+ "Last month"
 ];

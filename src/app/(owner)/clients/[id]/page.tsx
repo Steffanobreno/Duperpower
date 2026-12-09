@@ -268,7 +268,10 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/c
         </section>
 
         <section className="space-y-2">
-          <h2 className="section-label">{t("All appointments")}</h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="section-label">{t("All appointments")}</h2>
+            <Link href={`/clients/${id}/report`} className="text-sm font-semibold text-brand">{t("Report by period")} ›</Link>
+          </div>
           {history.length === 0 ? (
             <Empty title={t("No appointments yet")} />
           ) : (
