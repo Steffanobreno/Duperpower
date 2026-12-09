@@ -157,7 +157,11 @@ export default async function AppointmentPage({ params, searchParams }: PageProp
             {(NEXT_STATUS[appt.status]?.length ?? 0) > 0 && <ChevronDown size={18} className="text-muted transition group-open:rotate-180" />}
           </summary>
           <div className="grid gap-2 border-t border-line p-3">
-            {(NEXT_STATUS[appt.status] ?? []).map((to) => (
+            {(NEXT_STATUS[appt.status] ?? []).map((to) => appt.status === "requested" && to === "unconfirmed" ? (
+              <Link key={to} href={`/requests/${id}/accept`} className="block w-full rounded-full bg-bg py-3 text-center font-semibold">
+                {t(MENU_NAME[`${appt.status}>${to}`] ?? STATUS_NAME[to] ?? statusLabel(to))}
+              </Link>
+            ) : (
               <form key={to} action={setStatusAction.bind(null, id, to)}>
                 {TAKES_OFF[to] ? (
                   <ConfirmButton question={t(TAKES_OFF[to])} className="w-full rounded-full bg-danger-soft py-3 font-semibold text-danger">
@@ -438,11 +442,17 @@ export default async function AppointmentPage({ params, searchParams }: PageProp
           <div className="mx-auto max-w-3xl">
             {primary ? (
               <div className="flex gap-2">
+                {appt.status === "requested" ? (
+                  <Link href={`/requests/${id}/accept`} className="block flex-1 rounded-2xl bg-brand py-3.5 text-center text-base font-bold text-white">
+                    {t(primary.label)}
+                  </Link>
+                ) : (
                 <form action={setStatusAction.bind(null, id, primary.to)} className="flex-1">
                   <button type="submit" className={`w-full rounded-2xl py-3.5 text-base font-bold text-white ${primary.to === "in_progress" ? "bg-success" : "bg-brand"}`}>
                     {t(primary.label)}
                   </button>
                 </form>
+                )}
                 {/* Forgot "on the way" or the check-in: finish the order straight away. */}
                 {NEXT_STATUS[appt.status]?.includes("completed") && primary.to !== "completed" && (
                   <form action={setStatusAction.bind(null, id, "completed")}>

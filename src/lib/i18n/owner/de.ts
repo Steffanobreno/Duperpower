@@ -2040,4 +2040,8 @@ export const de: string[] = ["Abgebrochene Buchung",
 "Zahlungsarten",
 "Ziel",
 "Letzte Zahlungen",
-"Laufkundschaft"];
+"Laufkundschaft",
+"Trotzdem annehmen",
+"Mit der Kundin oder dem Kunden eine andere Zeit vereinbart? Hier ändern. Es geht eine einzige Bestätigung mit diesem Datum und dieser Uhrzeit raus.",
+"Gewünscht",
+"{n} Min."];

@@ -2040,4 +2040,8 @@ export const tl: string[] = ["Naiwang booking",
 "Paraan ng bayad",
 "Layunin",
 "Mga huling bayad",
-"Walk-in"];
+"Walk-in",
+"Tanggapin pa rin",
+"Nagkasundo kayo ng kliyente sa ibang oras? Palitan dito. Isang kumpirmasyon lang ang matatanggap nila, sa petsa at oras na ito.",
+"Hiningi",
+"{n} min"];

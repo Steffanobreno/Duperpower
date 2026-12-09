@@ -2040,4 +2040,8 @@ export const fr: string[] = ["Réservation abandonnée",
 "Moyens de paiement",
 "Objectif",
 "Derniers paiements",
-"Client de passage"];
+"Client de passage",
+"Accepter quand même",
+"Vous avez convenu d'un autre horaire avec le client ? Modifiez-le ici. Il reçoit une seule confirmation, avec cette date et cette heure.",
+"Demandé",
+"{n} min"];

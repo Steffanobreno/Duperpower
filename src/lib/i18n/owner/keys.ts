@@ -2042,5 +2042,9 @@ export const OWNER_KEYS: string[] = [
  "Payment methods",
  "Goal",
  "Recent payments",
- "Walk-in"
+ "Walk-in",
+ "Accept anyway",
+ "Agreed on another time with the client? Change it here. They get one confirmation, with this date and time.",
+ "Asked for",
+ "{n} min"
 ];

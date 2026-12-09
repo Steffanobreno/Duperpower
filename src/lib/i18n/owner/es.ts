@@ -2040,4 +2040,8 @@ export const es: string[] = ["Reserva abandonada",
 "Formas de pago",
 "Meta",
 "Pagos recientes",
-"Sin cita"];
+"Sin cita",
+"Aceptar de todos modos",
+"¿Acordaste otro horario con el cliente? Cámbialo aquí. Recibirá una sola confirmación, con esta fecha y hora.",
+"Pidió",
+"{n} min"];

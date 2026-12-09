@@ -2040,4 +2040,8 @@ export const id: string[] = ["Pemesanan yang ditinggalkan",
 "Metode pembayaran",
 "Target",
 "Pembayaran terbaru",
-"Pelanggan langsung"];
+"Pelanggan langsung",
+"Terima saja",
+"Sudah sepakat waktu lain dengan klien? Ubah di sini. Mereka menerima satu konfirmasi dengan tanggal dan jam ini.",
+"Diminta",
+"{n} mnt"];

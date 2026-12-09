@@ -234,6 +234,46 @@ export async function rescheduleAction(appointmentId: string, _: FormState, form
   redirect("/today?done=moved", RedirectType.replace);
 }
 
+/**
+ * Accepts an online request from the review screen, at the time asked or at another one the
+ * groomer agreed with the client. The client gets one "booked" message, with the final time.
+ */
+export async function acceptRequestAction(appointmentId: string, _: FormState, form: FormData): Promise<FormState> {
+  const me = await requireStaff();
+  const date = String(form.get("date") ?? "");
+  const time = String(form.get("time") ?? "");
+  if (!isYmd(date) || !/^\d{2}:\d{2}$/.test(time)) return { error: "Pick a date and a start time." };
+  const [appt] = await sql`select start_at, end_at, zip, staff_id, status from appointments where id = ${appointmentId} and business_id = ${me.businessId}`;
+  if (!appt) return { error: "Appointment not found." };
+  if (appt.status !== "requested") redirect(`/appointments/${appointmentId}`, RedirectType.replace);
+  const staff = asGroomer(me, appt.staff_id);
+  const startAt = zonedToUtc(date, time, staff.timezone);
+  const endAt = new Date(startAt.getTime() + (appt.end_at.getTime() - appt.start_at.getTime()));
+  // Moved: check the new time like any move. As asked: the booking page already checked it.
+  if (startAt.getTime() !== appt.start_at.getTime() && form.get("override") !== "on") {
+    const warning = allWarnings(await Promise.all([
+      outsideHours(staff, date, time, endAt),
+      overlapWarning(staff, startAt, endAt, appointmentId),
+      distanceWarning(staff, date, appt.zip, { start: startAt, end: endAt }, appointmentId),
+    ]));
+    if (warning) return { warning };
+  }
+  try {
+    await sql`update appointments set start_at = ${startAt}, end_at = ${endAt}, status = 'unconfirmed',
+                reschedule_requested_at = null, reschedule_note = null
+              where id = ${appointmentId} and business_id = ${staff.businessId} and status = 'requested'`;
+  } catch (e) {
+    if (isExclusionViolation(e)) return { error: "You already have an appointment at that time. Pick another time." };
+    throw e;
+  }
+  await notifyAppointment(appointmentId, "booked");
+  revalidatePath("/today");
+  revalidatePath("/calendar");
+  revalidatePath("/requests");
+  revalidatePath(`/appointments/${appointmentId}`);
+  redirect("/requests?accepted=1", RedirectType.replace);
+}
+
 export async function updateNotesAction(appointmentId: string, form: FormData) {
   const staff = await requireStaff();
   const notes = String(form.get("notes") ?? "").trim() || null;

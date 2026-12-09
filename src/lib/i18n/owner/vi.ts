@@ -2040,4 +2040,8 @@ export const vi: string[] = ["Lịch đặt bị bỏ dở",
 "Hình thức thanh toán",
 "Mục tiêu",
 "Thanh toán gần đây",
-"Khách vãng lai"];
+"Khách vãng lai",
+"Vẫn chấp nhận",
+"Đã hẹn giờ khác với khách? Đổi ở đây. Khách nhận một xác nhận duy nhất với ngày giờ này.",
+"Yêu cầu",
+"{n} phút"];

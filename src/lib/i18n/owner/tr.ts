@@ -2040,4 +2040,8 @@ export const tr: string[] = ["Yarım kalan randevu",
 "Ödeme yöntemleri",
 "Hedef",
 "Son ödemeler",
-"Randevusuz"];
+"Randevusuz",
+"Yine de kabul et",
+"Müşteriyle başka bir saatte mi anlaştınız? Burada değiştirin. Bu tarih ve saatle tek bir onay alır.",
+"İstenen",
+"{n} dk"];

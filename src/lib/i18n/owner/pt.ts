@@ -2040,4 +2040,8 @@ export const pt: string[] = ["Agendamento abandonado",
 "Formas de pagamento",
 "Meta",
 "Últimos pagamentos",
-"Avulso"];
+"Avulso",
+"Aceitar mesmo assim",
+"Combinou outro horário com o cliente? Mude aqui. Ele recebe uma só confirmação, com esta data e hora.",
+"Pediu",
+"{n} min"];
