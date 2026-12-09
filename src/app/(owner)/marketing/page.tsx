@@ -38,7 +38,7 @@ export default async function MarketingPage() {
       select c.id, c.name, c.subject, c.banner, c.status, c.scheduled_at, c.started_at, c.created_at,
         (select count(*) from campaign_recipients r where r.campaign_id = c.id and r.status = 'sent')::int as sent,
         (select count(*) from campaign_recipients r where r.campaign_id = c.id)::int as total
-      from campaigns c where c.business_id = ${staff.businessId} order by c.created_at desc limit 100`,
+      from campaigns c where c.business_id = ${staff.businessId} order by coalesce(c.started_at, c.scheduled_at, c.created_at) desc limit 100`,
     emailsLeftToday(staff.businessId),
     lastSentByTemplate(staff.businessId, tz),
     readyAudienceCounts(staff.businessId),
@@ -146,7 +146,7 @@ export default async function MarketingPage() {
             <h2 className="font-bold">{t("Templates")}</h2>
             <Link href="/marketing/new" className="text-sm font-semibold text-brand">{t("See all")} ›</Link>
           </div>
-          <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1">
+          <ul className="flex snap-x gap-3 overflow-x-auto pb-1">
             {strip.map(({ x, next }) => (
               <li key={x.key} className="w-40 shrink-0 snap-start">
                 <form action={createCampaignAction.bind(null, x.key)}>
@@ -256,7 +256,7 @@ export default async function MarketingPage() {
             <span className="block font-semibold">{t("Monthly reminder")}</span>
             <span className="block text-sm text-muted">{t("On the 1st, a notification with this month's suggested email")}</span>
           </span>
-          <button type="submit" role="switch" aria-checked={b.marketing_reminder} aria-label={t("Monthly reminder")}
+          <button type="submit" role="switch" data-compact aria-checked={b.marketing_reminder} aria-label={t("Monthly reminder")}
             className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${b.marketing_reminder ? "bg-success" : "bg-line"}`}>
             <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${b.marketing_reminder ? "left-[22px]" : "left-0.5"}`} />
           </button>
