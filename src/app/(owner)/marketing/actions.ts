@@ -8,7 +8,7 @@ import { safeReferralCode } from "@/lib/discounts";
 import { poweredByUrl } from "@/lib/powered-by";
 import { emailConfigured, sendMany } from "@/lib/email";
 import { phoneLabel, zonedToUtc } from "@/lib/format";
-import { audience, cleanFilters, sendCampaignBatch, startCampaign, type Filters } from "@/lib/data/marketing";
+import { audience, cleanFilters, READY_AUDIENCES, sendCampaignBatch, startCampaign, type Filters } from "@/lib/data/marketing";
 import { fillVars, marketingEmailHtml, marketingEmailText } from "@/lib/marketing-email";
 import { templateByKey } from "@/lib/marketing-templates";
 
@@ -30,6 +30,20 @@ export async function createCampaignAction(templateKey: string) {
     insert into campaigns (business_id, name, template, subject, preheader, banner, headline, body, button_label, filters)
     values (${staff.businessId}, ${t.name}, ${t.key}, ${t.subject}, ${t.preheader}, ${t.banner}, ${t.headline}, ${t.body}, ${t.button},
             ${sql.json(cleanFilters(t.filters))})
+    returning id`;
+  redirect(`/marketing/${c.id}`, RedirectType.replace);
+}
+
+/** One tap on a ready audience: a campaign for those clients, with the template that fits them. */
+export async function createForAudienceAction(audienceKey: string) {
+  const staff = await requirePermission("marketing");
+  const a = READY_AUDIENCES.find((x) => x.key === audienceKey);
+  if (!a) redirect("/marketing", RedirectType.replace);
+  const t = templateByKey(a.template) ?? templateByKey("blank")!;
+  const [c] = await sql`
+    insert into campaigns (business_id, name, template, subject, preheader, banner, headline, body, button_label, filters)
+    values (${staff.businessId}, ${t.name}, ${t.key}, ${t.subject}, ${t.preheader}, ${t.banner}, ${t.headline}, ${t.body}, ${t.button},
+            ${sql.json(cleanFilters(a.filters))})
     returning id`;
   redirect(`/marketing/${c.id}`, RedirectType.replace);
 }

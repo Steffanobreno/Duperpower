@@ -1,5 +1,6 @@
 import { emailLogo } from "../business-logo";
 import "server-only";
+import { msg } from "../i18n";
 import { sql } from "../db";
 import { sendMany } from "../email";
 import { safeReferralCode } from "../discounts";
@@ -14,20 +15,26 @@ import { fillVars, marketingEmailHtml, marketingEmailText, type CampaignContent 
 export const DAILY_LIMIT = 450;
 
 export type Filters = {
-  lastVisit: "any" | "over" | "within" | "never"; // last finished visit (or the date imported from the old app)
+  lastVisit: "any" | "over" | "within" | "between" | "never"; // last finished visit (or the date imported from the old app)
   days: number;
+  /** With "between": the last visit was `days` to `daysTo` days ago. */
+  daysTo: number;
+  /** 0 = any; 3 = at least 3 finished visits in the last 12 months (loyal clients). */
+  visits12m: number;
   upcoming: "any" | "none" | "has"; // a visit already booked
   cities: string[];
   breed: string;
 };
 
-export const DEFAULT_FILTERS: Filters = { lastVisit: "any", days: 60, upcoming: "any", cities: [], breed: "" };
+export const DEFAULT_FILTERS: Filters = { lastVisit: "any", days: 60, daysTo: 56, upcoming: "any", cities: [], breed: "", visits12m: 0 };
 
 export function cleanFilters(raw: unknown): Filters {
   const f = (raw && typeof raw === "object" ? raw : {}) as Partial<Filters>;
   return {
-    lastVisit: ["any", "over", "within", "never"].includes(f.lastVisit as string) ? f.lastVisit! : "any",
+    lastVisit: ["any", "over", "within", "between", "never"].includes(f.lastVisit as string) ? f.lastVisit! : "any",
     days: Number.isInteger(f.days) && f.days! > 0 && f.days! <= 3650 ? f.days! : 60,
+    daysTo: Number.isInteger(f.daysTo) && f.daysTo! > 0 && f.daysTo! <= 3650 ? f.daysTo! : 56,
+    visits12m: Number.isInteger(f.visits12m) && f.visits12m! > 0 && f.visits12m! <= 50 ? f.visits12m! : 0,
     upcoming: ["any", "none", "has"].includes(f.upcoming as string) ? f.upcoming! : "any",
     cities: Array.isArray(f.cities) ? f.cities.map(String).filter(Boolean).slice(0, 50) : [],
     breed: typeof f.breed === "string" ? f.breed.trim().slice(0, 60) : "",
@@ -52,10 +59,14 @@ export function audience(businessId: string, f: Filters) {
         ${f.upcoming === "has" ? sql`and exists (select 1 from appointments a where a.client_id = c.id and a.start_at > now() and a.status = any(${live}))` : sql``}
         ${f.cities.length ? sql`and lower(trim(c.city)) = any(${f.cities.map((x) => x.toLowerCase())})` : sql``}
         ${f.breed ? sql`and exists (select 1 from pets p where p.client_id = c.id and p.breed ilike ${"%" + f.breed + "%"})` : sql``}
+        ${f.visits12m ? sql`and (select count(*) from appointments a where a.client_id = c.id and a.status = 'completed'
+                                   and a.start_at >= now() - interval '12 months') >= ${f.visits12m}` : sql``}
     ) x
     where true
       ${f.lastVisit === "over" ? sql`and x.last_visit < now() - make_interval(days => ${f.days})` : sql``}
       ${f.lastVisit === "within" ? sql`and x.last_visit >= now() - make_interval(days => ${f.days})` : sql``}
+      ${f.lastVisit === "between" ? sql`and x.last_visit < now() - make_interval(days => ${Math.min(f.days, f.daysTo)})
+                                         and x.last_visit >= now() - make_interval(days => ${Math.max(f.days, f.daysTo)})` : sql``}
       ${f.lastVisit === "never" ? sql`and x.last_visit is null` : sql``}
     order by x.first_name, x.last_name`;
 }
@@ -172,4 +183,56 @@ export async function lastSentByTemplate(businessId: string, timezone: string) {
     where business_id = ${businessId} and template is not null and status in ('sending', 'sent')
     group by template`;
   return Object.fromEntries(rows.map((r) => [r.template, r.day])) as Record<string, string | undefined>;
+}
+
+/**
+ * The audiences on the Marketing home, each with the template it starts with. Labels in English;
+ * the page translates them.
+ */
+export const READY_AUDIENCES: { key: string; label: string; hint: string; template: string; filters: Partial<Filters> }[] = [
+  { key: "lapsed", label: msg("Lapsed"), hint: msg("No visit in 60+ days, nothing booked"), template: "we-miss-you",
+    filters: { lastVisit: "over", days: 60, upcoming: "none" } },
+  { key: "due", label: msg("Due back"), hint: msg("Last visit 4 to 8 weeks ago, nothing booked"), template: "spot-waiting",
+    filters: { lastVisit: "between", days: 28, daysTo: 56, upcoming: "none" } },
+  { key: "new", label: msg("New leads"), hint: msg("Never had a visit"), template: "welcome-first", filters: { lastVisit: "never" } },
+  { key: "loyal", label: msg("Loyal"), hint: msg("3+ visits in the last 12 months"), template: "refer-friend", filters: { visits12m: 3 } },
+  { key: "all", label: msg("Everyone"), hint: msg("Every client with an email"), template: "blank", filters: {} },
+];
+
+/** How many clients each ready audience has right now. */
+export async function readyAudienceCounts(businessId: string) {
+  const n = await Promise.all(READY_AUDIENCES.map((a) => audience(businessId, cleanFilters(a.filters)).then((r) => r.length)));
+  return Object.fromEntries(READY_AUDIENCES.map((a, i) => [a.key, n[i]])) as Record<string, number>;
+}
+
+/**
+ * What emails brought in: for each campaign, the clients who booked within 30 days of getting it
+ * and what those visits are worth (cancelled ones don't count).
+ */
+const BOOKED_AFTER = (campaignFilter: ReturnType<typeof sql>) => sql`
+  select r.campaign_id, count(distinct a.client_id)::int as booked,
+    coalesce(sum((select sum(s.price_cents) from appointment_pets ap join appointment_services s on s.appointment_pet_id = ap.id
+                  where ap.appointment_id = a.id)), 0)::int as revenue
+  from campaign_recipients r join appointments a on a.client_id = r.client_id
+  where r.status = 'sent' and ${campaignFilter}
+    and a.created_at > r.sent_at and a.created_at <= r.sent_at + interval '30 days'
+    and a.status not in ('cancelled', 'declined', 'no_show')
+  group by r.campaign_id`;
+
+export async function campaignResults(campaignIds: string[]) {
+  if (!campaignIds.length) return new Map<string, { booked: number; revenue: number }>();
+  const rows = await sql<{ campaign_id: string; booked: number; revenue: number }[]>`${BOOKED_AFTER(sql`r.campaign_id = any(${campaignIds})`)}`;
+  return new Map(rows.map((r) => [r.campaign_id, { booked: r.booked, revenue: r.revenue }]));
+}
+
+/** This month so far: emails sent, clients who booked after one, and what those visits are worth. */
+export async function monthResults(businessId: string, timezone: string) {
+  const start = sql`date_trunc('month', now() at time zone ${timezone}) at time zone ${timezone}`;
+  const [[sent], after] = await Promise.all([
+    sql<{ n: number }[]>`select count(*)::int as n from campaign_recipients r join campaigns c on c.id = r.campaign_id
+      where c.business_id = ${businessId} and r.status = 'sent' and r.sent_at >= ${start}`,
+    sql<{ booked: number; revenue: number }[]>`select coalesce(sum(booked), 0)::int as booked, coalesce(sum(revenue), 0)::int as revenue
+      from (${BOOKED_AFTER(sql`r.campaign_id in (select id from campaigns where business_id = ${businessId}) and r.sent_at >= ${start}`)}) x`,
+  ]);
+  return { sent: sent.n, booked: after[0].booked, revenue: after[0].revenue };
 }
