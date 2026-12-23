@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui";
 import { Close, Plus } from "@/components/icons";
-import {minutesLabel } from "@/lib/format";
+import { minutesLabel, parseMoney } from "@/lib/format";
 import { saveServicesAction, type VisitPet } from "../../actions";
 
 type Line = { key: string; id?: string; serviceId: string; name: string; priceCents: number; minutes: number; keepForPet?: boolean };
@@ -124,8 +124,8 @@ export function ServicesEditor({
                         className="w-24 rounded-lg border border-line px-2 py-1.5 text-right"
                         defaultValue={(l.priceCents / 100).toString()}
                         onChange={(e) => {
-                          const n = Math.round(Number(e.target.value.replace(/[$,]/g, "")) * 100);
-                          if (Number.isFinite(n) && n >= 0) update(p.petId, l.key, { priceCents: n });
+                          const n = e.target.value.trim() === "" ? 0 : parseMoney(e.target.value);
+                          if (n !== null) update(p.petId, l.key, { priceCents: n });
                         }} />
                     </span>
                   </label>

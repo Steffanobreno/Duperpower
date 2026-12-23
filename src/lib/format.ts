@@ -55,6 +55,13 @@ export function parseMoney(input: FormDataEntryValue | null): number | null {
   return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : null;
 }
 
+/** Parses a percent typed by a person ("10", "12,5%", "8.625"): there are no thousands, so a comma is always the decimal mark. */
+export function parsePercent(input: FormDataEntryValue | null): number | null {
+  const text = String(input ?? "").replace(/[%\s]/g, "").replace(",", ".");
+  const n = Number(text);
+  return text !== "" && Number.isFinite(n) && n >= 0 ? n : null;
+}
+
 export const minutesLabel = (min: number) => {
   if (min === 0) return msg("no extra time");
   const h = Math.floor(min / 60);

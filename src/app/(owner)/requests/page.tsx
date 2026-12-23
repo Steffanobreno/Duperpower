@@ -3,6 +3,8 @@ import { getOwnerI18n } from "@/lib/i18n/server";
 import type { Metadata } from "next";
 import Link from "@/components/app-link";
 import { AlertBanner } from "@/components/alert-banner";
+import { buttonClass } from "@/components/button-styles";
+import { ConfirmButton } from "@/components/confirm-button";
 import { requireStaff, type StaffContext } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { dayLabel, money, phoneLabel, timeLabel, ymd } from "@/lib/format";
@@ -136,7 +138,9 @@ export default async function RequestsPage({ searchParams }: PageProps<"/request
               })()}
               <div className="grid grid-cols-2 gap-2 pt-1">
                 <form action={setStatusAction.bind(null, r.id, "declined")}>
-                  <Button type="submit" kind="danger" className="w-full">{t("Decline")}</Button>
+                  <ConfirmButton question={t("Decline this request? The client gets a text to pick another time.")} className={buttonClass("danger", "w-full")}>
+                    {t("Decline")}
+                  </ConfirmButton>
                 </form>
                 <form action={setStatusAction.bind(null, r.id, "unconfirmed")}>
                   <Button type="submit" className="w-full">{t("Accept")}</Button>

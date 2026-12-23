@@ -194,7 +194,7 @@ export default async function AppointmentPage({ params, searchParams }: PageProp
           {canMove && <Link href={planHref} className={pillar}><Calendar size={22} />{t("Reschedule")}</Link>}
           {canEditServices && <Link href={`/appointments/${id}/services`} className={pillar}><Pencil size={22} />{t("Edit services")}</Link>}
           {closed && (
-            <form action={setStatusAction.bind(null, id, "unconfirmed")} className="contents">
+            <form action={setStatusAction.bind(null, id, appt.status === "declined" ? "requested" : "unconfirmed")} className="contents">
               <button type="submit" className={pillar}><Check size={22} />{t("Restore")}</button>
             </form>
           )}

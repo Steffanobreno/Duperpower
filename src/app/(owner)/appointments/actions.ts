@@ -4,7 +4,7 @@ import { redirect, RedirectType } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireStaff, type StaffContext, requirePermission } from "@/lib/auth";
 import { isExclusionViolation, sql } from "@/lib/db";
-import { hm, isYmd, timeLabel, weekdayOf, ymd, zonedToUtc } from "@/lib/format";
+import { hm, isYmd, timeLabel, weekdayOf, ymd, zonedToUtc, parseMoney, parsePercent } from "@/lib/format";
 import { tooFarFromDay, workingHoursFor } from "@/lib/data/appointments";
 import { recalcInvoice, syncInvoiceServices } from "@/lib/data/invoices";
 import { dropPetFromVisit } from "@/lib/data/visit-pets";
@@ -171,6 +171,9 @@ export async function setStatusAction(appointmentId: string, status: string) {
       update appointments set status = ${status},
         confirmed_at = case when ${status} = 'confirmed' then now() else confirmed_at end,
         cancelled_at = case when ${status} in ('cancelled', 'no_show') then now() else null end,
+        -- A declined request put back is waiting again: the next answer is recorded as new.
+        decided_at = case when ${status} = 'requested' then null else decided_at end,
+        decision = case when ${status} = 'requested' then null else decision end,
         -- Finished without a check-in: it started at the booked time (or now, if that's still ahead).
         checked_in_at = case when ${status} = 'in_progress' then coalesce(checked_in_at, now())
                              when ${status} = 'completed' then coalesce(checked_in_at, least(start_at, now()))
@@ -314,19 +317,18 @@ export async function addInvoiceItemAction(appointmentId: string, form: FormData
   const invoiceId = await editableInvoice(staff, appointmentId);
   if (!invoiceId) return;
   const kind = ["discount", "fee", "tax"].includes(String(form.get("kind"))) ? String(form.get("kind")) : "fee";
-  const raw = String(form.get("amount") ?? "").replace(/[$,\s]/g, "");
-  const percent = raw.endsWith("%") || form.get("unit") === "percent";
-  const value = Number(raw.replace("%", ""));
-  if (!Number.isFinite(value) || value <= 0) return;
-  let cents = Math.round(value * 100);
+  const typed = String(form.get("amount") ?? "").trim();
+  const isPercent = typed.endsWith("%") || form.get("unit") === "percent";
+  let cents = parseMoney(typed) ?? 0;
   let label = "";
-  if (percent) {
-    if (value > 100) return;
+  if (isPercent) {
+    const percent = parsePercent(typed);
+    if (percent === null || percent > 100) return;
     const [{ services }] = await sql`
       select coalesce(sum(amount_cents), 0)::int as services from invoice_items
       where invoice_id = ${invoiceId} and kind in ('service', 'addon', 'product')`;
-    cents = Math.round((services * value) / 100);
-    label = ` (${value}%)`;
+    cents = Math.round((services * percent) / 100);
+    label = ` (${percent}%)`;
   }
   if (cents <= 0) return;
   const fallback = kind === "discount" ? "Discount" : kind === "tax" ? "Tax" : "Service charge";
@@ -372,10 +374,8 @@ export async function recordPaymentAction(appointmentId: string, _: FormState, f
   if (!invoiceId) return { error: "This checkout is already closed." };
   const method = String(form.get("method") ?? "");
   if (!["cash", "card", "zelle", "venmo", "check", "bitcoin", "other"].includes(method)) return { error: "Choose how the client paid." };
-  const toCents = (v: FormDataEntryValue | null) => {
-    const t = String(v ?? "").replace(/[$,\s]/g, "");
-    return t === "" ? 0 : Math.round(Number(t) * 100);
-  };
+  // Empty is zero; anything that isn't an amount is refused below.
+  const toCents = (v: FormDataEntryValue | null) => (String(v ?? "").trim() === "" ? 0 : parseMoney(v) ?? NaN);
   const amount = toCents(form.get("amount"));
   const tip = toCents(form.get("tip"));
   if (!Number.isFinite(amount) || !Number.isFinite(tip) || amount < 0 || tip < 0) return { error: "Check the amounts." };

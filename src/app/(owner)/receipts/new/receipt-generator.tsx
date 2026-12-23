@@ -5,6 +5,7 @@ import { useMemo, useState, useTransition } from "react";
 import { Button, Field, Input, Notice, Select } from "@/components/ui";
 import { Close, Plus } from "@/components/icons";
 
+import { parseMoney } from "@/lib/format";
 import { PAYMENT_METHODS } from "@/lib/payment-methods";
 import { createReceiptAction } from "../actions";
 
@@ -14,7 +15,7 @@ type Service = { id: string; name: string; kind: "service" | "addon"; size: stri
 type Line = { key: number; petId: string; serviceId: string; name: string; price: string };
 
 let nextKey = 0;
-const toCents = (s: string) => Math.round(Number(s.replace(/[$,\s]/g, "") || 0) * 100);
+const toCents = (s: string) => parseMoney(s) ?? 0;
 
 export function ReceiptGenerator({ clients, pets, services, ownPrices, today, defaultClient }: {
   clients: Client[];

@@ -20,6 +20,7 @@ const before = await snapshot();
 const status = async (id) => (await db`select status from appointments where id = ${id}`)[0].status;
 
 const { browser, page, errors } = await start(390);
+page.on("dialog", (d) => d.accept()); // Decline asks first (decline-restore.mjs)
 const card = (name) => page.getByRole("listitem").filter({ hasText: name });
 try {
   await page.goto(`${BASE}/today`);

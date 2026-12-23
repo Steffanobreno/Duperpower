@@ -9,4 +9,5 @@ export const NEXT_STATUS: Record<string, string[]> = {
   completed: ["in_progress"],
   cancelled: ["unconfirmed"],
   no_show: ["unconfirmed"],
+  declined: ["requested"], // back to Waiting, to be answered again
 };

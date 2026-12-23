@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 import { ActionForm } from "@/components/action-form";
 import { ArrowLeft, ChevronRight } from "@/components/icons";
 
+import { parseMoney } from "@/lib/format";
 import { PAYMENT_METHODS } from "@/lib/payment-methods";
 import type { FormState } from "./actions";
 import { buttonClass } from "@/components/button-styles";
@@ -15,7 +16,7 @@ import { buttonClass } from "@/components/button-styles";
 // 3. the amount (cash shows the change), who paid and a note → "Charge $X".
 
 const TIP_PERCENTS = [15, 20, 25];
-const toCents = (s: string) => Math.round(Number(s.replace(/[$,\s]/g, "") || 0) * 100) || 0;
+const toCents = (s: string) => parseMoney(s) ?? 0;
 
 export function PaymentForm({
   action,
