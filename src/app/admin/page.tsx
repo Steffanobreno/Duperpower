@@ -4,6 +4,7 @@ import { money } from "@/lib/format";
 import { regionOf } from "@/lib/region";
 import { countryName } from "@/lib/countries";
 import { speedCheck } from "@/lib/speed";
+import { requireAdmin } from "@/lib/auth";
 
 const n = (v: number) => v.toLocaleString("pt-BR");
 const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : "—");
@@ -23,6 +24,7 @@ function Stat({ label, value, hint, href, tone }: { label: string; value: string
 }
 
 export default async function AdminHome() {
+  await requireAdmin(); // the layout's check doesn't run when only the page is asked for
   const [o, speed] = await Promise.all([adminOverview(), speedCheck()]);
   const maxWeek = Math.max(1, ...o.weekly.map((w) => w.signups));
   const growth = o.prevMonth ? Math.round(((o.month - o.prevMonth) / o.prevMonth) * 100) : null;

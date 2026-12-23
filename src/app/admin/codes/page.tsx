@@ -4,6 +4,7 @@ import { REFERRAL_CENTS, timesRedeemed } from "@/lib/discounts";
 import { fakeTimesRedeemed } from "@/lib/fake-payments";
 import { CodeForm } from "./code-form";
 import { deactivateCodeAction } from "./actions";
+import { requireAdmin } from "@/lib/auth";
 
 type Code = { id: string; code: string; stripe_promotion_code_id: string | null; percent_off: string | null; amount_off_cents: number | null;
   duration: string; duration_months: number | null; max_redemptions: number | null; expires_at: Date | null; note: string | null;
@@ -15,6 +16,7 @@ const usd = (cents: number) => `US$${(cents / 100).toLocaleString("pt-BR", { max
 
 // Discount codes (made here, used on the groomers' plan page or in Stripe Checkout) and referrals.
 export default async function AdminCodes() {
+  await requireAdmin(); // the layout's check doesn't run when only the page is asked for
   const [codes, refs, used, fakeUsed] = await Promise.all([
     sql<Code[]>`select * from discount_codes order by active desc, created_at desc`,
     sql<Ref[]>`select a.name as referrer, b.name as referred, r.created_at, r.rewarded_at, b.plan_status

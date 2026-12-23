@@ -2,6 +2,7 @@ import Link from "@/components/app-link";
 import { adminBusinesses, type AdminFilter } from "@/lib/data/admin";
 import { countryName } from "@/lib/countries";
 import { ago, PlanBadge } from "../status";
+import { requireAdmin } from "@/lib/auth";
 
 const FILTERS: [AdminFilter, string][] = [
   ["all", "Todos"], ["new", "Novos (7 dias)"], ["trial", "Teste grátis"], ["active", "Pagando"],
@@ -9,6 +10,7 @@ const FILTERS: [AdminFilter, string][] = [
 ];
 
 export default async function AdminBusinesses({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  await requireAdmin(); // the layout's check doesn't run when only the page is asked for
   const sp = await searchParams;
   const f = (FILTERS.find(([k]) => k === sp.f)?.[0] ?? "all") as AdminFilter;
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 80) : "";

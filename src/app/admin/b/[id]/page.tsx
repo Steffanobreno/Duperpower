@@ -6,8 +6,10 @@ import { regionOf } from "@/lib/region";
 import { countryName } from "@/lib/countries";
 import { extendTrialAction, setPlanStatusAction } from "../../actions";
 import { ago, PlanBadge, STATUS_LABEL } from "../../status";
+import { requireAdmin } from "@/lib/auth";
 
 export default async function AdminBusinessPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin(); // the layout's check doesn't run when only the page is asked for
   const { id } = await params;
   if (!isUuid(id)) notFound();
   const b = await adminBusiness(id);

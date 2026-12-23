@@ -111,7 +111,7 @@ export async function signUpBusiness(input: { businessName: string; ownerName: s
   /** Where the Terms were accepted from (the box on the signup form). */ termsIp?: string | null }) {
   const email = input.email.trim().toLowerCase();
   const [exists] = await sql`select 1 from users where email = ${email}`;
-  if (exists) return "There's already an account with that email. Log in instead.";
+  if (exists || reservedEmail(email)) return "There's already an account with that email. Log in instead.";
   const slug = await freeSlug(input.businessName);
   const hash = await hashPassword(input.password);
   const userId = await sql.begin(async (tx) => {
@@ -240,14 +240,24 @@ export async function isAdmin(staffId: string) {
   return isAdminEmail(await accountEmail(staffId));
 }
 
-/** The app owner's dashboard: only people whose login email is in ADMIN_EMAILS. Others get a 404. */
-export async function requireAdmin(): Promise<StaffContext & { email: string }> {
+/**
+ * An address of ADMIN_EMAILS can't be taken from inside the app: whoever got it first would be an
+ * admin, and nobody checks that the address is theirs. An admin's account is created before its
+ * address goes in ADMIN_EMAILS. The screens say it's in use, without giving away that it's an admin's.
+ */
+const reservedEmail = (address: string) => isAdminEmail(address);
+
+/**
+ * The app owner's dashboard: only people whose login email is in ADMIN_EMAILS. Others get a 404.
+ * The layout and every page call it (a page can be asked for without its layout); checked once per request.
+ */
+export const requireAdmin = cache(async (): Promise<StaffContext & { email: string }> => {
   const staff = await getStaff();
   if (!staff) redirect("/login");
   const email = ((await accountEmail(staff.staffId)) ?? "").toLowerCase();
   if (!email || !adminEmails().includes(email)) notFound();
   return { ...staff, email };
-}
+});
 
 /** The login email of the logged-in staff member. */
 export async function accountEmail(staffId: string) {
@@ -258,6 +268,7 @@ export async function accountEmail(staffId: string) {
 /** Changes the login email; false when another login already uses it. */
 export async function changeEmail(staffId: string, email: string) {
   const address = email.trim().toLowerCase();
+  if (reservedEmail(address)) return false;
   const [taken] = await sql`select 1 from users u where u.email = ${address}
                             and u.id <> (select user_id from staff where id = ${staffId})`;
   if (taken) return false;
@@ -340,6 +351,7 @@ export async function logoutOthers(staffId: string) {
 /** Gives a team member a login (or a new password). False when another login uses that email. */
 export async function setStaffLogin(businessId: string, staffId: string, email: string, password: string) {
   const address = email.trim().toLowerCase();
+  if (reservedEmail(address)) return false;
   return sql.begin(async (tx) => {
     const [s] = await tx`select user_id from staff where id = ${staffId} and business_id = ${businessId}`;
     if (!s) return false;

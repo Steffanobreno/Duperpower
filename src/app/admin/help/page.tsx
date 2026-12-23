@@ -1,10 +1,12 @@
 import Link from "@/components/app-link";
 import { helpQuestions } from "@/lib/data/admin";
+import { requireAdmin } from "@/lib/auth";
 
 const FILTERS = [["all", "Todas"], ["people", "Pediram uma pessoa"], ["unhelpful", "Não ajudou"], ["unanswered", "Sem resposta"]] as const;
 
 // What groomers ask the help assistant: what confuses people, and who asked for a person.
 export default async function AdminHelp({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  await requireAdmin(); // the layout's check doesn't run when only the page is asked for
   const sp = await searchParams;
   const f = (FILTERS.find(([k]) => k === sp.f)?.[0] ?? "all") as (typeof FILTERS)[number][0];
   const { rows, stats } = await helpQuestions(f);

@@ -1,4 +1,5 @@
 import { sql } from "@/lib/db";
+import { requireAdmin } from "@/lib/auth";
 
 type Row = { id: string; message: string; path: string | null; digest: string | null; count: number; first_at: Date; last_at: Date; emailed_at: Date | null };
 
@@ -6,6 +7,7 @@ const when = (d: Date) => d.toLocaleString("pt-BR", { dateStyle: "short", timeSt
 
 // Server errors, grouped: the same error on the same page is one line with how many times.
 export default async function AdminErrors() {
+  await requireAdmin(); // the layout's check doesn't run when only the page is asked for
   const rows = await sql<Row[]>`select * from app_errors order by last_at desc limit 100`;
   return (
     <>
