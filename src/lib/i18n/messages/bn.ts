@@ -14,8 +14,6 @@ export const bn: Messages = {
   Back: "পিছনে",
   "The Woofers Dog Spa grooming van": "Woofers Dog Spa-র গ্রুমিং ভ্যান",
   "Welcome!": "স্বাগতম!",
-  "Mobile grooming at your door, anywhere in the Bay Area. Book in a minute: we'll bring the spa to you.": "Bay Area-র যেকোনো জায়গায় আপনার দরজায় মোবাইল গ্রুমিং। এক মিনিটে বুক করুন: আমরা স্পা আপনার কাছে নিয়ে আসব।",
-  "Mobile grooming at your door. Book in a minute: we'll bring the spa to you.": "আপনার দরজায় মোবাইল গ্রুমিং। এক মিনিটে বুক করুন: আমরা স্পা আপনার কাছে নিয়ে আসব।",
   "Start with your phone number": "আপনার ফোন নম্বর দিয়ে শুরু করুন",
   "Mobile phone": "মোবাইল নম্বর",
   "Been here before? We'll find your pets and address, so you don't type them again.":
@@ -146,8 +144,6 @@ export const bn: Messages = {
   "Read and sign": "পড়ুন ও স্বাক্ষর করুন",
   "Sending…": "পাঠানো হচ্ছে…",
   "Submit booking request": "বুকিং অনুরোধ পাঠান",
-  "This is a request: we'll text you to confirm. The final price can change for matting or behavior.":
-    "এটি একটি অনুরোধ: আমরা নিশ্চিত করতে মেসেজ করব। জট বা আচরণের কারণে চূড়ান্ত দাম বদলাতে পারে।",
   "I have read and agree to the service agreement.": "আমি সেবা চুক্তি পড়েছি এবং সম্মত।",
   "Your full name": "আপনার পুরো নাম",
   "Type your full name to sign": "স্বাক্ষরের জন্য আপনার পুরো নাম লিখুন",
@@ -161,11 +157,8 @@ export const bn: Messages = {
   "You're booked.": "দারুণ! আপনার বুকিং হয়ে গেছে।",
   Booked: "বুক হয়েছে",
   "See you then!": "দেখা হবে!",
-  "We'll text you a reminder before the visit. Questions? Text us at {phone}.": "ভিজিটের আগে আমরা রিমাইন্ডার পাঠাব। প্রশ্ন? {phone} নম্বরে মেসেজ করুন।",
   "Request sent": "অনুরোধ পাঠানো হয়েছে",
   "Waiting for confirmation": "নিশ্চিতকরণের অপেক্ষায়",
-  "We'll text you as soon as it's confirmed. Questions? Text us at {phone}.":
-    "নিশ্চিত হলেই আমরা মেসেজ করব। প্রশ্ন? {phone} নম্বরে মেসেজ করুন।",
   "Book another appointment": "আরেকটি অ্যাপয়েন্টমেন্ট বুক করুন",
 
   "Choose between 1 and 4 pets.": "১ থেকে ৪টি পোষা প্রাণী বেছে নিন।",
@@ -325,4 +318,21 @@ export const bn: Messages = {
   "Most {breeds} are Large or X-Large.": "বেশিরভাগ {breeds} বড় বা অনেক বড় হয়।",
   "Smaller (mini or toy)": "ছোট (মিনি বা টয়)",
   "We check the size at the visit and adjust the price if it's different.": "ভিজিটের সময় আমরা সাইজ দেখে নিই, আলাদা হলে দাম বদলাই।",
+
+  "Mobile grooming at your door. We'll bring the spa to you.": "আপনার দরজায় মোবাইল গ্রুমিং। আমরা স্পা আপনার কাছে নিয়ে আসব।",
+  "{service} from {price}": "{service} {price} থেকে শুরু",
+  "No payment to request a visit.": "ভিজিটের অনুরোধে কোনো পেমেন্ট লাগে না।",
+  "See prices by size": "আকার অনুযায়ী দাম দেখুন",
+  "New here? Check if we serve your area.": "প্রথমবার এসেছেন? আমরা আপনার এলাকায় আসি কি না দেখুন।",
+  Check: "দেখুন",
+  "Good news: we serve {zip}.": "সুখবর: আমরা {zip} এলাকায় আসি।",
+  "Step {n} of {total}": "ধাপ {n} / {total}",
+  "This is a request: we'll confirm it with you.": "এটি একটি অনুরোধ: আমরা আপনাকে নিশ্চিত করব।",
+  "We'll ask you to sign our service agreement before you submit.": "পাঠানোর আগে আমরা আপনাকে সেবা চুক্তিতে সই করতে বলব।",
+  "Cancel at least {n} hours before your visit at no charge.": "ভিজিটের অন্তত {n} ঘণ্টা আগে বিনামূল্যে বাতিল করুন।",
+  "Expected arrival": "সম্ভাব্য আগমন",
+  "Estimated grooming time": "গ্রুমিংয়ের আনুমানিক সময়",
+  "The final price can change for matting or behavior.": "জট বা আচরণের কারণে চূড়ান্ত দাম বদলাতে পারে।",
+  "We'll let you know as soon as it's confirmed. Questions? Text us at {phone}.": "নিশ্চিত হওয়া মাত্র আমরা আপনাকে জানাব। প্রশ্ন? {phone} নম্বরে মেসেজ করুন।",
+  "We'll remind you before the visit. Questions? Text us at {phone}.": "ভিজিটের আগে আমরা আপনাকে মনে করিয়ে দেব। প্রশ্ন? {phone} নম্বরে মেসেজ করুন।",
 };

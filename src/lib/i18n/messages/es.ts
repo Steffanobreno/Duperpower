@@ -16,8 +16,6 @@ export const es: Messages = {
   Back: "Atrás",
   "The Woofers Dog Spa grooming van": "La camioneta de peluquería de Woofers Dog Spa",
   "Welcome!": "¡Bienvenido!",
-  "Mobile grooming at your door, anywhere in the Bay Area. Book in a minute: we'll bring the spa to you.": "Peluquería móvil en tu puerta, en todo el Bay Area. Reserva en un minuto: llevamos el spa hasta ti.",
-  "Mobile grooming at your door. Book in a minute: we'll bring the spa to you.": "Grooming móvil en tu puerta. Reserva en un minuto: llevamos el spa hasta ti.",
   "Start with your phone number": "Empieza con tu número de teléfono",
   "Mobile phone": "Teléfono celular",
   "Been here before? We'll find your pets and address, so you don't type them again.":
@@ -153,8 +151,6 @@ export const es: Messages = {
   "Read and sign": "Leer y firmar",
   "Sending…": "Enviando…",
   "Submit booking request": "Enviar solicitud de cita",
-  "This is a request: we'll text you to confirm. The final price can change for matting or behavior.":
-    "Es una solicitud: te enviaremos un texto para confirmar. El precio final puede cambiar por nudos o comportamiento.",
   "I have read and agree to the service agreement.": "Leí y acepto el acuerdo de servicio.",
   "Your full name": "Tu nombre completo",
   "Type your full name to sign": "Escribe tu nombre completo para firmar",
@@ -169,11 +165,8 @@ export const es: Messages = {
   "You're booked.": "¡Listo! Tu cita está reservada.",
   Booked: "Reservada",
   "See you then!": "¡Nos vemos!",
-  "We'll text you a reminder before the visit. Questions? Text us at {phone}.": "Te enviaremos un recordatorio antes de la visita. ¿Preguntas? Escríbenos al {phone}.",
   "Request sent": "Solicitud enviada",
   "Waiting for confirmation": "Esperando confirmación",
-  "We'll text you as soon as it's confirmed. Questions? Text us at {phone}.":
-    "Te enviaremos un texto en cuanto esté confirmada. ¿Preguntas? Escríbenos al {phone}.",
   "Book another appointment": "Reservar otra cita",
 
   // Server messages
@@ -336,4 +329,21 @@ export const es: Messages = {
   "Most {breeds} are Large or X-Large.": "La mayoría de los {breeds} son Grande o Extra grande.",
   "Smaller (mini or toy)": "Más pequeño (mini o toy)",
   "We check the size at the visit and adjust the price if it's different.": "Revisamos el tamaño en la visita y ajustamos el precio si es diferente.",
+
+  "Mobile grooming at your door. We'll bring the spa to you.": "Grooming móvil en tu puerta. Llevamos el spa hasta ti.",
+  "{service} from {price}": "{service} desde {price}",
+  "No payment to request a visit.": "No se paga nada por solicitar una visita.",
+  "See prices by size": "Ver precios por tamaño",
+  "New here? Check if we serve your area.": "¿Primera vez? Comprueba si llegamos a tu zona.",
+  Check: "Comprobar",
+  "Good news: we serve {zip}.": "Buenas noticias: atendemos {zip}.",
+  "Step {n} of {total}": "Paso {n} de {total}",
+  "This is a request: we'll confirm it with you.": "Es una solicitud: la confirmaremos contigo.",
+  "We'll ask you to sign our service agreement before you submit.": "Te pediremos que firmes nuestro acuerdo de servicio antes de enviar.",
+  "Cancel at least {n} hours before your visit at no charge.": "Cancela sin costo hasta {n} horas antes de la visita.",
+  "Expected arrival": "Llegada prevista",
+  "Estimated grooming time": "Duración estimada del servicio",
+  "The final price can change for matting or behavior.": "El precio final puede cambiar por nudos o comportamiento.",
+  "We'll let you know as soon as it's confirmed. Questions? Text us at {phone}.": "Te avisaremos en cuanto esté confirmada. ¿Preguntas? Escríbenos al {phone}.",
+  "We'll remind you before the visit. Questions? Text us at {phone}.": "Te lo recordaremos antes de la visita. ¿Preguntas? Escríbenos al {phone}.",
 };

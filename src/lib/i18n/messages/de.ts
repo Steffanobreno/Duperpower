@@ -14,8 +14,6 @@ export const de: Messages = {
   Back: "Zurück",
   "The Woofers Dog Spa grooming van": "Der Pflegewagen von Woofers Dog Spa",
   "Welcome!": "Willkommen!",
-  "Mobile grooming at your door, anywhere in the Bay Area. Book in a minute: we'll bring the spa to you.": "Mobile Hundepflege vor Ihrer Tür, überall in der Bay Area. In einer Minute gebucht: Wir bringen das Spa zu Ihnen.",
-  "Mobile grooming at your door. Book in a minute: we'll bring the spa to you.": "Mobile Hundepflege vor Ihrer Tür. In einer Minute gebucht: Wir bringen das Spa zu Ihnen.",
   "Start with your phone number": "Beginnen Sie mit Ihrer Telefonnummer",
   "Mobile phone": "Handynummer",
   "Been here before? We'll find your pets and address, so you don't type them again.":
@@ -146,8 +144,6 @@ export const de: Messages = {
   "Read and sign": "Lesen und unterschreiben",
   "Sending…": "Wird gesendet…",
   "Submit booking request": "Buchungsanfrage senden",
-  "This is a request: we'll text you to confirm. The final price can change for matting or behavior.":
-    "Dies ist eine Anfrage: Wir bestätigen per SMS. Der Endpreis kann sich bei Verfilzung oder Verhalten ändern.",
   "I have read and agree to the service agreement.": "Ich habe die Servicevereinbarung gelesen und stimme zu.",
   "Your full name": "Ihr vollständiger Name",
   "Type your full name to sign": "Geben Sie zum Unterschreiben Ihren vollständigen Namen ein",
@@ -161,11 +157,8 @@ export const de: Messages = {
   "You're booked.": "Juhu! Ihr Termin ist gebucht.",
   Booked: "Gebucht",
   "See you then!": "Bis dann!",
-  "We'll text you a reminder before the visit. Questions? Text us at {phone}.": "Wir erinnern Sie vor dem Besuch per SMS. Fragen? Schreiben Sie uns an {phone}.",
   "Request sent": "Anfrage gesendet",
   "Waiting for confirmation": "Wartet auf Bestätigung",
-  "We'll text you as soon as it's confirmed. Questions? Text us at {phone}.":
-    "Wir schreiben Ihnen, sobald es bestätigt ist. Fragen? Schreiben Sie uns an {phone}.",
   "Book another appointment": "Weiteren Termin buchen",
 
   "Choose between 1 and 4 pets.": "Wählen Sie 1 bis 4 Tiere.",
@@ -325,4 +318,21 @@ export const de: Messages = {
   "Most {breeds} are Large or X-Large.": "Die meisten {breeds} sind Groß oder Extra groß.",
   "Smaller (mini or toy)": "Kleiner (Mini oder Toy)",
   "We check the size at the visit and adjust the price if it's different.": "Wir prüfen die Größe beim Termin und passen den Preis an, wenn sie abweicht.",
+
+  "Mobile grooming at your door. We'll bring the spa to you.": "Mobile Fellpflege vor Ihrer Tür. Wir bringen den Salon zu Ihnen.",
+  "{service} from {price}": "{service} ab {price}",
+  "No payment to request a visit.": "Für die Anfrage ist keine Zahlung nötig.",
+  "See prices by size": "Preise nach Größe ansehen",
+  "New here? Check if we serve your area.": "Neu hier? Prüfen Sie, ob wir in Ihre Gegend kommen.",
+  Check: "Prüfen",
+  "Good news: we serve {zip}.": "Gute Nachricht: Wir kommen nach {zip}.",
+  "Step {n} of {total}": "Schritt {n} von {total}",
+  "This is a request: we'll confirm it with you.": "Dies ist eine Anfrage: Wir bestätigen sie Ihnen.",
+  "We'll ask you to sign our service agreement before you submit.": "Vor dem Absenden bitten wir Sie, unsere Servicevereinbarung zu unterschreiben.",
+  "Cancel at least {n} hours before your visit at no charge.": "Bis {n} Stunden vor dem Besuch kostenlos stornieren.",
+  "Expected arrival": "Voraussichtliche Ankunft",
+  "Estimated grooming time": "Geschätzte Pflegedauer",
+  "The final price can change for matting or behavior.": "Der Endpreis kann sich bei Verfilzung oder Verhalten ändern.",
+  "We'll let you know as soon as it's confirmed. Questions? Text us at {phone}.": "Wir melden uns, sobald der Termin bestätigt ist. Fragen? Schreiben Sie uns an {phone}.",
+  "We'll remind you before the visit. Questions? Text us at {phone}.": "Wir erinnern Sie vor dem Besuch. Fragen? Schreiben Sie uns an {phone}.",
 };

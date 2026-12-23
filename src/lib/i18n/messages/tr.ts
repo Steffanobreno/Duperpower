@@ -14,8 +14,6 @@ export const tr: Messages = {
   Back: "Geri",
   "The Woofers Dog Spa grooming van": "Woofers Dog Spa bakım aracı",
   "Welcome!": "Hoş geldiniz!",
-  "Mobile grooming at your door, anywhere in the Bay Area. Book in a minute: we'll bring the spa to you.": "Bay Area'nın her yerinde kapınızda mobil bakım. Bir dakikada randevu alın: spayı size getiriyoruz.",
-  "Mobile grooming at your door. Book in a minute: we'll bring the spa to you.": "Kapınızda mobil bakım. Bir dakikada randevu alın: spayı size getiriyoruz.",
   "Start with your phone number": "Telefon numaranızla başlayın",
   "Mobile phone": "Cep telefonu",
   "Been here before? We'll find your pets and address, so you don't type them again.":
@@ -146,8 +144,6 @@ export const tr: Messages = {
   "Read and sign": "Oku ve imzala",
   "Sending…": "Gönderiliyor…",
   "Submit booking request": "Randevu talebini gönder",
-  "This is a request: we'll text you to confirm. The final price can change for matting or behavior.":
-    "Bu bir taleptir: onay için size yazacağız. Keçelenme veya davranış nedeniyle son fiyat değişebilir.",
   "I have read and agree to the service agreement.": "Hizmet sözleşmesini okudum ve kabul ediyorum.",
   "Your full name": "Adınız soyadınız",
   "Type your full name to sign": "İmzalamak için adınızı soyadınızı yazın",
@@ -161,11 +157,8 @@ export const tr: Messages = {
   "You're booked.": "Harika! Randevunuz alındı.",
   Booked: "Randevu alındı",
   "See you then!": "Görüşmek üzere!",
-  "We'll text you a reminder before the visit. Questions? Text us at {phone}.": "Ziyaretten önce hatırlatma göndereceğiz. Sorunuz mu var? {phone} numarasına yazın.",
   "Request sent": "Talep gönderildi",
   "Waiting for confirmation": "Onay bekleniyor",
-  "We'll text you as soon as it's confirmed. Questions? Text us at {phone}.":
-    "Onaylanır onaylanmaz size yazacağız. Sorunuz mu var? {phone} numarasına yazın.",
   "Book another appointment": "Başka bir randevu al",
 
   "Choose between 1 and 4 pets.": "1 ile 4 arasında evcil hayvan seçin.",
@@ -325,4 +318,21 @@ export const tr: Messages = {
   "Most {breeds} are Large or X-Large.": "Çoğu {breeds} Büyük veya Çok büyük boydadır.",
   "Smaller (mini or toy)": "Daha küçük (mini veya toy)",
   "We check the size at the visit and adjust the price if it's different.": "Boyutu ziyarette kontrol eder, farklıysa fiyatı ayarlarız.",
+
+  "Mobile grooming at your door. We'll bring the spa to you.": "Kapınızda mobil bakım. Spa'yı size getiriyoruz.",
+  "{service} from {price}": "{service}: {price} ve üzeri",
+  "No payment to request a visit.": "Ziyaret istemek için ödeme gerekmez.",
+  "See prices by size": "Boya göre fiyatları gör",
+  "New here? Check if we serve your area.": "İlk kez mi geliyorsunuz? Bölgenize hizmet verip vermediğimize bakın.",
+  Check: "Kontrol et",
+  "Good news: we serve {zip}.": "Güzel haber: {zip} bölgesine geliyoruz.",
+  "Step {n} of {total}": "Adım {n} / {total}",
+  "This is a request: we'll confirm it with you.": "Bu bir taleptir: sizinle onaylayacağız.",
+  "We'll ask you to sign our service agreement before you submit.": "Göndermeden önce hizmet sözleşmemizi imzalamanızı isteyeceğiz.",
+  "Cancel at least {n} hours before your visit at no charge.": "Ziyaretten en az {n} saat önce ücretsiz iptal edin.",
+  "Expected arrival": "Tahmini varış",
+  "Estimated grooming time": "Tahmini bakım süresi",
+  "The final price can change for matting or behavior.": "Keçelenme veya davranış nedeniyle son fiyat değişebilir.",
+  "We'll let you know as soon as it's confirmed. Questions? Text us at {phone}.": "Onaylanır onaylanmaz size haber vereceğiz. Sorunuz mu var? {phone} numarasına yazın.",
+  "We'll remind you before the visit. Questions? Text us at {phone}.": "Ziyaretten önce size hatırlatacağız. Sorunuz mu var? {phone} numarasına yazın.",
 };

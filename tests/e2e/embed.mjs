@@ -20,7 +20,8 @@ const site = (resize) => `<!doctype html><meta name="viewport" content="width=de
 <iframe title="Book" src="${APP}/book?embed=1" style="display:block;width:100%;height:600px;border:0"></iframe>
 <footer style="height:900px">Footer</footer>
 <script>window.got=[];addEventListener("message",e=>{got.push({origin:e.origin,...e.data});
-if(${resize}&&e.data?.type==="fino:booking-height")document.querySelector("iframe").style.height=Math.max(600,e.data.height)+"px"})</script>`;
+if(${resize}&&e.data?.type==="fino:booking-height")document.querySelector("iframe").style.height=Math.max(600,e.data.height)+"px";
+if(${resize}&&e.data?.type==="fino:booking-step"&&document.querySelector("iframe").getBoundingClientRect().top<0)scrollTo(0,120)})</script>`;
 
 async function open({ resize = true, holdScripts = null, viewport = { width: 390, height: 700 } } = {}) {
   const ctx = await browser.newContext({ viewport });

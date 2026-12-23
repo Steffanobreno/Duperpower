@@ -79,6 +79,15 @@ export async function lookupClientAction(rawPhone: string, slug: string | null =
   };
 }
 
+/** Whether the groomer comes to this ZIP, before the client gives a phone number. */
+export async function checkZipAction(zip: string, slug: string | null = null): Promise<{ error?: string; ok?: boolean }> {
+  const b = await getPublicBusiness(slug);
+  if (!b || !b.online_booking_enabled) return { error: "Online booking is closed right now. Please text us." };
+  if (await tooManyFromHere("zip", 30, 10 * 60_000)) return { error: "Too many tries. Please wait a few minutes or text us." };
+  const problem = await zipProblem(b, String(zip ?? "").trim().slice(0, 10));
+  return problem ? { error: problem } : { ok: true };
+}
+
 /**
  * Validates the pets and services picked on the page and returns their total length.
  * `phone` is the client's: their pets' own prices and times count, nobody else's.

@@ -14,8 +14,6 @@ export const ur: Messages = {
   Back: "واپس",
   "The Woofers Dog Spa grooming van": "Woofers Dog Spa کی گرومنگ وین",
   "Welcome!": "خوش آمدید!",
-  "Mobile grooming at your door, anywhere in the Bay Area. Book in a minute: we'll bring the spa to you.": "Bay Area میں کہیں بھی، آپ کے دروازے پر موبائل گرومنگ۔ ایک منٹ میں بک کریں: ہم سپا آپ کے پاس لائیں گے۔",
-  "Mobile grooming at your door. Book in a minute: we'll bring the spa to you.": "آپ کے دروازے پر موبائل گرومنگ۔ ایک منٹ میں بک کریں: ہم سپا آپ کے پاس لائیں گے۔",
   "Start with your phone number": "اپنے فون نمبر سے شروع کریں",
   "Mobile phone": "موبائل نمبر",
   "Been here before? We'll find your pets and address, so you don't type them again.":
@@ -146,8 +144,6 @@ export const ur: Messages = {
   "Read and sign": "پڑھیں اور دستخط کریں",
   "Sending…": "بھیج رہے ہیں…",
   "Submit booking request": "بکنگ کی درخواست بھیجیں",
-  "This is a request: we'll text you to confirm. The final price can change for matting or behavior.":
-    "یہ ایک درخواست ہے: ہم تصدیق کے لیے میسج کریں گے۔ الجھے بالوں یا رویے کی وجہ سے حتمی قیمت بدل سکتی ہے۔",
   "I have read and agree to the service agreement.": "میں نے سروس معاہدہ پڑھ لیا ہے اور اس سے متفق ہوں۔",
   "Your full name": "آپ کا پورا نام",
   "Type your full name to sign": "دستخط کے لیے اپنا پورا نام لکھیں",
@@ -161,11 +157,8 @@ export const ur: Messages = {
   "You're booked.": "زبردست! آپ کی بکنگ ہو گئی۔",
   Booked: "بک ہو گیا",
   "See you then!": "پھر ملیں گے!",
-  "We'll text you a reminder before the visit. Questions? Text us at {phone}.": "وزٹ سے پہلے ہم یاد دہانی بھیجیں گے۔ سوال؟ ہمیں {phone} پر میسج کریں۔",
   "Request sent": "درخواست بھیج دی گئی",
   "Waiting for confirmation": "تصدیق کا انتظار",
-  "We'll text you as soon as it's confirmed. Questions? Text us at {phone}.":
-    "تصدیق ہوتے ہی ہم میسج کریں گے۔ سوال؟ ہمیں {phone} پر میسج کریں۔",
   "Book another appointment": "ایک اور اپائنٹمنٹ بک کریں",
 
   "Choose between 1 and 4 pets.": "1 سے 4 پالتو جانور منتخب کریں۔",
@@ -325,4 +318,21 @@ export const ur: Messages = {
   "Most {breeds} are Large or X-Large.": "زیادہ تر {breeds} بڑے یا بہت بڑے ہوتے ہیں۔",
   "Smaller (mini or toy)": "چھوٹا (منی یا ٹوائے)",
   "We check the size at the visit and adjust the price if it's different.": "ہم وزٹ پر سائز چیک کرتے ہیں اور مختلف ہونے پر قیمت بدلتے ہیں۔",
+
+  "Mobile grooming at your door. We'll bring the spa to you.": "آپ کے دروازے پر موبائل گرومنگ۔ ہم سپا آپ کے پاس لائیں گے۔",
+  "{service} from {price}": "{service} {price} سے شروع",
+  "No payment to request a visit.": "وزٹ کی درخواست کے لیے کوئی ادائیگی نہیں۔",
+  "See prices by size": "سائز کے حساب سے قیمتیں دیکھیں",
+  "New here? Check if we serve your area.": "پہلی بار آئے ہیں؟ دیکھیں کہ ہم آپ کے علاقے میں آتے ہیں یا نہیں۔",
+  Check: "چیک کریں",
+  "Good news: we serve {zip}.": "اچھی خبر: ہم {zip} میں آتے ہیں۔",
+  "Step {n} of {total}": "مرحلہ {n} از {total}",
+  "This is a request: we'll confirm it with you.": "یہ ایک درخواست ہے: ہم آپ سے اس کی تصدیق کریں گے۔",
+  "We'll ask you to sign our service agreement before you submit.": "بھیجنے سے پہلے ہم آپ سے سروس معاہدے پر دستخط کروائیں گے۔",
+  "Cancel at least {n} hours before your visit at no charge.": "وزٹ سے کم از کم {n} گھنٹے پہلے مفت منسوخ کریں۔",
+  "Expected arrival": "متوقع آمد",
+  "Estimated grooming time": "گرومنگ کا اندازاً وقت",
+  "The final price can change for matting or behavior.": "الجھے بالوں یا رویے کی وجہ سے حتمی قیمت بدل سکتی ہے۔",
+  "We'll let you know as soon as it's confirmed. Questions? Text us at {phone}.": "تصدیق ہوتے ہی ہم آپ کو بتائیں گے۔ سوال؟ ہمیں {phone} پر میسج کریں۔",
+  "We'll remind you before the visit. Questions? Text us at {phone}.": "ہم وزٹ سے پہلے آپ کو یاد دلائیں گے۔ سوال؟ ہمیں {phone} پر میسج کریں۔",
 };

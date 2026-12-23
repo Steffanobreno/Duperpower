@@ -14,8 +14,6 @@ export const hi: Messages = {
   Back: "वापस",
   "The Woofers Dog Spa grooming van": "Woofers Dog Spa की ग्रूमिंग वैन",
   "Welcome!": "स्वागत है!",
-  "Mobile grooming at your door, anywhere in the Bay Area. Book in a minute: we'll bring the spa to you.": "Bay Area में कहीं भी, आपके दरवाज़े पर मोबाइल ग्रूमिंग। एक मिनट में बुक करें: हम स्पा आपके पास लाएँगे।",
-  "Mobile grooming at your door. Book in a minute: we'll bring the spa to you.": "आपके दरवाज़े पर मोबाइल ग्रूमिंग। एक मिनट में बुक करें: हम स्पा आपके पास लाएँगे।",
   "Start with your phone number": "अपने फ़ोन नंबर से शुरू करें",
   "Mobile phone": "मोबाइल नंबर",
   "Been here before? We'll find your pets and address, so you don't type them again.":
@@ -146,8 +144,6 @@ export const hi: Messages = {
   "Read and sign": "पढ़ें और हस्ताक्षर करें",
   "Sending…": "भेज रहे हैं…",
   "Submit booking request": "बुकिंग अनुरोध भेजें",
-  "This is a request: we'll text you to confirm. The final price can change for matting or behavior.":
-    "यह एक अनुरोध है: हम पुष्टि के लिए मैसेज करेंगे। उलझे बालों या व्यवहार के कारण अंतिम कीमत बदल सकती है।",
   "I have read and agree to the service agreement.": "मैंने सेवा समझौता पढ़ लिया है और मैं सहमत हूँ।",
   "Your full name": "आपका पूरा नाम",
   "Type your full name to sign": "हस्ताक्षर के लिए अपना पूरा नाम लिखें",
@@ -161,11 +157,8 @@ export const hi: Messages = {
   "You're booked.": "वाह! आपकी बुकिंग हो गई।",
   Booked: "बुक हो गया",
   "See you then!": "फिर मिलते हैं!",
-  "We'll text you a reminder before the visit. Questions? Text us at {phone}.": "विज़िट से पहले हम रिमाइंडर भेजेंगे। सवाल? हमें {phone} पर मैसेज करें।",
   "Request sent": "अनुरोध भेजा गया",
   "Waiting for confirmation": "पुष्टि का इंतज़ार",
-  "We'll text you as soon as it's confirmed. Questions? Text us at {phone}.":
-    "पुष्टि होते ही हम मैसेज करेंगे। सवाल? हमें {phone} पर मैसेज करें।",
   "Book another appointment": "एक और अपॉइंटमेंट बुक करें",
 
   "Choose between 1 and 4 pets.": "1 से 4 पालतू चुनें।",
@@ -325,4 +318,21 @@ export const hi: Messages = {
   "Most {breeds} are Large or X-Large.": "ज़्यादातर {breeds} बड़े या बहुत बड़े होते हैं।",
   "Smaller (mini or toy)": "छोटा (मिनी या टॉय)",
   "We check the size at the visit and adjust the price if it's different.": "हम विज़िट पर साइज़ जाँचते हैं और अलग होने पर कीमत बदलते हैं।",
+
+  "Mobile grooming at your door. We'll bring the spa to you.": "आपके दरवाज़े पर मोबाइल ग्रूमिंग। हम स्पा आपके पास लाएँगे।",
+  "{service} from {price}": "{service} {price} से शुरू",
+  "No payment to request a visit.": "विज़िट के अनुरोध के लिए कोई भुगतान नहीं।",
+  "See prices by size": "साइज़ के अनुसार कीमतें देखें",
+  "New here? Check if we serve your area.": "पहली बार आए हैं? देखें कि हम आपके इलाके में आते हैं या नहीं।",
+  Check: "जाँचें",
+  "Good news: we serve {zip}.": "अच्छी खबर: हम {zip} में आते हैं।",
+  "Step {n} of {total}": "चरण {n} / {total}",
+  "This is a request: we'll confirm it with you.": "यह एक अनुरोध है: हम आपसे इसकी पुष्टि करेंगे।",
+  "We'll ask you to sign our service agreement before you submit.": "भेजने से पहले हम आपसे सेवा अनुबंध पर हस्ताक्षर करने को कहेंगे।",
+  "Cancel at least {n} hours before your visit at no charge.": "विज़िट से कम से कम {n} घंटे पहले मुफ़्त रद्द करें।",
+  "Expected arrival": "अनुमानित आगमन",
+  "Estimated grooming time": "ग्रूमिंग का अनुमानित समय",
+  "The final price can change for matting or behavior.": "उलझे बालों या व्यवहार के कारण अंतिम कीमत बदल सकती है।",
+  "We'll let you know as soon as it's confirmed. Questions? Text us at {phone}.": "पुष्टि होते ही हम आपको बताएँगे। सवाल? हमें {phone} पर मैसेज करें।",
+  "We'll remind you before the visit. Questions? Text us at {phone}.": "विज़िट से पहले हम आपको याद दिलाएँगे। सवाल? हमें {phone} पर मैसेज करें।",
 };
