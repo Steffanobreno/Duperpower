@@ -176,7 +176,7 @@ export const ru: Messages = {
   "Please read the service agreement, tick the box and type your full name.":
     "Прочитайте договор, поставьте галочку и введите полное имя.",
   "Please refresh the page and pick your pets again.": "Обновите страницу и снова выберите питомцев.",
-  "Sorry, that time was just taken. Please pick another one.": "Извините, это время только что заняли. Выберите другое.",
+  "Sorry, that time is no longer available. Please pick another one.": "К сожалению, это время больше недоступно. Выберите другое.",
   "Too many tries. Please wait a few minutes or text us.": "Слишком много попыток. Подождите несколько минут или напишите нам.",
   "You already sent a few requests today. We'll be in touch soon!": "Вы уже отправили несколько заявок сегодня. Скоро свяжемся с вами!",
   "Pick {name}'s size.": "Выберите размер {name}.",

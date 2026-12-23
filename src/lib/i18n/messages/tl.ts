@@ -172,7 +172,7 @@ export const tl: Messages = {
   "Please pick a time.": "Pumili ng oras.",
   "Please read the service agreement, tick the box and type your full name.": "Pakibasa ang kasunduan sa serbisyo, i-check ang box at i-type ang buong pangalan.",
   "Please refresh the page and pick your pets again.": "Paki-refresh ang page at piliin ulit ang mga alaga.",
-  "Sorry, that time was just taken. Please pick another one.": "Pasensya, may kumuha na sa oras na iyon. Pumili ng iba.",
+  "Sorry, that time is no longer available. Please pick another one.": "Paumanhin, hindi na available ang oras na iyon. Pumili ng iba.",
   "Too many tries. Please wait a few minutes or text us.": "Masyadong maraming subok. Maghintay ng ilang minuto o i-text kami.",
   "You already sent a few requests today. We'll be in touch soon!": "Nakapagpadala na kayo ng ilang request ngayon. Makikipag-ugnayan kami agad!",
   "Pick {name}'s size.": "Piliin ang laki ni {name}.",

@@ -176,7 +176,7 @@ export const hi: Messages = {
   "Please read the service agreement, tick the box and type your full name.":
     "सेवा समझौता पढ़ें, बॉक्स पर टिक करें और अपना पूरा नाम लिखें।",
   "Please refresh the page and pick your pets again.": "पेज रिफ़्रेश करें और अपने पालतू फिर से चुनें।",
-  "Sorry, that time was just taken. Please pick another one.": "माफ़ कीजिए, यह समय अभी-अभी बुक हो गया। कोई और समय चुनें।",
+  "Sorry, that time is no longer available. Please pick another one.": "माफ़ करें, वह समय अब उपलब्ध नहीं है। कृपया दूसरा चुनें।",
   "Too many tries. Please wait a few minutes or text us.": "बहुत ज़्यादा कोशिशें। कुछ मिनट रुकें या हमें मैसेज करें।",
   "You already sent a few requests today. We'll be in touch soon!": "आप आज पहले ही कुछ अनुरोध भेज चुके हैं। हम जल्द संपर्क करेंगे!",
   "Pick {name}'s size.": "{name} का आकार चुनें।",

@@ -38,9 +38,9 @@ const tooManyLookups = () => tooManyFromHere("lookup", 20, 10 * 60_000);
 
 async function findClient(b: PublicBusiness, phone: string) {
   const [c] = await sql<{ id: string; first_name: string; city: string | null; zip: string | null; address_line: string | null; state: string | null;
-                         online_booking_blocked: boolean }[]>`
-    select id, first_name, city, zip, address_line, state, online_booking_blocked from clients
-    where business_id = ${b.id} and phone = ${phone}`; // inactive clients too: booking makes them active again
+                         online_booking_blocked: boolean; provisional: boolean }[]>`
+    select id, first_name, city, zip, address_line, state, online_booking_blocked, provisional from clients
+    where business_id = ${b.id} and phone = ${phone}`; // inactive clients too: an accepted booking makes them active again
   return c ?? null;
 }
 
@@ -217,7 +217,7 @@ export async function requestBookingAction(input: BookingRequest): Promise<{ err
   if (Number.isNaN(start.getTime())) return { error: "Please pick a time." };
   // The time must still be open under the same rules the page used.
   const open = (await findSlots(b, zip, checked.minutes, ymd(start, b.timezone))).flatMap((d) => d.times.map((t) => t.value));
-  if (!open.includes(start.toISOString())) return { error: "Sorry, that time was just taken. Please pick another one." };
+  if (!open.includes(start.toISOString())) return { error: "Sorry, that time is no longer available. Please pick another one." };
   const end = new Date(start.getTime() + Math.max(checked.minutes, 15) * 60_000);
 
   // At most 3 online requests per phone number per day.
@@ -228,7 +228,7 @@ export async function requestBookingAction(input: BookingRequest): Promise<{ err
 
   // Automation (Settings → Online booking): some requests book themselves.
   const [{ auto_accept }] = await sql<{ auto_accept: string }[]>`select auto_accept from businesses where id = ${b.id}`;
-  const accepted = auto_accept === "all" || (auto_accept === "returning" && !!existing);
+  const accepted = auto_accept === "all" || (auto_accept === "returning" && !!existing && !existing.provisional);
   const newPetPhotos: { petId: string; photo: string }[] = [];
   let appointmentId: string;
   try {
@@ -236,18 +236,18 @@ export async function requestBookingAction(input: BookingRequest): Promise<{ err
       let clientId: string;
       if (existing) {
         clientId = existing.id;
-        await tx`update clients set archived_at = null where id = ${clientId} and archived_at is not null`;
         if (input.smsConsent) {
           await tx`update clients set sms_consent_source = case when sms_consent_at is null then 'booking' else sms_consent_source end,
                           sms_consent_at = coalesce(sms_consent_at, now())
                    where id = ${clientId} and sms_opted_out_at is null`;
         }
       } else {
+        // Provisional until the visit is accepted (the activate_client trigger; right away when it books itself).
         const [c] = await tx`
           insert into clients (business_id, first_name, last_name, phone, email, address_line, city, state, zip,
-                               sms_consent_at, sms_consent_source, source)
+                               sms_consent_at, sms_consent_source, source, provisional)
           values (${b.id}, ${firstName}, ${lastName}, ${phone}, ${email || null}, ${address}, ${city}, (select case when country = 'US' then state end from businesses where id = ${b.id}), ${zip},
-                  ${input.smsConsent ? new Date() : null}, ${input.smsConsent ? "booking" : null}, 'online')
+                  ${input.smsConsent ? new Date() : null}, ${input.smsConsent ? "booking" : null}, 'online', true)
           returning id`;
         clientId = c.id;
       }
@@ -288,7 +288,7 @@ export async function requestBookingAction(input: BookingRequest): Promise<{ err
       return appt.id as string;
     });
   } catch (e) {
-    if (isExclusionViolation(e)) return { error: "Sorry, that time was just taken. Please pick another one." };
+    if (isExclusionViolation(e)) return { error: "Sorry, that time is no longer available. Please pick another one." };
     throw e;
   }
 
@@ -304,7 +304,7 @@ export async function requestBookingAction(input: BookingRequest): Promise<{ err
   await notifyAppointment(appointmentId, accepted ? "booked" : "request_received");
   const when = `${dayLabel(start, b.timezone)} ${timeLabel(start, b.timezone)}`;
   const appUrl = (process.env.APP_URL ?? "").replace(/\/$/, "");
-  const who = existing ? `${existing.first_name} (existing client)` : `${firstName} ${lastName} (new client)`;
+  const who = existing && !existing.provisional ? `${existing.first_name} (existing client)` : `${existing?.first_name ?? `${firstName} ${lastName}`} (new client)`;
   const pets = input.pets.map((p) => p.name).join(" & ");
   await notifyOwner(
     b.id,

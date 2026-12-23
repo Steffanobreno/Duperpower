@@ -185,7 +185,7 @@ export const es: Messages = {
   "Please read the service agreement, tick the box and type your full name.":
     "Lee el acuerdo de servicio, marca la casilla y escribe tu nombre completo.",
   "Please refresh the page and pick your pets again.": "Actualiza la página y vuelve a elegir tus mascotas.",
-  "Sorry, that time was just taken. Please pick another one.": "Lo sentimos, alguien acaba de tomar ese horario. Elige otro.",
+  "Sorry, that time is no longer available. Please pick another one.": "Lo sentimos, ese horario ya no está disponible. Elige otro.",
   "Too many tries. Please wait a few minutes or text us.": "Demasiados intentos. Espera unos minutos o envíanos un texto.",
   "You already sent a few requests today. We'll be in touch soon!": "Ya enviaste varias solicitudes hoy. ¡Pronto nos comunicamos contigo!",
   "Pick {name}'s size.": "Elige el tamaño de {name}.",

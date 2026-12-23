@@ -2,6 +2,18 @@
 
 Atualizado em 2026-11-21. Última publicação na master: 2026-11-30 (PR #9: relatórios contam o dinheiro no dia da visita). Antes: 2026-11-25 (PR #8: tela Pending, repetir com outro horário, Payment received, pets na visita), 2026-11-23 (PR #7: pedidos online que sumiam, escolher quem recebe no Send to all), 2026-11-22 (PR #6: Abandonados com 20 mensagens, Limpar recuperados, aviso de horário estimado, cópia do banco corrigida). Antes: 2026-11-21 (PR #5, sem tempo de deslocamento), 2026-11-21 (PR #4), 2026-11-20 (PR #3) e 2026-11-15 (a Onda 1, o modo de teste dos pagamentos, as correções jurídicas, o limite por tempo de carro e o botão de voltar). Marque com [x] o que for feito.
 
+## 🆕 Para publicar (PR #17): correções do app do dono (dossiê "Fino owner app", 2026-12-23)
+
+- **Hoje** abre na próxima parada (hora, situação, botão principal), com as outras paradas em lista logo abaixo. O mapa é uma aba. Faturamento e ocupação ficam depois das paradas. Uma visita que passou da hora sem ser fechada mostra "Mark done".
+- **Calendário:** Dia, Semana, Mês e Agenda contam a mesma coisa (agendamentos), e os cães aparecem à parte. Antes, Semana e Mês mostravam cães sem dizer. Abrir um dia mantém o groomer escolhido.
+- **Pedidos:** abas Waiting e History (aceitos, recusados, busca, data da decisão). Pedidos respondidos antes desta versão aparecem sem a data. Aceitar duas vezes ao mesmo tempo conta uma vez.
+- **Ficha de cuidados do pet**, só leitura, aberta pela visita e pelo cliente. Editar fica atrás de "Edit pet".
+- **Quem pede pela primeira vez** só entra em Clientes quando o pedido é aceito (ou quando você agenda ou adiciona a pessoa). Clientes que já estavam na lista não mudam.
+- **Horários:** a página online segue Ajustes → Working hours. A tela agora diz isso.
+- Banco: migração `0062` (roda sozinha no deploy).
+- Testes novos: `today-stops`, `calendar-counts`, `requests-history`, `booking-hours` e `tests/booking-hours.mts`.
+- [ ] **Ajustes → Working hours:** conferir o sábado (o site diz 9h às 17h; no app estava 7h às 19h em 2026-12-23).
+
 ## 🆕 Publicado em 2026-11-20 e 2026-11-21
 
 **PR #3 (2026-11-20): agendamento no celular, isolamento entre empresas e cópia semanal**

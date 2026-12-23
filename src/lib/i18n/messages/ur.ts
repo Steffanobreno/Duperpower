@@ -176,7 +176,7 @@ export const ur: Messages = {
   "Please read the service agreement, tick the box and type your full name.":
     "سروس معاہدہ پڑھیں، خانے پر نشان لگائیں اور اپنا پورا نام لکھیں۔",
   "Please refresh the page and pick your pets again.": "صفحہ ریفریش کریں اور اپنے پالتو جانور دوبارہ منتخب کریں۔",
-  "Sorry, that time was just taken. Please pick another one.": "معذرت، یہ وقت ابھی ابھی بک ہو گیا۔ کوئی اور وقت منتخب کریں۔",
+  "Sorry, that time is no longer available. Please pick another one.": "معذرت، وہ وقت اب دستیاب نہیں۔ براہ کرم کوئی اور منتخب کریں۔",
   "Too many tries. Please wait a few minutes or text us.": "بہت زیادہ کوششیں۔ چند منٹ انتظار کریں یا ہمیں میسج کریں۔",
   "You already sent a few requests today. We'll be in touch soon!": "آپ آج پہلے ہی کچھ درخواستیں بھیج چکے ہیں۔ ہم جلد رابطہ کریں گے!",
   "Pick {name}'s size.": "{name} کا سائز منتخب کریں۔",

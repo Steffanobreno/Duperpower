@@ -176,7 +176,7 @@ export const ar: Messages = {
   "Please read the service agreement, tick the box and type your full name.":
     "اقرأ اتفاقية الخدمة، وضع علامة في المربع، واكتب اسمك الكامل.",
   "Please refresh the page and pick your pets again.": "حدّث الصفحة واختر حيواناتك مجددًا.",
-  "Sorry, that time was just taken. Please pick another one.": "عذرًا، حُجز هذا الموعد للتو. اختر موعدًا آخر.",
+  "Sorry, that time is no longer available. Please pick another one.": "عذرًا، لم يعد هذا الوقت متاحًا. يرجى اختيار وقت آخر.",
   "Too many tries. Please wait a few minutes or text us.": "محاولات كثيرة. انتظر بضع دقائق أو راسلنا.",
   "You already sent a few requests today. We'll be in touch soon!": "أرسلت عدة طلبات اليوم بالفعل. سنتواصل معك قريبًا!",
   "Pick {name}'s size.": "اختر حجم {name}.",

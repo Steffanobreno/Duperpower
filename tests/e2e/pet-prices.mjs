@@ -31,6 +31,7 @@ const clientId = clientUrl.split("/").pop();
 
 // Set Biscuit's own price: Bath - Medium at $135 and 150 minutes.
 await page.getByRole("link", { name: /Biscuit/ }).first().click();
+await page.getByRole("link", { name: "Edit pet", exact: true }).click();
 await page.getByRole("heading", { name: "Biscuit's prices" }).waitFor();
 const prices = page.locator("#prices");
 const bath = prices.locator('select[name="service_id"] option', { hasText: "Bath - Medium" });
@@ -77,6 +78,7 @@ step("online booking shows Maria Biscuit's $135 price");
 // Removing the price goes back to the usual one.
 await page.goto(clientUrl);
 await page.getByRole("link", { name: /Biscuit/ }).first().click();
+await page.getByRole("link", { name: "Edit pet", exact: true }).click();
 await page.getByRole("button", { name: "Remove Biscuit's price for Bath - Medium" }).click();
 await page.locator("#prices").getByText("$135.00").waitFor({ state: "detached" });
 await page.goto(`${BASE}/appointments/new?client=${clientId}&date=${date}&time=14:00`);

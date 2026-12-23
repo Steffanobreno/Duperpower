@@ -176,7 +176,7 @@ export const bn: Messages = {
   "Please read the service agreement, tick the box and type your full name.":
     "সেবা চুক্তি পড়ুন, বক্সে টিক দিন এবং পুরো নাম লিখুন।",
   "Please refresh the page and pick your pets again.": "পেজ রিফ্রেশ করে আবার পোষা প্রাণী বেছে নিন।",
-  "Sorry, that time was just taken. Please pick another one.": "দুঃখিত, এই সময়টি এইমাত্র নেওয়া হয়েছে। অন্য সময় বেছে নিন।",
+  "Sorry, that time is no longer available. Please pick another one.": "দুঃখিত, সেই সময়টি আর খালি নেই। অন্য একটি বেছে নিন।",
   "Too many tries. Please wait a few minutes or text us.": "অনেকবার চেষ্টা হয়েছে। কয়েক মিনিট অপেক্ষা করুন বা মেসেজ করুন।",
   "You already sent a few requests today. We'll be in touch soon!": "আপনি আজ ইতিমধ্যে কয়েকটি অনুরোধ পাঠিয়েছেন। আমরা শীঘ্রই যোগাযোগ করব!",
   "Pick {name}'s size.": "{name}-এর আকার বেছে নিন।",

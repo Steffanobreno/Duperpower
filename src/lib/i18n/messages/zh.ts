@@ -172,7 +172,7 @@ export const zh: Messages = {
   "Please pick a time.": "请选择时间。",
   "Please read the service agreement, tick the box and type your full name.": "请阅读服务协议，勾选方框并输入全名。",
   "Please refresh the page and pick your pets again.": "请刷新页面并重新选择宠物。",
-  "Sorry, that time was just taken. Please pick another one.": "抱歉，该时间刚被预约，请选择其他时间。",
+  "Sorry, that time is no longer available. Please pick another one.": "抱歉，该时间已不可预约。请选择其他时间。",
   "Too many tries. Please wait a few minutes or text us.": "尝试次数过多。请稍等几分钟或发短信给我们。",
   "You already sent a few requests today. We'll be in touch soon!": "您今天已发送多个申请，我们会尽快联系您！",
   "Pick {name}'s size.": "请选择 {name} 的体型。",

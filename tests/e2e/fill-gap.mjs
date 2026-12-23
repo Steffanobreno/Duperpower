@@ -227,6 +227,7 @@ const card = page.getByRole("link", { name: /\d+ free slots · \d+ clients nearb
 await card.waitFor();
 if (!(await card.getAttribute("href")).endsWith(`/fill/${DAY}`)) fail("the Today card should link to /fill/<day>");
 step("Today shows the free slots card linking to /fill/<day>");
+await page.goto(`${BASE}/today?date=${DAY}&view=map`);
 // Map mode with a stop: the chip sits over the map, and the visit cards stay above the tab bar.
 await page.getByRole("img", { name: "Map of the day's visits" }).waitFor();
 if (!(await page.locator('[aria-label="Visits"]').count())) fail("the day's visit cards should show in map mode");

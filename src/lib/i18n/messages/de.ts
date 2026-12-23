@@ -176,7 +176,7 @@ export const de: Messages = {
   "Please read the service agreement, tick the box and type your full name.":
     "Bitte lesen Sie die Servicevereinbarung, setzen Sie das Häkchen und geben Sie Ihren vollständigen Namen ein.",
   "Please refresh the page and pick your pets again.": "Bitte laden Sie die Seite neu und wählen Sie Ihre Tiere erneut.",
-  "Sorry, that time was just taken. Please pick another one.": "Leider wurde dieser Termin gerade vergeben. Bitte wählen Sie einen anderen.",
+  "Sorry, that time is no longer available. Please pick another one.": "Diese Zeit ist leider nicht mehr verfügbar. Bitte wählen Sie eine andere.",
   "Too many tries. Please wait a few minutes or text us.": "Zu viele Versuche. Bitte warten Sie einige Minuten oder schreiben Sie uns.",
   "You already sent a few requests today. We'll be in touch soon!": "Sie haben heute schon einige Anfragen gesendet. Wir melden uns bald!",
   "Pick {name}'s size.": "Wählen Sie die Größe von {name}.",

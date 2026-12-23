@@ -176,7 +176,7 @@ export const tr: Messages = {
   "Please read the service agreement, tick the box and type your full name.":
     "Hizmet sözleşmesini okuyun, kutuyu işaretleyin ve adınızı soyadınızı yazın.",
   "Please refresh the page and pick your pets again.": "Sayfayı yenileyip evcil hayvanlarınızı tekrar seçin.",
-  "Sorry, that time was just taken. Please pick another one.": "Üzgünüz, bu saat az önce alındı. Başka bir saat seçin.",
+  "Sorry, that time is no longer available. Please pick another one.": "Üzgünüz, bu saat artık müsait değil. Lütfen başka bir saat seçin.",
   "Too many tries. Please wait a few minutes or text us.": "Çok fazla deneme. Birkaç dakika bekleyin veya bize yazın.",
   "You already sent a few requests today. We'll be in touch soon!": "Bugün zaten birkaç talep gönderdiniz. Yakında size ulaşacağız!",
   "Pick {name}'s size.": "{name} boyunu seçin.",

@@ -29,7 +29,7 @@ export async function clientsCsv(businessId: string, tz: string) {
          and a.status in ('requested', 'unconfirmed', 'confirmed') order by a.start_at limit 1) as next_end,
       (select string_agg(n.body, ' | ' order by n.created_at) from client_notes n where n.client_id = c.id) as notes
     from clients c
-    where c.business_id = ${businessId} and c.archived_at is null
+    where c.business_id = ${businessId} and c.archived_at is null and not c.provisional
     order by c.first_name, c.last_name`;
 
   const header = ["First name", "Last name", "email", "Primary contact", "address", "pet(Breed)", "Last service",

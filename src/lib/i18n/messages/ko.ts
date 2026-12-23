@@ -172,7 +172,7 @@ export const ko: Messages = {
   "Please pick a time.": "시간을 선택하세요.",
   "Please read the service agreement, tick the box and type your full name.": "서비스 동의서를 읽고 체크한 다음 성함을 입력하세요.",
   "Please refresh the page and pick your pets again.": "페이지를 새로고침하고 반려동물을 다시 선택하세요.",
-  "Sorry, that time was just taken. Please pick another one.": "죄송해요, 방금 그 시간이 예약됐어요. 다른 시간을 선택하세요.",
+  "Sorry, that time is no longer available. Please pick another one.": "죄송합니다. 그 시간은 더 이상 예약할 수 없습니다. 다른 시간을 선택해 주세요.",
   "Too many tries. Please wait a few minutes or text us.": "시도가 너무 많아요. 몇 분 후 다시 하시거나 문자 주세요.",
   "You already sent a few requests today. We'll be in touch soon!": "오늘 이미 여러 번 요청하셨어요. 곧 연락드릴게요!",
   "Pick {name}'s size.": "{name}의 크기를 선택하세요.",

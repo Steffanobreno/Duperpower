@@ -86,7 +86,7 @@ export async function report(staff: StaffContext, from: string, to: string, grou
       group by c.id order by spent desc limit 10`,
     sql<{ n: number }[]>`
       select count(*)::int as n from clients
-      where business_id = ${biz} and created_at >= ${start} and created_at < ${end} and source <> 'import'`,
+      where business_id = ${biz} and created_at >= ${start} and created_at < ${end} and source <> 'import' and not provisional`,
   ]);
 
   return {

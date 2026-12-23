@@ -176,7 +176,7 @@ export const id: Messages = {
   "Please read the service agreement, tick the box and type your full name.":
     "Baca perjanjian layanan, centang kotaknya, dan ketik nama lengkap Anda.",
   "Please refresh the page and pick your pets again.": "Muat ulang halaman dan pilih hewan Anda lagi.",
-  "Sorry, that time was just taken. Please pick another one.": "Maaf, waktu itu baru saja diambil. Pilih waktu lain.",
+  "Sorry, that time is no longer available. Please pick another one.": "Maaf, waktu itu sudah tidak tersedia. Silakan pilih yang lain.",
   "Too many tries. Please wait a few minutes or text us.": "Terlalu banyak percobaan. Tunggu beberapa menit atau kirim pesan.",
   "You already sent a few requests today. We'll be in touch soon!": "Anda sudah mengirim beberapa permintaan hari ini. Kami akan segera menghubungi Anda!",
   "Pick {name}'s size.": "Pilih ukuran {name}.",

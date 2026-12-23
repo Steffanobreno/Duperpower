@@ -176,7 +176,7 @@ export const ta: Messages = {
   "Please read the service agreement, tick the box and type your full name.":
     "சேவை ஒப்பந்தத்தைப் படித்து, பெட்டியை டிக் செய்து, உங்கள் முழுப் பெயரைத் தட்டச்சு செய்யுங்கள்.",
   "Please refresh the page and pick your pets again.": "பக்கத்தைப் புதுப்பித்து உங்கள் செல்லப்பிராணிகளை மீண்டும் தேர்ந்தெடுக்கவும்.",
-  "Sorry, that time was just taken. Please pick another one.": "மன்னிக்கவும், அந்த நேரம் இப்போதுதான் முன்பதிவானது. வேறு நேரத்தைத் தேர்ந்தெடுக்கவும்.",
+  "Sorry, that time is no longer available. Please pick another one.": "மன்னிக்கவும், அந்த நேரம் இனி கிடைக்காது. வேறொன்றைத் தேர்ந்தெடுக்கவும்.",
   "Too many tries. Please wait a few minutes or text us.": "அதிக முயற்சிகள். சில நிமிடங்கள் காத்திருங்கள் அல்லது எங்களுக்கு மெசேஜ் செய்யுங்கள்.",
   "You already sent a few requests today. We'll be in touch soon!": "இன்று ஏற்கனவே சில கோரிக்கைகளை அனுப்பியுள்ளீர்கள். விரைவில் தொடர்புகொள்வோம்!",
   "Pick {name}'s size.": "{name}-இன் அளவைத் தேர்ந்தெடுக்கவும்.",

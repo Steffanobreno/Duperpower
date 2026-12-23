@@ -80,7 +80,7 @@ try {
   await page.waitForURL(/\/today/);
 
   // Today and the side menu show how many are pending.
-  await page.getByRole("link", { name: /visits? to close or collect/ }).waitFor();
+  await page.getByRole("link", { name: /Visits to close or collect/ }).waitFor();
   await page.getByRole("button", { name: /menu/i }).first().click();
   const menuItem = page.getByRole("link", { name: /^Pending/ });
   if (!/\d/.test(await menuItem.innerText())) fail("the side menu should show how many are pending");

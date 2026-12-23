@@ -176,7 +176,7 @@ export const te: Messages = {
   "Please read the service agreement, tick the box and type your full name.":
     "సేవా ఒప్పందం చదివి, బాక్స్‌ను టిక్ చేసి, మీ పూర్తి పేరు టైప్ చేయండి.",
   "Please refresh the page and pick your pets again.": "పేజీని రిఫ్రెష్ చేసి మీ పెంపుడు జంతువులను మళ్ళీ ఎంచుకోండి.",
-  "Sorry, that time was just taken. Please pick another one.": "క్షమించండి, ఆ సమయం ఇప్పుడే బుక్ అయింది. దయచేసి వేరే సమయం ఎంచుకోండి.",
+  "Sorry, that time is no longer available. Please pick another one.": "క్షమించండి, ఆ సమయం ఇప్పుడు అందుబాటులో లేదు. దయచేసి మరొకటి ఎంచుకోండి.",
   "Too many tries. Please wait a few minutes or text us.": "చాలా ప్రయత్నాలు జరిగాయి. కొన్ని నిమిషాలు ఆగండి లేదా మాకు మెసేజ్ చేయండి.",
   "You already sent a few requests today. We'll be in touch soon!": "మీరు ఈరోజు ఇప్పటికే కొన్ని అభ్యర్థనలు పంపారు. త్వరలో సంప్రదిస్తాం!",
   "Pick {name}'s size.": "{name} పరిమాణం ఎంచుకోండి.",

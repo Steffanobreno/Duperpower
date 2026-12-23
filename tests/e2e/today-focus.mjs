@@ -68,18 +68,18 @@ try {
   await page.click('button[type="submit"]');
   await page.waitForURL(/\/today/);
 
-  await page.goto(`${BASE}/today`);
+  await page.goto(`${BASE}/today?view=map`);
   if ((await current()) !== "3") fail(`Today should open on the 3 PM visit (card 3), shows card ${await current()}`);
   const box = await page.locator('[role="listitem"][aria-current="true"]').boundingBox();
   if (!box || box.x < 0 || box.x + box.width > 390) fail("the 3 PM card should be in view");
   step("Today opens on the next visit (3 PM, card 3), in view");
 
   await db`update appointments set status = 'completed' where id = any(${ids})`;
-  await page.goto(`${BASE}/today`);
+  await page.goto(`${BASE}/today?view=map`);
   if ((await current()) !== "4") fail(`with every visit done, Today should show the last one (card 4), shows ${await current()}`);
   step("with every visit done, Today shows the last one");
 
-  await page.goto(`${BASE}/today?date=${OTHER}`);
+  await page.goto(`${BASE}/today?date=${OTHER}&view=map`);
   if ((await current()) !== "1") fail(`another day should open on its first visit, shows ${await current()}`);
   step("another day opens on its first visit");
 

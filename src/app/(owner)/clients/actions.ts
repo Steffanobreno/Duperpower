@@ -62,19 +62,32 @@ export async function createClientAction(_: FormState, form: FormData): Promise<
   const geo = await locate(v, staff.region.country);
   let id: string;
   try {
+    // A phone that only asked for a first visit online isn't a client yet: that record becomes this client.
     const [row] = await sql`
-      insert into clients (business_id, first_name, last_name, phone, email, address_line, city, state, zip,
+      insert into clients as c (business_id, first_name, last_name, phone, email, address_line, city, state, zip,
                            lat, lng, access_notes, sms_consent_at, sms_consent_source, source, referral_source)
       values (${staff.businessId}, ${v.first_name}, ${v.last_name}, ${v.phone}, ${v.email}, ${v.address_line},
               ${v.city ?? geo?.city ?? null}, ${v.state}, ${v.zip ?? geo?.zip ?? null}, ${geo?.lat ?? null},
               ${geo?.lng ?? null}, ${v.access_notes}, ${v.sms_consent ? new Date() : null}, ${v.sms_consent ? "manual" : null}, 'manual', ${v.referral_source})
+      on conflict (business_id, phone) do update set provisional = false,
+        first_name = excluded.first_name, last_name = excluded.last_name, email = coalesce(excluded.email, c.email),
+        lat = case when excluded.address_line is null then c.lat else excluded.lat end,
+        lng = case when excluded.address_line is null then c.lng else excluded.lng end,
+        city = coalesce(excluded.city, c.city), zip = coalesce(excluded.zip, c.zip),
+        address_line = coalesce(excluded.address_line, c.address_line),
+        access_notes = excluded.access_notes, referral_source = excluded.referral_source,
+        sms_consent_source = coalesce(c.sms_consent_source, excluded.sms_consent_source),
+        sms_consent_at = coalesce(c.sms_consent_at, excluded.sms_consent_at)
+      where c.provisional
       returning id`;
+    if (!row) return { error: "A client with this phone number already exists." };
     id = row.id;
     await saveTags(id, v.tags);
   } catch (e) {
     if (isUniqueViolation(e)) return { error: "A client with this phone number already exists." };
     throw e;
   }
+  revalidatePath("/clients");
   // Their first pet, typed on the same screen: then straight to the client.
   const petName = String(form.get("pet_name") ?? "").trim().slice(0, 80);
   if (petName) {
@@ -83,10 +96,19 @@ export async function createClientAction(_: FormState, form: FormData): Promise<
     const size = String(form.get("pet_size") ?? "");
     const sizeClass = rg.sizeBy === "weight" && lbs ? sizeFromWeight(lbs) : SIZES.some((s) => s.value === size) ? size : null;
     await sql`insert into pets (client_id, name, breed, size_class, weight_lbs)
-              values (${id}, ${petName}, ${text(form, "pet_breed")}, ${sizeClass}, ${lbs})`;
+              select ${id}::uuid, ${petName}::text, ${text(form, "pet_breed")}::text, ${sizeClass}::text, ${lbs}::numeric
+              where not exists (select 1 from pets where client_id = ${id} and lower(name) = lower(${petName}::text) and deceased_at is null)`;
     redirect(`/clients/${id}?saved=1`, RedirectType.replace);
   }
   redirect(`/clients/${id}/pets/new?first=1`, RedirectType.replace);
+}
+
+/** Someone who only asked for a visit online becomes a client, without accepting a request. */
+export async function addToClientsAction(clientId: string) {
+  const staff = await requireStaff();
+  await sql`update clients set provisional = false where id = ${clientId} and business_id = ${staff.businessId}`;
+  revalidatePath(`/clients/${clientId}`);
+  revalidatePath("/clients");
 }
 
 export async function updateClientAction(clientId: string, _: FormState, form: FormData): Promise<FormState> {

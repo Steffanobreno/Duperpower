@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import Link from "@/components/app-link";
 import { notFound } from "next/navigation";
 import { CopyButton } from "@/components/copy-field";
-import { emailSignLinkAction } from "../actions";
+import { addToClientsAction, emailSignLinkAction } from "../actions";
 import { clientTagsFor, petCodesFor } from "@/lib/data/options";
 import { PetCodeChips, TagChips } from "@/components/chips";
 import { requireStaff } from "@/lib/auth";
@@ -77,6 +77,15 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/c
         {/* After saving the client or a pet: Done goes home (replacing this screen). */}
         {sp.saved === "1" && (
           <Link href="/today" replace className="block rounded-xl bg-brand py-3.5 text-center font-semibold text-on-brand">{t("Done")}</Link>
+        )}
+        {client.provisional && (
+          <section aria-label={t("First-time requester")} className="space-y-2 rounded-2xl bg-warn-soft px-4 py-3 text-sm">
+            <p className="font-bold text-warn">{t("First-time requester")}</p>
+            <p>{t("They join your clients when you accept a request or book them.")}</p>
+            <form action={addToClientsAction.bind(null, id)}>
+              <button type="submit" className="rounded-full bg-surface px-3 py-1.5 font-semibold text-brand">{t("Add to clients")}</button>
+            </form>
+          </section>
         )}
         <div className="card px-4 pb-4 pt-5">
           <div className="flex items-center gap-4">
@@ -242,7 +251,7 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/c
             <ul className="grid gap-2 sm:grid-cols-2">
               {pets.map((p) => (
                 <li key={p.id}>
-                  <Link href={`/clients/${id}/pets/${p.id}`} className="card flex items-center gap-3 p-3 hover:bg-bg">
+                  <Link href={`/clients/${id}/pets/${p.id}/care`} className="card flex items-center gap-3 p-3 hover:bg-bg">
                     <PetPhoto petId={p.id} version={p.photo_version} name={p.name} />
                     <div className="min-w-0">
                       <div className="font-semibold">{p.name}</div>

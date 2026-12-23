@@ -172,7 +172,7 @@ export const vi: Messages = {
   "Please pick a time.": "Vui lòng chọn giờ.",
   "Please read the service agreement, tick the box and type your full name.": "Vui lòng đọc thỏa thuận dịch vụ, đánh dấu ô và nhập họ tên.",
   "Please refresh the page and pick your pets again.": "Vui lòng tải lại trang và chọn lại thú cưng.",
-  "Sorry, that time was just taken. Please pick another one.": "Xin lỗi, giờ đó vừa có người đặt. Vui lòng chọn giờ khác.",
+  "Sorry, that time is no longer available. Please pick another one.": "Rất tiếc, giờ đó không còn trống. Vui lòng chọn giờ khác.",
   "Too many tries. Please wait a few minutes or text us.": "Thử quá nhiều lần. Vui lòng đợi vài phút hoặc nhắn tin cho chúng tôi.",
   "You already sent a few requests today. We'll be in touch soon!": "Hôm nay bạn đã gửi vài yêu cầu. Chúng tôi sẽ sớm liên hệ!",
   "Pick {name}'s size.": "Chọn kích cỡ của {name}.",

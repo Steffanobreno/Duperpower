@@ -11,7 +11,7 @@ import { directionsUrl, routeUrl } from "@/lib/directions";
 import { addDaysYmd, isYmd, longDayLabel, minutesLabel, money, timeLabel, todayYmd, ymd, zonedToUtc } from "@/lib/format";
 import { ButtonLink, Empty, Notice, Page, PageHeader, StatusBadge } from "@/components/ui";
 import { Chat, Phone, Pin } from "@/components/icons";
-import { RouteMap } from "@/components/route-map";
+import { StatusButton } from "@/components/status-button";
 import { DayMap, type DayStop } from "@/components/day-map";
 import { MonthStrip, WeekStrip, monthGridStart, shiftMonth } from "@/components/week-strip";
 import { locateStops } from "@/lib/geocode";
@@ -116,13 +116,6 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
       ...(ends?.end_address ? [{ address: ends.end_address }] : []),
     ])),
   ]);
-  const pins = stops
-    .map((s, i) => ({ s, n: i + 1 }))
-    .filter(({ s }) => s.lat != null && s.lng != null)
-    .map(({ s, n }) => ({
-      id: s.id, n, lat: s.lat!, lng: s.lng!, name: s.client_name,
-      time: `${timeLabel(s.start_at, tz)} – ${timeLabel(s.end_at, tz)}`, done: s.status === "completed",
-    }));
   const dropped = all.filter((a) => ["cancelled", "no_show"].includes(a.status));
   const route = routeUrl(
     [...stops.map((s) => ({ address: s.address_line, lat: s.lat, lng: s.lng })), ...(ends?.end_address ? [{ address: ends.end_address }] : [])],
@@ -140,17 +133,19 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
   const legs = road?.minutes ?? null;
   const driveTo = (i: number) => (legs ? legs[i + (ends?.start_address ? 1 : 0) - 1] ?? null : null);
   const driving = legs?.reduce((a, b) => a + b, 0) ?? null;
-  const view = sp.view === "list" ? "list" : "map";
+  // The stops as a list; the map is its own view.
+  const view = sp.view === "map" ? "map" : "list";
   // The dates on top: one week, or the whole month when opened (▾).
   const monthOpen = sp.cal === "1";
   const shown = month
     .filter((a) => (!groomer || a.staff_id === groomer) && !["cancelled", "no_show"].includes(a.status));
   const dotsOn = (d: string) => shown.filter((a) => ymd(a.start_at, tz) === d).length;
   const q = (extra: Record<string, string>) => {
-    const params = new URLSearchParams({ date, groomer: groomer ?? "all", ...(view === "list" ? { view } : {}), ...(monthOpen ? { cal: "1" } : {}), ...extra });
+    const params = new URLSearchParams({ date, groomer: groomer ?? "all", ...(view === "map" ? { view } : {}), ...(monthOpen ? { cal: "1" } : {}), ...extra });
     for (const [k, v] of [...params]) if (!v) params.delete(k);
     return `/today?${params}`;
   };
+  const calendarDay = `/calendar?view=day&date=${date}${groomer ? `&groomer=${groomer}` : ""}`;
   const noZip = t("No ZIP code: online booking is closed around this visit. Add the ZIP to the client's address.");
   const cards: DayStop[] = stops.map((s, i) => {
     const next = s.paid ? null : NEXT[s.status] ?? null;
@@ -180,10 +175,20 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
   const tiles = (className?: string) => (
     <Suspense fallback={null}><Tiles kpis={kpis} t={t} today={today} className={className} /></Suspense>
   );
-  // Today opens on the visit that's next (the first one not done), not the day's first; with every
-  // visit done, on the last one. Other days open on their first visit.
-  const nextUp = stops.findIndex((s) => s.status !== "completed");
-  const startCard = date !== today ? 0 : nextUp === -1 ? Math.max(stops.length - 1, 0) : nextUp;
+  // Today leads with the visit that's next: the first one not done (a request still waiting for an
+  // answer isn't a stop to drive to). The map opens on it too; with every visit done, on the last
+  // one. Other days open on their first visit.
+  const nextUp = date === today ? stops.findIndex((s) => !["completed", "requested"].includes(s.status)) : -1;
+  const allDone = date === today && stops.length > 0 && stops.every((s) => s.status === "completed");
+  const startCard = nextUp !== -1 ? nextUp : allDone ? stops.length - 1 : 0;
+  const rest = stops.map((s, i) => ({ s, i })).filter(({ i }) => i !== nextUp);
+  const groups = date === today
+    ? [{ title: t("Stops"), list: rest.filter(({ s }) => s.status !== "completed") }, { title: t("Completed"), list: rest.filter(({ s }) => s.status === "completed") }]
+    : [{ title: t("Stops"), list: rest }];
+  const stopCard = (s: ListedVisit, i: number, next = false) => (
+    <StopCard s={s} n={i + 1} next={next} t={t} tz={tz} drive={driveTo(i)} fromStart={i === 0} codes={codes} warning={closesOnlineBooking(s) ? noZip : null}
+      alerts={s.pets.flatMap((p) => vaccines.filter((v) => v.pet_id === p.id).map((v) => ({ text: `${p.name}: ${alertText(v)}`, expired: v.expired })))} />
+  );
   const expected = stops.reduce((sum, s) => sum + s.total_cents, 0);
   const done = stops.filter((s) => s.status === "completed").length;
 
@@ -202,24 +207,31 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
             </button>
           </form>
         )}
-        {pending > 0 && date === today && (
-          <Link href="/pending" className="card flex items-center justify-between gap-3 px-4 py-3 font-semibold text-danger">
-            <span>{pending === 1 ? t("1 visit to close or collect") : t("{n} visits to close or collect", { n: pending })}</span>
-            <span aria-hidden>›</span>
-          </Link>
+        {/* Two different jobs, counted apart: answering new requests, and finishing past visits. */}
+        {(requests > 0 || (pending > 0 && date === today)) && (
+          <nav aria-label={t("Pending")} className="card divide-y divide-line overflow-hidden font-semibold">
+            {requests > 0 && (
+              <Link href="/requests" className="flex items-center justify-between gap-3 px-4 py-2.5 text-brand-strong">
+                <span>{t("Booking requests · {n} waiting", { n: requests })}</span>
+                <span aria-hidden>›</span>
+              </Link>
+            )}
+            {pending > 0 && date === today && (
+              <Link href="/pending" className="flex items-center justify-between gap-3 px-4 py-2.5 text-danger">
+                <span>{t("Visits to close or collect · {n}", { n: pending })}</span>
+                <span aria-hidden>›</span>
+              </Link>
+            )}
+          </nav>
         )}
         {sp.denied && <Notice kind="warn">{t("Your role can't open that page. Ask the owner if you need it.")}</Notice>}
         {closed.has(date) && <Notice kind="warn">{t("Closed · {name}. Clients can't book online.", { name: closed.get(date) })}</Notice>}
-        {requests > 0 && (
-          <AlertBanner href="/requests" count={requests} icon="bell" action={t("Review")} compact={view !== "list"}
-            title={requests > 1 ? t("{n} booking requests waiting", { n: requests }) : t("1 booking request waiting")} text={t("Tap to accept or decline")} />
-        )}
         {openings.length > 0 && (
-          <AlertBanner href="/waitlist" count={new Set(openings.map((o) => o.entry_id)).size} icon="bell" action={t("See")} compact={view !== "list"}
+          <AlertBanner href="/waitlist" count={new Set(openings.map((o) => o.entry_id)).size} icon="bell" action={t("See")} compact
             title={t("A spot opened · {n} on the waitlist", { n: new Set(openings.map((o) => o.entry_id)).size })} text={t("Text or book them")} />
         )}
         <GroomerFilter groomers={staff.can.all_appointments ? groomers : []} current={groomer}
-          href={(g) => `/today?date=${date}&groomer=${g ?? "all"}${view === "list" ? "&view=list" : ""}`} />
+          href={(g) => q({ groomer: g ?? "all" })} />
         <div className="flex items-center gap-1">
           <Link href={q({ date: monthOpen ? shiftMonth(date, -1) : addDaysYmd(date, -1) })}
             aria-label={monthOpen ? t("Previous month") : t("Previous day")} className="rounded-full p-2 text-lg text-brand">‹</Link>
@@ -242,21 +254,23 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
           <WeekStrip date={date} today={today} dots={dotsOn} href={(d) => q({ date: d })} />
         )}
         {stops.length > 0 && (
-          <div className="flex items-center gap-2 text-sm">
-            <p className="min-w-0 flex-1 truncate text-muted">
-              <strong className="text-ink">{stops.length}</strong> {" "}{t("stop")}{stops.length > 1 ? "s" : ""} {staff.can.reports ? t("· {done}/{n} done · {money}", { done: done, n: stops.length, money: money(expected) }) : t("· {done}/{n} done", { done: done, n: stops.length })}
-              {driving != null && <> · {t(minutesLabel(driving))}</>}
+          <div className="space-y-2 text-sm">
+            <p className="text-muted">
+              <strong className="text-ink">{stops.length === 1 ? t("1 stop") : t("{n} stops", { n: stops.length })}</strong>
+              {" "}{t("· {done}/{n} done", { done, n: stops.length })}
+              {driving != null && <> · {t("{duration} drive", { duration: t(minutesLabel(driving)) })}</>}
             </p>
-            <nav aria-label={t("View")} className="flex shrink-0 rounded-full bg-surface p-0.5 shadow-[var(--shadow-card)]">
-              {(["map", "list"] as const).map((v) => (
-                <Link key={v} href={q({ view: v === "list" ? "list" : "" })} aria-current={v === view ? "page" : undefined}
-                  className={`rounded-full px-3 py-1 font-semibold ${v === view ? "bg-navy text-white" : "text-muted"}`}>
-                  {v === "map" ? t("Map") : t("List")}
-                </Link>
-              ))}
-              <Link href={`/calendar?view=day&date=${date}${groomer ? `&groomer=${groomer}` : ""}`}
-                className="rounded-full px-3 py-1 font-semibold text-muted">{t("Agenda")}</Link>
-            </nav>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <nav aria-label={t("View")} className="flex rounded-full bg-surface p-0.5 shadow-[var(--shadow-card)]">
+                {(["list", "map"] as const).map((v) => (
+                  <Link key={v} href={q({ view: v === "map" ? "map" : "" })} aria-current={v === view ? "page" : undefined}
+                    className={`rounded-full px-3 py-1.5 font-semibold ${v === view ? "bg-navy text-white" : "text-muted"}`}>
+                    {v === "map" ? t("Map") : t("Stops")}
+                  </Link>
+                ))}
+              </nav>
+              <Link href={calendarDay} className="py-1.5 font-semibold text-brand">{t("Open day in Calendar")}</Link>
+            </div>
           </div>
         )}
 
@@ -284,13 +298,6 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
         )}
         <DoneToast kind={typeof sp.done === "string" ? sp.done : undefined} />
         {sp.reordered === "1" && <Toast>{t("The visits are in the new order, with their new times.")}</Toast>}
-        {/* In map mode the map fills the screen down to the tab bar, so the tiles go under it (see below). */}
-        {(stops.length === 0 || view === "list") && (
-          <>
-            {tiles()}
-            <Suspense fallback={null}><FillLink fill={fill} date={date} t={t} /></Suspense>
-          </>
-        )}
         {canOptimize && sp.optimize !== "1" && (
           <Link href={q({ optimize: "1" })}
             className="flex items-center justify-center gap-2 rounded-xl border border-line bg-surface py-2.5 text-sm font-semibold text-brand">
@@ -345,9 +352,14 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
         )}
 
         {stops.length === 0 ? (
-          <Empty title={t("No appointments this day")}>
-            <Link href={`/appointments/new?date=${date}`} className="text-brand underline">{t("Book one")}</Link>
-          </Empty>
+          <>
+            <Empty title={t("No stops on this date")}>
+              <Link href={`/appointments/new?date=${date}`} className="text-brand underline">{t("Book one")}</Link>
+              {" · "}<Link href={calendarDay} className="text-brand underline">{t("Open day in Calendar")}</Link>
+            </Empty>
+            <Suspense fallback={null}><FillLink fill={fill} date={date} t={t} /></Suspense>
+            {tiles()}
+          </>
         ) : view === "map" ? (
           <>
             <div className="-mx-4 -mb-24">
@@ -361,86 +373,38 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
           </>
         ) : (
           <>
-            {/* Money only for those who see Reports. */}
-            <div className={`grid ${["grid-cols-2", "grid-cols-3", "grid-cols-4"][Number(driving != null) + Number(staff.can.reports)]} gap-2 text-center`}>
-              <Stat label={t("Stops")} value={String(stops.length)} />
-              <Stat label={t("Done")} value={`${done}/${stops.length}`} />
-              {staff.can.reports && <Stat label={t("Expected")} value={money(expected)} />}
-              {driving != null && <Stat label={t("Driving")} value={t(minutesLabel(driving))} />}
-            </div>
-
-            {pins.length > 0 && <RouteMap stops={pins} path={road?.path} />}
-            {pins.length < stops.length && (
-              <p className="-mt-2 text-center text-xs text-muted">
-                {stops.length - pins.length} {" "}{t("stop")}{stops.length - pins.length > 1 ? "s" : ""} {" "}{t("not on the map (address not found).")}
-              </p>
+            {allDone && <Notice kind="success">{t("All stops complete")}</Notice>}
+            {nextUp !== -1 && (
+              <section aria-label={t("Next stop")} className="space-y-2">
+                <h2 className="section-label">{t("Next stop")}</h2>
+                {stopCard(stops[nextUp], nextUp, true)}
+              </section>
             )}
-
-            {route && (
-              <ButtonLink href={route} target="_blank" className="w-full">
-                {t("Open the whole route in Google Maps")}
-              </ButtonLink>
-            )}
-
-            <ol className="space-y-3">
-              {stops.map((s, i) => (
-                <li key={s.id} className="space-y-3">
-                  {driveTo(i) != null && (
-                    <p className="text-center text-xs font-semibold text-muted">{t("{minutesLabel} drive", { minutesLabel: t(minutesLabel(driveTo(i)!)) })}{i === 0 ? t(" from the start") : ""}</p>
-                  )}
-                  <div className="card overflow-hidden">
-                  <Link href={`/appointments/${s.id}`} className="flex gap-3 p-4">
-                    <div className="w-16 shrink-0">
-                      <span aria-hidden className="mb-1 flex h-6 w-6 items-center justify-center rounded-full bg-navy text-xs font-bold text-white">
-                        {i + 1}
-                      </span>
-                      <div className="font-bold leading-tight">{timeLabel(s.start_at, tz)}</div>
-                      <div className="text-xs text-muted">{timeLabel(s.end_at, tz)}</div>
-                    </div>
-                    <div className="min-w-0 flex-1 space-y-0.5">
-                      <div className="flex items-start justify-between gap-2">
-                        <span className="text-lg font-bold leading-tight">{s.client_name}</span>
-                        <StatusBadge status={s.paid ? "paid" : s.status} />
-                      </div>
-                      {s.pets.map((p) => (
-                        <div key={p.name} className="truncate text-sm">
-                          <span className="font-semibold">{p.name}</span>{" "}
-                          <PetCodeChips codes={codes.get(p.id)} />
-                          <span className="text-muted"> · {p.services.join(", ")}</span>
-                        </div>
-                      ))}
-                      <div className="truncate text-sm text-muted">{s.address_line ?? t("No address")}</div>
-                      {s.pets.flatMap((p) => vaccines.filter((v) => v.pet_id === p.id).map((v) => (
-                        <div key={p.id + v.name} className={`text-xs font-semibold ${v.expired ? "text-danger" : "text-warn"}`}>
-                          {p.name}: {alertText(v)}
-                        </div>
-                      )))}
-                      {closesOnlineBooking(s) && <div className="text-xs font-semibold text-warn">{noZip}</div>}
-                    </div>
-                  </Link>
-                  <div className="grid grid-cols-3 divide-x divide-line border-t border-line text-sm font-semibold text-brand">
-                    {s.address_line ? (
-                      <a href={directionsUrl({ address: s.address_line, lat: s.lat, lng: s.lng })} target="_blank" rel="noreferrer"
-                        className="flex items-center justify-center gap-1.5 py-3 hover:bg-brand-soft">
-                        <Pin size={16} /> {" "}{t("Directions")}
-                      </a>
-                    ) : (
-                      <span className="flex items-center justify-center gap-1.5 py-3 text-muted">{t("No address")}</span>
-                    )}
-                    <a href={`sms:${s.client_phone}`} className="flex items-center justify-center gap-1.5 py-3 hover:bg-brand-soft">
-                      <Chat size={16} /> {" "}{t("Text")}
-                    </a>
-                    <a href={`tel:${s.client_phone}`} className="flex items-center justify-center gap-1.5 py-3 hover:bg-brand-soft">
-                      <Phone size={16} /> {" "}{t("Call")}
-                    </a>
-                  </div>
-                  </div>
-                </li>
-              ))}
-            </ol>
+            {groups.filter((g) => g.list.length > 0).map((g) => (
+              <section key={g.title} aria-label={g.title} className="space-y-2">
+                <h2 className="section-label">{g.title}</h2>
+                <ol className="space-y-3">
+                  {g.list.map(({ s, i }) => <li key={s.id}>{stopCard(s, i)}</li>)}
+                </ol>
+              </section>
+            ))}
             {ends?.end_address && legs && (
               <p className="text-center text-xs font-semibold text-muted">{t("{minutesLabel} drive back to the end of the day", { minutesLabel: t(minutesLabel(legs.at(-1)!)) })}</p>
             )}
+            {route && (
+              <ButtonLink href={route} target="_blank" kind="secondary" className="w-full">
+                {t("Open the whole route in Google Maps")}
+              </ButtonLink>
+            )}
+            <Suspense fallback={null}><FillLink fill={fill} date={date} t={t} /></Suspense>
+            {/* The day's numbers, after the work. Money only for those who see Reports. */}
+            {(staff.can.reports || driving != null) && (
+              <div className={`grid ${staff.can.reports && driving != null ? "grid-cols-2" : ""} gap-2 text-center`}>
+                {staff.can.reports && <Stat label={t("Expected")} value={money(expected)} />}
+                {driving != null && <Stat label={t("Driving")} value={t(minutesLabel(driving))} />}
+              </div>
+            )}
+            {tiles()}
           </>
         )}
         {/* Off the route but still here, so a visit never just disappears: tap to see or restore it. */}
@@ -463,6 +427,70 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
         )}
       </Page>
     </>
+  );
+}
+
+type ListedVisit = Awaited<ReturnType<typeof listDay>>[number];
+
+/**
+ * A stop: when, who, what state. The next one is bigger, with its drive and its next step; what
+ * changes the visit is a filled button, apart from directions, text and call.
+ */
+function StopCard({ s, n, next, t, tz, drive, fromStart, codes, alerts, warning }: {
+  s: ListedVisit; n: number; next: boolean; t: T; tz: string; drive: number | null; fromStart: boolean;
+  codes: Awaited<ReturnType<typeof petCodesFor>>; alerts: { text: string; expired: boolean }[]; warning: string | null;
+}) {
+  const step = next && !s.paid ? NEXT[s.status] ?? null : null;
+  // Its time is over and it was never closed: most likely done, so that's offered first-hand.
+  const over = next && ["unconfirmed", "confirmed", "en_route"].includes(s.status) && s.end_at.getTime() < new Date().getTime();
+  const quick = "flex items-center justify-center gap-1.5 py-3 hover:bg-brand-soft";
+  return (
+    <div className={`card overflow-hidden ${next ? "ring-2 ring-brand" : ""}`}>
+      <div className="space-y-1.5 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <span className="flex items-center gap-2">
+            <span aria-hidden className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-navy text-xs font-bold text-white">{n}</span>
+            <span className={`font-bold ${next ? "text-lg" : ""}`}>{timeLabel(s.start_at, tz)} – {timeLabel(s.end_at, tz)}</span>
+          </span>
+          <StatusBadge status={s.paid ? "paid" : s.status} />
+        </div>
+        <Link href={`/appointments/${s.id}`} className="block break-words text-lg font-bold leading-tight underline-offset-2 hover:underline">{s.client_name}</Link>
+        {s.pets.map((p) => (
+          <Link key={p.id} href={`/clients/${s.client_id}/pets/${p.id}/care`} className="block py-0.5 text-sm">
+            <span className="font-semibold text-brand">{p.name}</span>{" "}
+            <PetCodeChips codes={codes.get(p.id)} />
+            {p.services.length > 0 && <span className="text-muted"> · {p.services.join(", ")}</span>}
+          </Link>
+        ))}
+        <p className="break-words text-sm text-muted">{s.address_line ?? t("No address")}</p>
+        {(drive != null || next) && (
+          <p className="text-xs font-semibold text-muted">
+            {drive == null ? t("Drive time unavailable")
+              : <>{t("{minutesLabel} drive", { minutesLabel: t(minutesLabel(drive)) })}{fromStart ? t(" from the start") : ""}</>}
+          </p>
+        )}
+        {alerts.map((a) => <p key={a.text} className={`text-xs font-semibold ${a.expired ? "text-danger" : "text-warn"}`}>{a.text}</p>)}
+        {warning && <p className="text-xs font-semibold text-warn">{warning}</p>}
+        {over && <p className="text-sm font-semibold text-warn">{t("This time has passed. If it's finished, mark it done.")}</p>}
+        {(step || over) && (
+          <div className="flex flex-wrap gap-2 pt-1">
+            {over && <StatusButton id={s.id} to="completed" label={t("Mark done")} className="flex-1" />}
+            {step && <StatusButton id={s.id} to={step.to} label={t(step.label)} kind={over ? "secondary" : "primary"} className="flex-1" />}
+          </div>
+        )}
+      </div>
+      <div className="grid grid-cols-3 divide-x divide-line border-t border-line text-sm font-semibold text-brand">
+        {s.address_line || s.lat != null ? (
+          <a href={directionsUrl({ address: s.address_line, lat: s.lat, lng: s.lng })} target="_blank" rel="noreferrer" className={quick}>
+            <Pin size={16} /> {" "}{t("Directions")}
+          </a>
+        ) : (
+          <span className={`${quick} text-muted`}>{t("No address")}</span>
+        )}
+        <a href={`sms:${s.client_phone}`} className={quick}><Chat size={16} /> {" "}{t("Text")}</a>
+        <a href={`tel:${s.client_phone}`} className={quick}><Phone size={16} /> {" "}{t("Call")}</a>
+      </div>
+    </div>
   );
 }
 

@@ -54,6 +54,7 @@ step("inactive clients have their own list and can be made active again");
 await page.goto(clientUrl);
 const petLink = page.locator(`a[href*="/pets/"]`).filter({ hasNotText: "Add pet" }).first();
 await petLink.click();
+await page.getByRole("link", { name: "Edit pet", exact: true }).click();
 await page.waitForURL(/\/pets\/[0-9a-f-]+$/);
 const petUrl = page.url();
 await page.getByRole("button", { name: /passed away/ }).click();

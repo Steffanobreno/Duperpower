@@ -33,6 +33,8 @@ export async function writeClients(
     const existing = new Set(
       (await tx`select phone from clients where business_id = ${target.businessId} and phone = any(${phones})`).map((r) => r.phone),
     );
+    // Someone who only asked for a visit online is a client in the old app: they join the clients.
+    await tx`update clients set provisional = false where business_id = ${target.businessId} and phone = any(${phones}) and provisional`;
     const fresh = clients.filter((c) => !existing.has(c.phone));
     report.existing = clients.length - fresh.length;
     if (fresh.length === 0) return;

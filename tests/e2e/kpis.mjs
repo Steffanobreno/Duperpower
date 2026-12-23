@@ -137,7 +137,7 @@ if (!/\b1\b/.test(overdueText) || /\b2\b/.test(overdueText)) fail(`Overdue clien
 step("Reports: Overdue clients counts only clients past due (1), not those due soon");
 
 // 4. Today (map mode with stops): the 3 tiles, and the visit cards stay above the tab bar.
-await owner.goto(`${BASE}/today`);
+await owner.goto(`${BASE}/today?view=map`);
 await owner.getByRole("img", { name: "Map of the day's visits" }).waitFor();
 for (const name of ["Revenue", "Occupancy this week", "Overdue clients"]) {
   if (!(await tile(name).count())) fail(`Today should show the "${name}" tile`);
@@ -148,7 +148,7 @@ const gap = await owner.evaluate(() =>
   document.querySelector('nav[aria-label="Main"]').getBoundingClientRect().top - document.querySelector('[aria-label="Visits"]').getBoundingClientRect().bottom);
 if (gap < 0) fail(`the cards are ${-gap}px under the tab bar`);
 step("Today (map): Revenue, Occupancy this week and Overdue clients, with the visit cards above the tab bar");
-await owner.goto(`${BASE}/today?view=list`);
+await owner.goto(`${BASE}/today`);
 await tile("Revenue").waitFor();
 if (!(await text("Revenue")).includes("$150.00")) fail("Today's Revenue tile should be $150.00");
 step("Today (list): the tiles too, Revenue $150.00");
@@ -165,14 +165,14 @@ const [{ id: groomerId }] = await db`insert into staff (business_id, name, role,
 await visit(today, "13:00", "14:00", "confirmed", client2, groomerId);
 const groomer = await newPage();
 await login(groomer, GROOMER_EMAIL, GROOMER_PASSWORD);
-await groomer.goto(`${BASE}/today`);
+await groomer.goto(`${BASE}/today?view=map`);
 await groomer.getByRole("heading", { name: "Today" }).waitFor();
 if (await groomer.locator('[role="group"][aria-label="Revenue"]').count()) fail("a groomer without Reports should see no Revenue tile");
 // No money at all on Today, in map mode or in list mode.
 await groomer.getByRole("img", { name: "Map of the day's visits" }).waitFor();
 const dollars = async () => (await groomer.locator("main").innerText()).match(/\$\s?\d[\d,.]*/g);
 if (await dollars()) fail(`a groomer without Reports should see no money on Today (map), got ${await dollars()}`);
-await groomer.goto(`${BASE}/today?view=list`);
+await groomer.goto(`${BASE}/today`);
 await groomer.getByRole("link", { name: "Lee Kpi" }).first().waitFor();
 if (await dollars()) fail(`a groomer without Reports should see no money on Today (list), got ${await dollars()}`);
 await groomer.goto(`${BASE}/reports`);

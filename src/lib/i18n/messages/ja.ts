@@ -176,7 +176,7 @@ export const ja: Messages = {
   "Please read the service agreement, tick the box and type your full name.":
     "同意書を読み、チェックを入れて、フルネームを入力してください。",
   "Please refresh the page and pick your pets again.": "ページを更新して、もう一度ペットを選んでください。",
-  "Sorry, that time was just taken. Please pick another one.": "申し訳ありません、その時間はちょうど埋まりました。別の時間を選んでください。",
+  "Sorry, that time is no longer available. Please pick another one.": "申し訳ありません。その時間は予約できなくなりました。別の時間をお選びください。",
   "Too many tries. Please wait a few minutes or text us.": "試行回数が多すぎます。数分待つか、メッセージでご連絡ください。",
   "You already sent a few requests today. We'll be in touch soon!": "本日はすでに複数のリクエストをいただいています。まもなくご連絡します！",
   "Pick {name}'s size.": "{name}のサイズを選んでください。",
