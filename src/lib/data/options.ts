@@ -57,11 +57,17 @@ export type Option = { id: string; label: string };
 
 /** Every list of the business, in the owner's order. */
 export async function allOptions(businessId: string): Promise<Record<OptionKind, Option[]>> {
-  await seedOnce(businessId);
-  const rows = await sql<{ id: string; kind: OptionKind; label: string }[]>`
-    select id, kind, label from option_lists where business_id = ${businessId} order by kind, sort_order, label`;
+  const read = () => sql<{ seeded: boolean; id: string | null; kind: OptionKind; label: string }[]>`
+    select b.options_seeded as seeded, o.id, o.kind, o.label from businesses b
+    left join option_lists o on o.business_id = b.id where b.id = ${businessId} order by o.kind, o.sort_order, o.label`;
+  let rows = await read();
+  // The starting lists, the first time only: after that, opening a form just reads.
+  if (rows[0] && !rows[0].seeded) {
+    await seedOnce(businessId);
+    rows = await read();
+  }
   const out = Object.fromEntries(Object.keys(OPTION_KINDS).map((k) => [k, [] as Option[]])) as unknown as Record<OptionKind, Option[]>;
-  for (const r of rows) out[r.kind].push({ id: r.id, label: r.label });
+  for (const r of rows) if (r.id) out[r.kind].push({ id: r.id, label: r.label });
   return out;
 }
 

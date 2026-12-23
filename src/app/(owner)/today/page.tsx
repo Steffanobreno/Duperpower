@@ -1,5 +1,5 @@
 import { msg, type T } from "@/lib/i18n";
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import { getOwnerI18n } from "@/lib/i18n/server";
 import type { Metadata } from "next";
 import Link from "@/components/app-link";
@@ -12,10 +12,10 @@ import { addDaysYmd, isYmd, longDayLabel, minutesLabel, money, timeLabel, todayY
 import { ButtonLink, Empty, Notice, Page, PageHeader, StatusBadge } from "@/components/ui";
 import { Chat, Phone, Pin } from "@/components/icons";
 import { StatusButton } from "@/components/status-button";
-import { DayMap, type DayStop } from "@/components/day-map";
+import { DayMap, type DayStop, type LateRoute } from "@/components/day-map";
 import { MonthStrip, WeekStrip, monthGridStart, shiftMonth } from "@/components/week-strip";
 import { locateStops } from "@/lib/geocode";
-import { bestOrder, dayRoute, googleMapsOn } from "@/lib/maps";
+import { bestOrder, dayRoute, googleMapsOn, type DayRoute } from "@/lib/maps";
 import { applyRouteOrderAction } from "./route-actions";
 import { GroomerFilter } from "@/components/groomer-filter";
 import { listGroomers } from "@/lib/data/staff";
@@ -107,14 +107,19 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
   const ends = routeEnds.find((e) => e.id === (groomer ?? staff.staffId));
   // Driving minutes from Google (only with its key): from the day's start to stop 1, between
   // stops, and from the last stop to the day's end. The stops are placed on the map first.
+  const drives = locateStops(stops, staff.region.country).then(() => stops.length === 0 ? null : dayRoute([
+    ...(ends?.start_address ? [{ address: ends.start_address }] : []),
+    ...stops.map((s) => ({ address: s.address_line, lat: s.lat, lng: s.lng })),
+    ...(ends?.end_address ? [{ address: ends.end_address }] : []),
+  ])).catch((e) => { console.error("driving times failed", e); return null; });
+  // Already known (kept from the last time), they show with the day. When Google has to be asked,
+  // the day doesn't wait: the visits show now and the driving times arrive on their own.
+  const LATE = "late" as const;
   const [vaccines, codes, road] = await Promise.all([
     vaccineAlerts(staff, stops.flatMap((s) => s.pets.map((p) => p.id)), date),
     petCodesFor(stops.flatMap((s) => s.pets.map((p) => p.id))),
-    locateStops(stops, staff.region.country).then(() => stops.length === 0 ? null : dayRoute([
-      ...(ends?.start_address ? [{ address: ends.start_address }] : []),
-      ...stops.map((s) => ({ address: s.address_line, lat: s.lat, lng: s.lng })),
-      ...(ends?.end_address ? [{ address: ends.end_address }] : []),
-    ])),
+    // "Find the best order" works from the stops' places on the map, so that one does wait.
+    sp.optimize === "1" ? drives : Promise.race([drives, new Promise<typeof LATE>((r) => setTimeout(() => r(LATE), 300))]),
   ]);
   const dropped = all.filter((a) => ["cancelled", "no_show"].includes(a.status));
   const route = routeUrl(
@@ -130,9 +135,20 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
     bestOrder({ address: ends!.start_address }, stops.map(stopPlace), { address: ends!.end_address ?? ends!.start_address }),
     dayRoute([{ address: ends!.start_address }, ...stops.map(stopPlace), { address: ends!.end_address ?? ends!.start_address }]),
   ]) : [null, null];
-  const legs = road?.minutes ?? null;
-  const driveTo = (i: number) => (legs ? legs[i + (ends?.start_address ? 1 : 0) - 1] ?? null : null);
-  const driving = legs?.reduce((a, b) => a + b, 0) ?? null;
+  const legTo = (r: DayRoute | null, i: number) => r?.minutes[i + (ends?.start_address ? 1 : 0) - 1] ?? null;
+  const total = (r: DayRoute | null) => r?.minutes.reduce((a, b) => a + b, 0) ?? null;
+  /** A piece of the page that depends on the driving times: now, or `meanwhile` until they arrive. */
+  const withRoad = (draw: (r: DayRoute | null) => ReactNode, meanwhile: ReactNode = null) => road !== LATE ? draw(road)
+    // A new key each time: when the page updates (a visit's step was tapped), it doesn't wait for Google either.
+    : <Suspense key={crypto.randomUUID()} fallback={meanwhile}><WhenKnown road={drives} draw={draw} /></Suspense>;
+  const driveLabel = (r: DayRoute | null, i: number) => {
+    const m = legTo(r, i);
+    return m != null ? t("{duration} drive", { duration: t(minutesLabel(m)) }) : null;
+  };
+  // The map gets them as a promise too, and draws itself again when they arrive.
+  const late: Promise<LateRoute> | undefined = road !== LATE ? undefined : drives.then((r) => ({
+    path: r?.path, stops: stops.map((s, i) => ({ lat: s.lat, lng: s.lng, drive: driveLabel(r, i) })),
+  }));
   // The stops as a list; the map is its own view.
   const view = sp.view === "map" ? "map" : "list";
   // The dates on top: one week, or the whole month when opened (▾).
@@ -161,7 +177,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
       address: s.address_line,
       directions: s.address_line || s.lat != null ? directionsUrl({ address: s.address_line, lat: s.lat, lng: s.lng }) : null,
       next: next && { ...next, label: t(next.label) },
-      drive: driveTo(i) != null ? `${t("{duration} drive", { duration: t(minutesLabel(driveTo(i)!)) })}` : null,
+      drive: road === LATE ? null : driveLabel(road, i),
       codes: s.pets.flatMap((p) => codes.get(p.id) ?? []).map((c) => ({ label: c.label, color: c.color })),
       alerts: s.pets.flatMap((p) => vaccines.filter((v) => v.pet_id === p.id).map((v) => `${p.name}: ${alertText(v)}`)),
       warning: closesOnlineBooking(s) ? noZip : null,
@@ -186,11 +202,19 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
     ? [{ title: t("Stops"), list: rest.filter(({ s }) => s.status !== "completed") }, { title: t("Completed"), list: rest.filter(({ s }) => s.status === "completed") }]
     : [{ title: t("Stops"), list: rest }];
   const stopCard = (s: ListedVisit, i: number, next = false) => (
-    <StopCard s={s} n={i + 1} next={next} t={t} tz={tz} drive={driveTo(i)} fromStart={i === 0} codes={codes} warning={closesOnlineBooking(s) ? noZip : null}
+    <StopCard s={s} n={i + 1} next={next} t={t} tz={tz} codes={codes} warning={closesOnlineBooking(s) ? noZip : null}
+      drive={withRoad((r) => <DriveLine minutes={legTo(r, i)} next={next} fromStart={i === 0} t={t} />)}
       alerts={s.pets.flatMap((p) => vaccines.filter((v) => v.pet_id === p.id).map((v) => ({ text: `${p.name}: ${alertText(v)}`, expired: v.expired })))} />
   );
   const expected = stops.reduce((sum, s) => sum + s.total_cents, 0);
   const done = stops.filter((s) => s.status === "completed").length;
+
+  const dayTotals = (driving: number | null) => (staff.can.reports || driving != null) && (
+    <div className={`grid ${staff.can.reports && driving != null ? "grid-cols-2" : ""} gap-2 text-center`}>
+      {staff.can.reports && <Stat label={t("Expected")} value={money(expected)} />}
+      {driving != null && <Stat label={t("Driving")} value={t(minutesLabel(driving))} />}
+    </div>
+  );
 
   return (
     <>
@@ -258,7 +282,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
             <p className="text-muted">
               <strong className="text-ink">{stops.length === 1 ? t("1 stop") : t("{n} stops", { n: stops.length })}</strong>
               {" "}{t("· {done}/{n} done", { done, n: stops.length })}
-              {driving != null && <> · {t("{duration} drive", { duration: t(minutesLabel(driving)) })}</>}
+              {withRoad((r) => total(r) != null && <> · {t("{duration} drive", { duration: t(minutesLabel(total(r)!)) })}</>)}
             </p>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <nav aria-label={t("View")} className="flex rounded-full bg-surface p-0.5 shadow-[var(--shadow-card)]">
@@ -363,7 +387,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
         ) : view === "map" ? (
           <>
             <div className="-mx-4 -mb-24">
-              <DayMap stops={cards} path={road?.path} route={route} compact={monthOpen} start={startCard}
+              <DayMap stops={cards} path={road === LATE ? undefined : road?.path} late={late} route={route} compact={monthOpen} start={startCard}
                 overlay={<Suspense fallback={<span />}><FillLink fill={fill} date={date} t={t} overlay /></Suspense>} />
             </div>
             {/* The map's -mb-24 lets the cards reach down; this keeps whatever comes below it (the tiles,
@@ -388,9 +412,9 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
                 </ol>
               </section>
             ))}
-            {ends?.end_address && legs && (
-              <p className="text-center text-xs font-semibold text-muted">{t("{minutesLabel} drive back to the end of the day", { minutesLabel: t(minutesLabel(legs.at(-1)!)) })}</p>
-            )}
+            {ends?.end_address && withRoad((r) => r && (
+              <p className="text-center text-xs font-semibold text-muted">{t("{minutesLabel} drive back to the end of the day", { minutesLabel: t(minutesLabel(r.minutes.at(-1)!)) })}</p>
+            ))}
             {route && (
               <ButtonLink href={route} target="_blank" kind="secondary" className="w-full">
                 {t("Open the whole route in Google Maps")}
@@ -398,12 +422,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
             )}
             <Suspense fallback={null}><FillLink fill={fill} date={date} t={t} /></Suspense>
             {/* The day's numbers, after the work. Money only for those who see Reports. */}
-            {(staff.can.reports || driving != null) && (
-              <div className={`grid ${staff.can.reports && driving != null ? "grid-cols-2" : ""} gap-2 text-center`}>
-                {staff.can.reports && <Stat label={t("Expected")} value={money(expected)} />}
-                {driving != null && <Stat label={t("Driving")} value={t(minutesLabel(driving))} />}
-              </div>
-            )}
+            {withRoad((r) => dayTotals(total(r)), dayTotals(null))}
             {tiles()}
           </>
         )}
@@ -436,8 +455,8 @@ type ListedVisit = Awaited<ReturnType<typeof listDay>>[number];
  * A stop: when, who, what state. The next one is bigger, with its drive and its next step; what
  * changes the visit is a filled button, apart from directions, text and call.
  */
-function StopCard({ s, n, next, t, tz, drive, fromStart, codes, alerts, warning }: {
-  s: ListedVisit; n: number; next: boolean; t: T; tz: string; drive: number | null; fromStart: boolean;
+function StopCard({ s, n, next, t, tz, drive, codes, alerts, warning }: {
+  s: ListedVisit; n: number; next: boolean; t: T; tz: string; drive: ReactNode;
   codes: Awaited<ReturnType<typeof petCodesFor>>; alerts: { text: string; expired: boolean }[]; warning: string | null;
 }) {
   const step = next && !s.paid ? NEXT[s.status] ?? null : null;
@@ -463,12 +482,7 @@ function StopCard({ s, n, next, t, tz, drive, fromStart, codes, alerts, warning 
           </Link>
         ))}
         <p className="break-words text-sm text-muted">{s.address_line ?? t("No address")}</p>
-        {(drive != null || next) && (
-          <p className="text-xs font-semibold text-muted">
-            {drive == null ? t("Drive time unavailable")
-              : <>{t("{minutesLabel} drive", { minutesLabel: t(minutesLabel(drive)) })}{fromStart ? t(" from the start") : ""}</>}
-          </p>
-        )}
+        {drive}
         {alerts.map((a) => <p key={a.text} className={`text-xs font-semibold ${a.expired ? "text-danger" : "text-warn"}`}>{a.text}</p>)}
         {warning && <p className="text-xs font-semibold text-warn">{warning}</p>}
         {over && <p className="text-sm font-semibold text-warn">{t("This time has passed. If it's finished, mark it done.")}</p>}
@@ -492,6 +506,21 @@ function StopCard({ s, n, next, t, tz, drive, fromStart, codes, alerts, warning 
       </div>
     </div>
   );
+}
+
+/** The drive to a stop. The next one also says when it isn't known. */
+function DriveLine({ minutes, next, fromStart, t }: { minutes: number | null; next: boolean; fromStart: boolean; t: T }) {
+  if (minutes == null && !next) return null;
+  return (
+    <p className="text-xs font-semibold text-muted">
+      {minutes == null ? t("Drive time unavailable")
+        : <>{t("{minutesLabel} drive", { minutesLabel: t(minutesLabel(minutes)) })}{fromStart ? t(" from the start") : ""}</>}
+    </p>
+  );
+}
+
+async function WhenKnown({ road, draw }: { road: Promise<DayRoute | null>; draw: (r: DayRoute | null) => ReactNode }) {
+  return draw(await road);
 }
 
 // The month's revenue, the week's occupancy and overdue clients: on today's date, for those who see Reports.

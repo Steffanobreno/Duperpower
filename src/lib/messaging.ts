@@ -471,14 +471,17 @@ export async function runMessagingJobs() {
 /**
  * Tells the owner something happened (a new online request, a cancellation, a reschedule
  * request): an email to the business email in Settings and a notification on their phone.
- * `url` is the screen the notification opens.
+ * `url` is the screen the notification opens. Sent after the screen has answered, so a client
+ * booking or confirming doesn't wait on the owner's mail server.
  */
 export async function notifyOwner(businessId: string, subject: string, text: string, url?: string) {
-  const [b] = await sql<{ email: string | null; name: string }[]>`select email, name from businesses where id = ${businessId}`;
-  await Promise.all([
-    b?.email && emailConfigured() ? sendEmail({ to: b.email, subject, text, fromName: b.name }).catch(() => {}) : null,
-    sendPush(businessId, { title: subject, body: text.split("\n")[0], url }).catch(() => 0),
-  ]);
+  await inBackground(async () => {
+    const [b] = await sql<{ email: string | null; name: string }[]>`select email, name from businesses where id = ${businessId}`;
+    await Promise.all([
+      b?.email && emailConfigured() ? sendEmail({ to: b.email, subject, text, fromName: b.name }).catch((e) => console.error("owner email failed", e)) : null,
+      sendPush(businessId, { title: subject, body: text.split("\n")[0], url }).catch(() => 0),
+    ]);
+  });
 }
 
 /**

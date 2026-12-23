@@ -1,7 +1,7 @@
 "use client";
 import { useT } from "@/components/i18n";
 import Link from "@/components/app-link";
-import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
 import "leaflet/dist/leaflet.css";
 import { drawDayMap, type MapEngine } from "./map-engines";
 import { setStatusAction } from "@/app/(owner)/appointments/actions";
@@ -32,11 +32,16 @@ export type DayStop = {
   warning?: string | null;
 };
 
+/** What Google answers after the map is on screen: the road, and each stop's place and drive, in the stops' order. */
+export type LateRoute = { path?: [number, number][]; stops: Pick<DayStop, "lat" | "lng" | "drive">[] };
+
 // The smallest map: still room for a visit card and the "Route in Google Maps" button.
 const MIN_HEIGHT = 300;
 
-export function DayMap({ stops, path, route, compact = false, overlay, start = 0 }: {
+export function DayMap({ stops: known, path: knownPath, late, route, compact = false, overlay, start = 0 }: {
   stops: DayStop[]; path?: [number, number][]; route?: string | null;
+  /** The road and the driving times, when they weren't known yet (Today doesn't wait for Google). */
+  late?: Promise<LateRoute>;
   /** The card to open on (Today: the visit that's next, not the day's first). */
   start?: number;
   /** Smaller, when the whole month is open above it. */
@@ -45,6 +50,16 @@ export function DayMap({ stops, path, route, compact = false, overlay, start = 0
   overlay?: ReactNode;
 }) {
   const { t } = useT();
+  const [arrived, setArrived] = useState<{ from: Promise<LateRoute>; route: LateRoute } | null>(null);
+  useEffect(() => {
+    let gone = false;
+    // (Wrapped: the promise React hands over from the server has a `then` that returns nothing.)
+    if (late) Promise.resolve(late).then((r) => { if (!gone) setArrived({ from: late, route: r }); }).catch(() => {}); // cut off: the map stays as it is
+    return () => { gone = true; };
+  }, [late]);
+  const extra = arrived && arrived.from === late ? arrived.route : null; // (not another day's)
+  const stops = useMemo(() => (extra ? known.map((s, i) => ({ ...s, ...extra.stops[i] })) : known), [known, extra]);
+  const path = extra?.path ?? knownPath;
   const outer = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const rail = useRef<HTMLDivElement>(null);
