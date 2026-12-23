@@ -163,7 +163,8 @@ export default async function CheckoutPage({ params, searchParams }: PageProps<"
           <section className="space-y-2" aria-label={t("Collect payment")}>
             <h2 className="section-label px-1">{t("Collect payment")}</h2>
             <div className="card px-4 py-5">
-              <PaymentForm action={recordPaymentAction.bind(null, id)} balanceCents={balance}
+              {/* A new balance is a new payment: after a partial one, or a change to the bill, the form starts again. */}
+              <PaymentForm key={`${payments.length}:${balance}`} action={recordPaymentAction.bind(null, id)} balanceCents={balance}
                 serviceCents={serviceAfterDiscount} clientName={fullName(appt.client)} />
             </div>
             <Link href={`/appointments/${id}`} className="block py-2 text-center text-sm font-semibold text-muted">
