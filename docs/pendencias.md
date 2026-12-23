@@ -2,12 +2,19 @@
 
 Atualizado em 2026-11-21. Última publicação na master: 2026-11-30 (PR #9: relatórios contam o dinheiro no dia da visita). Antes: 2026-11-25 (PR #8: tela Pending, repetir com outro horário, Payment received, pets na visita), 2026-11-23 (PR #7: pedidos online que sumiam, escolher quem recebe no Send to all), 2026-11-22 (PR #6: Abandonados com 20 mensagens, Limpar recuperados, aviso de horário estimado, cópia do banco corrigida). Antes: 2026-11-21 (PR #5, sem tempo de deslocamento), 2026-11-21 (PR #4), 2026-11-20 (PR #3) e 2026-11-15 (a Onda 1, o modo de teste dos pagamentos, as correções jurídicas, o limite por tempo de carro e o botão de voltar). Marque com [x] o que for feito.
 
-## 🆕 Para publicar: vírgula no valor, Decline com pergunta e Restore (2026-12-23)
+## 🆕 Para publicar: dinheiro, pedidos, volta das telas, conexão fraca, velocidade e painel admin (2026-12-23)
 
 - **Vírgula no valor:** "12,50" era lido como $1.250,00. Agora vale $12,50 na gorjeta, no valor recebido, no dinheiro entregue (troco), em desconto, taxa e imposto, no preço do serviço da visita e no recibo feito à mão. "1,200" continua sendo mil e duzentos.
 - **Decline** em Booking requests pergunta antes de recusar.
 - **Restore** em um pedido recusado devolve o pedido para Waiting, sem mandar mensagem ao cliente. Se o horário já foi ocupado por outro agendamento online, avisa e não muda nada.
-- Sem mudança no banco. Testes novos: `tests/money.test.mjs`, `tests/e2e/comma-amounts.mjs`, `tests/e2e/decline-restore.mjs`.
+- **Painel `/admin`:** cada página confere sozinha se quem abre é administrador. Antes, qualquer conta logada conseguia ler os dados das páginas. Um e-mail da lista `ADMIN_EMAILS` que ainda não tem conta não pode mais ser usado por outra pessoa no cadastro, na troca de e-mail ou no login de equipe.
+- **Pagamento parcial:** depois de receber uma parte, a tela mostra só o que falta e zera a gorjeta.
+- **New client durante um agendamento:** o dia, a hora e o groomer escolhidos continuam lá na volta (também em Add a pet).
+- **Editar serviços a partir da cobrança** volta para a cobrança, com o novo total. **"The client will pay later"** termina em Hoje com o aviso "Visit left unpaid".
+- **Conexão caiu no agendamento online:** a página avisa, guarda tudo o que foi digitado, e o próximo toque tenta de novo. Se o pedido tinha chegado e só a resposta se perdeu, o segundo toque confirma o mesmo pedido, sem duplicar (vale por 1 hora, para um pedido idêntico).
+- **Mais rápido:** Hoje mostra as visitas sem esperar o Google (os tempos de carro chegam depois). O agendamento do cliente não espera mais o seu e-mail de aviso. As listas de cliente e de despesa só são gravadas uma vez.
+- Sem mudança no banco. Testes novos: `tests/money.test.mjs` e, em `tests/e2e/`, `comma-amounts`, `decline-restore`, `admin-access`, `partial-payment`, `book-new-client`, `checkout-returns`, `booking-connection`, `slow-services`.
+- [ ] **ADMIN_EMAILS:** criar a conta do administrador antes de pôr o e-mail na lista (com o e-mail já na lista, o cadastro é recusado).
 - [ ] **Cancel em um pedido ainda em espera** (tela da visita → More actions) não faz nada. Decidir: tirar o botão ou fazer recusar.
 - [ ] `tests/e2e/slice.mjs` está desatualizado: para no link do mapa (agora em outra aba) e, depois, no calendário.
 
