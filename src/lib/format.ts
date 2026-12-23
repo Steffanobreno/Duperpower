@@ -146,8 +146,8 @@ export const sizesFor = (r: SizeUnits) => SIZES.map((s) => ({
 /** Typical breeds of each size, to help clients pick (breed names stay in English, as in the breed
     list). By length they match the website's price guide; by weight the bands are other dogs. */
 const EXAMPLES: Record<SizeClass, string> = {
-  small: "Chihuahua, Yorkie, Maltese, Shih Tzu, Toy Poodle",
-  medium: "Cavalier, Beagle, Cocker Spaniel, Mini Poodle",
+  small: "Toy Poodle, Chihuahua, Mini Pinscher",
+  medium: "Yorkie, Maltese, Cavalier, Beagle, Cocker Spaniel, Mini Poodle",
   large: "Mini Doodle, Springer Spaniel, Border Collie",
   xlarge: "Golden, Lab, Standard Doodle, German Shepherd",
 };

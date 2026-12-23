@@ -27,7 +27,9 @@ try {
   await see("No payment to request a visit.");
   await page.getByText("See prices by size").click();
   check(await page.getByRole("row", { name: /X-Large/ }).innerText().then((x) => x.includes("$149") && x.includes("$199")), "prices, from and by size, before any question");
-  check((await page.getByRole("row", { name: /^Small/ }).innerText()).includes("Chihuahua"), "the price table names example breeds");
+  const examples = async (size) => page.getByRole("row", { name: new RegExp(`^${size}`) }).innerText();
+  check((await examples("Small")).includes("Toy Poodle, Chihuahua, Mini Pinscher"), "the price table names the Small example breeds");
+  check(/Yorkie, Maltese/.test(await examples("Medium")), "Yorkie and Maltese are Medium examples");
   await page.getByText("See prices by size").click();
   const next = await button("Next").boundingBox();
   check(next.y + next.height <= 780, "Next fits on a phone's first screen");
