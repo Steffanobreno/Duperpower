@@ -26,6 +26,7 @@ export function DoneToast({ kind }: { kind?: string }) {
   const text = shown === "booked" ? t("Visit booked")
     : shown === "moved" ? t("Visit moved")
     : shown === "waitlist" ? t("Added to the waitlist")
+    : shown === "unpaid" ? t("Visit left unpaid")
     : shown === "blocked" ? t("Time blocked")
     : shown === "saved" ? t("Saved") : null;
   return text ? <Toast>{text}</Toast> : null;

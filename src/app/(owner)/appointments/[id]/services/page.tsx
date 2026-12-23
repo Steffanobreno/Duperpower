@@ -14,10 +14,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Edit services") };
 }
 
-export default async function EditServicesPage({ params }: PageProps<"/appointments/[id]/services">) {
+export default async function EditServicesPage({ params, searchParams }: PageProps<"/appointments/[id]/services">) {
   const { t } = await getOwnerI18n();
   const staff = await requireStaff();
   const { id } = await params;
+  // Opened from the bill: it goes back to the bill, else to the visit.
+  const parent = (await searchParams).from === "checkout" ? `/appointments/${id}/checkout` : `/appointments/${id}`;
   const [appt, services, [invoice]] = await Promise.all([
     getAppointment(staff, id),
     listServices(staff),
@@ -33,7 +35,7 @@ export default async function EditServicesPage({ params }: PageProps<"/appointme
       .map((r) => [r.service_id, { priceCents: r.price_cents, minutes: r.duration_min }]));
   return (
     <>
-      <PageHeader title={t("Edit services")} back={`/appointments/${id}`} />
+      <PageHeader title={t("Edit services")} back={parent} />
       <Page>
         {invoice && (
           <Notice kind="info">
@@ -44,6 +46,7 @@ export default async function EditServicesPage({ params }: PageProps<"/appointme
         )}
         <ServicesEditor
           appointmentId={id}
+          doneHref={`${parent}?saved=1`}
           startIso={appt.start_at.toISOString()}
           timezone={staff.timezone}
           pets={appt.pets.map((p) => ({

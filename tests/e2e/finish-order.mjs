@@ -63,8 +63,8 @@ await setFirstPrice(120);
 const add = page.getByLabel("Add a service for Biscuit");
 await add.selectOption(await add.locator("option", { hasText: "De-shedding" }).getAttribute("value"));
 await page.getByRole("button", { name: "Save changes" }).click();
-await page.waitForURL((u) => u.pathname === new URL(apptUrl).pathname);
-await page.getByRole("link", { name: /Collect payment \$165\.00/ }).click();
+await page.waitForURL(/\/checkout\?saved=1/); // opened from the bill, so back to the bill
+await page.getByText("Balance outstanding").locator("xpath=..").getByText("$165.00").waitFor();
 await page.getByText("Biscuit").first().waitFor();
 await page.getByText("$120.00").first().waitFor();
 step("at checkout the price changed to $120 and De-shedding was added: $165 to collect");
@@ -104,9 +104,11 @@ await page.getByText("Order finished · Paid in full").waitFor();
 step("a $0 visit finishes with no charge");
 
 // 5. Pay later leaves it unpaid.
-await book("16:00");
+const laterUrl = await book("16:00");
 await runTheDay();
 await page.getByRole("link", { name: "The client will pay later (leave it unpaid)" }).click();
+await page.waitForURL((u) => u.pathname === "/today" && !u.search);
+await page.goto(laterUrl);
 await page.getByText("UNPAID").waitFor();
 await page.getByRole("link", { name: /Collect payment \$109\.00/ }).waitFor();
 step("'pay later' leaves the finished visit unpaid, with Collect payment ready");

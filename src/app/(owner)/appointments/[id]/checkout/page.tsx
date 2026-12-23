@@ -18,6 +18,7 @@ import {
   reopenInvoiceAction,
   saveVisitTimesAction,
   startCheckoutAction, deletePaymentAction } from "../../actions";
+import { Toast } from "@/components/toast";
 import { PaymentForm } from "../../payment-form";
 import { getReceipt } from "@/lib/data/receipts";
 import { ReceiptActions } from "@/components/receipt-actions";
@@ -75,6 +76,7 @@ export default async function CheckoutPage({ params, searchParams }: PageProps<"
     <>
       <PageHeader title={open ? t("Finish order") : t("Receipt #{number}", { number: invoice.number })} back={`/appointments/${id}`} />
       <Page>
+        {sp.saved === "1" && <Toast>{t("Saved")}</Toast>}
         {!open && <Notice kind="success">{t("Order finished · Paid in full")}</Notice>}
         {open && (
           <ol className="grid grid-cols-3 gap-1 text-center text-xs font-semibold" aria-label={t("Steps")}>
@@ -105,7 +107,7 @@ export default async function CheckoutPage({ params, searchParams }: PageProps<"
 
         <div className="flex items-center justify-between px-1">
           <h2 className="section-label">{t("Services")}</h2>
-          <Link href={`/appointments/${id}/services`} className="text-sm font-semibold text-brand">{t("Edit services & prices")}</Link>
+          <Link href={`/appointments/${id}/services?from=checkout`} className="text-sm font-semibold text-brand">{t("Edit services & prices")}</Link>
         </div>
         <section className="card divide-y divide-line">
           {[...byPet.entries()].map(([pet, list]) => (
@@ -167,7 +169,7 @@ export default async function CheckoutPage({ params, searchParams }: PageProps<"
               <PaymentForm key={`${payments.length}:${balance}`} action={recordPaymentAction.bind(null, id)} balanceCents={balance}
                 serviceCents={serviceAfterDiscount} clientName={fullName(appt.client)} />
             </div>
-            <Link href={`/appointments/${id}`} className="block py-2 text-center text-sm font-semibold text-muted">
+            <Link href="/today?done=unpaid" replace className="block py-2 text-center text-sm font-semibold text-muted">
               {t("The client will pay later (leave it unpaid)")}
             </Link>
           </section>

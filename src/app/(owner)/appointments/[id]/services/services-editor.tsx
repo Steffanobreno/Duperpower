@@ -30,8 +30,10 @@ const withKeys = (p: Pet): PetState => ({ ...p, lines: p.lines.map((l) => ({ ...
 // that price for the pet's next visits), add or remove a service, add or remove a pet.
 // Time changes move the visit's end.
 export function ServicesEditor({
-  appointmentId, startIso, timezone, pets, otherPets = [], catalog, canKeepPrices = true,
+  appointmentId, doneHref, startIso, timezone, pets, otherPets = [], catalog, canKeepPrices = true,
 }: {
+  /** The screen that shows the result: the visit, or its bill. */
+  doneHref: string;
   appointmentId: string; startIso: string; timezone: string; pets: Pet[]; otherPets?: Pet[]; catalog: CatalogItem[];
   canKeepPrices?: boolean;
 }) {
@@ -75,8 +77,8 @@ export function ServicesEditor({
         router.refresh();
         return;
       }
-      // A replace: Back from the visit goes where the owner came from, not to this editor again.
-      router.replace(`/appointments/${appointmentId}?saved=1`);
+      // A replace: Back from the visit (or its bill) goes where the owner came from, not to this editor again.
+      router.replace(doneHref);
     });
 
   return (

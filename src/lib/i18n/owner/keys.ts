@@ -2067,5 +2067,6 @@ export const OWNER_KEYS: string[] = [
  "All stops complete",
  "Next stop",
  "Drive time unavailable",
- "This time has passed. If it's finished, mark it done."
+ "This time has passed. If it's finished, mark it done.",
+ "Visit left unpaid"
 ];

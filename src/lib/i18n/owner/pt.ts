@@ -2065,4 +2065,5 @@ export const pt: string[] = ["Agendamento abandonado",
 "Todas as paradas concluídas",
 "Próxima parada",
 "Tempo de carro indisponível",
-"Este horário já passou. Se terminou, marque como feita."];
+"Este horário já passou. Se terminou, marque como feita.",
+"Visita deixada sem pagar"];

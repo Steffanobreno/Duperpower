@@ -2065,4 +2065,5 @@ export const id: string[] = ["Pemesanan yang ditinggalkan",
 "Semua perhentian selesai",
 "Perhentian berikutnya",
 "Waktu berkendara tidak tersedia",
-"Waktu ini sudah lewat. Jika sudah selesai, tandai selesai."];
+"Waktu ini sudah lewat. Jika sudah selesai, tandai selesai.",
+"Kunjungan dibiarkan belum dibayar"];
