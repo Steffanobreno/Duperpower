@@ -1,12 +1,13 @@
 "use client";
 import { hasBuiltInArtwork } from "@/lib/product";
-import { useRef, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useTransition, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { StepCard } from "@/components/client-shell";
 import { isBigBreed, pluralBreed } from "@/lib/breeds";
 import { BreedField } from "@/components/breed-field";
 import { minutesLabel, sizesFor } from "@/lib/format";
+import { inFrame, tellSite } from "@/lib/embed";
 import { blobToDataUrl, resizeImage } from "@/lib/resize-image";
 import type { DaySlots } from "@/lib/booking";
 import {
@@ -151,6 +152,17 @@ export function BookingWizard({
     long ? { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" } : { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
 
   const step = history.at(-1)!;
+  // A number typed (or filled in by the browser) before this code arrived is only in the field.
+  const phoneField = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (phoneField.current?.value) setPhone(phoneField.current.value);
+  }, []);
+  // Inside the website the page around scrolls, not this one: ask it to show each new screen's top.
+  const shown = useRef(history);
+  useEffect(() => {
+    if (shown.current !== history || done) tellSite({ type: "fino:booking-step" });
+    shown.current = history;
+  }, [history, done]);
   const go = (s: Step) => {
     setError(null);
     setHistory([...history, s]);
@@ -322,6 +334,7 @@ export function BookingWizard({
           <label className="mt-7 block">
             <span className="mb-2 block font-bold">{t("Start with your phone number")}</span>
             <input
+              ref={phoneField}
               type="tel"
               inputMode="tel"
               autoComplete="tel"
@@ -1024,17 +1037,51 @@ function PhotoPicker({ name, photo, onPhoto }: { name: string; photo?: string; o
   );
 }
 
+/** The part of the page on screen. Inside the website the frame is as tall as the form, so its
+    middle or bottom can be far off screen. Null outside a frame: all of it is. */
+function useVisiblePart(ref: React.RefObject<HTMLElement | null>) {
+  const [part, setPart] = useState<{ top: number; bottom: number; height: number } | null>(null);
+  useLayoutEffect(() => {
+    if (!inFrame()) return;
+    let seen: IntersectionObserver | undefined;
+    const measure = () => {
+      seen?.disconnect();
+      // The browser's own measure of what is on screen, which works across sites.
+      seen = new IntersectionObserver(([e], self) => {
+        self.disconnect();
+        const { top, bottom, height } = e.intersectionRect;
+        // Too little on screen to use (scrolled to the website's footer): keep the whole frame.
+        if (height < 320) return;
+        // The website's header (up to 81px) may lie over the top of the frame.
+        const clear = top + 81;
+        setPart({ top: clear, bottom: e.boundingClientRect.height - bottom, height: bottom - clear });
+      });
+      seen.observe(ref.current!);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => {
+      seen?.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [ref]);
+  return part;
+}
+
 function Sheet({ title, sub, onClose, children }: { title: string; sub?: string; onClose: () => void; children: ReactNode }) {
   const { t } = useT();
+  const backdrop = useRef<HTMLDivElement>(null);
+  const area = useVisiblePart(backdrop);
   // Drawn at the end of the page (a portal), so no header or card can cover its top or bottom.
   return createPortal(
-    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-navy/50 animate-fade sm:items-center" onClick={onClose}>
+    <div ref={backdrop} className="fixed inset-0 z-[70] flex items-end justify-center bg-navy/50 animate-fade sm:items-center" onClick={onClose}
+      style={{ "--sheet-area": area ? `${area.height}px` : "100dvh", ...(area && { paddingTop: area.top, paddingBottom: area.bottom }) } as CSSProperties}>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="sheet-title"
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-[28px] bg-surface p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl animate-sheet sm:rounded-[28px]"
+        className="max-h-[calc(var(--sheet-area)*0.92)] w-full max-w-lg overflow-y-auto rounded-t-[28px] bg-surface p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl animate-sheet sm:rounded-[28px]"
       >
         <div className="mb-5 flex items-start gap-3">
           <div className="flex-1">
@@ -1096,7 +1143,7 @@ function AgreementSheet({
   const [agreed, setAgreed] = useState(false);
   return (
     <Sheet title={title} onClose={onClose}>
-      <div className="max-h-[40dvh] overflow-y-auto rounded-2xl border border-line bg-bg p-4" tabIndex={0} aria-label={t("Service agreement")}>
+      <div className="max-h-[calc(var(--sheet-area)*0.4)] overflow-y-auto rounded-2xl border border-line bg-bg p-4" tabIndex={0} aria-label={t("Service agreement")}>
         {agreement}
       </div>
       <label className="mt-4 flex items-start gap-3">
