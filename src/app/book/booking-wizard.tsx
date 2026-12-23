@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { StepCard } from "@/components/client-shell";
 import { isBigBreed, pluralBreed } from "@/lib/breeds";
 import { BreedField } from "@/components/breed-field";
-import { minutesLabel, sizesFor } from "@/lib/format";
+import { minutesLabel, sizeExamples, sizesFor } from "@/lib/format";
 import { inFrame, tellSite } from "@/lib/embed";
 import { blobToDataUrl, resizeImage } from "@/lib/resize-image";
 import type { DaySlots } from "@/lib/booking";
@@ -958,11 +958,12 @@ function SizePicker({ breed, value, onChange }: { breed?: string; value: string;
     const [en, detail] = (whole !== s.label ? whole : s.label).replace(/\)$/, "").split(" (");
     const name = whole !== s.label ? en : t(en);
     return (
-      <button key={s.value} type="button" role="radio" aria-checked={value === s.value} aria-label={`${name} (${detail})`}
+      <button key={s.value} type="button" role="radio" aria-checked={value === s.value} aria-label={`${name} (${detail}): ${sizeExamples(s.value, region)}`}
         onClick={() => onChange(s.value)}
         className={`rounded-2xl border-2 text-left ${small ? "px-3 py-2" : "px-3 py-3"} ${value === s.value ? "border-brand bg-brand-soft" : "border-line"}`}>
         <span className={`block font-bold ${small ? "text-sm" : ""}`}>{name}</span>
         <span className={`block text-muted ${small ? "text-xs" : "text-sm"}`}>{detail}</span>
+        <span className="mt-1 block text-xs leading-snug text-muted">{sizeExamples(s.value, region)}</span>
       </button>
     );
   };
@@ -1218,7 +1219,8 @@ function StartingPrices({ services }: { services: Service[] }) {
             <tbody>
               {sizesFor(region).map((s) => (
                 <tr key={s.value} className="border-t border-line">
-                  <th scope="row" className="py-1.5 text-start font-medium">{t(s.label.split(" (")[0])} <span className="font-normal text-muted">{s.label.match(/\((.*)\)$/)?.[1]}</span></th>
+                  <th scope="row" className="py-1.5 text-start font-medium">{t(s.label.split(" (")[0])} <span className="font-normal text-muted">{s.label.match(/\((.*)\)$/)?.[1]}</span>
+                    <span className="block text-xs font-normal text-muted">{sizeExamples(s.value, region)}</span></th>
                   {kinds.map((k) => <td key={k} className="py-1.5 text-end font-bold">{lowest(k, s.value)}</td>)}
                 </tr>
               ))}

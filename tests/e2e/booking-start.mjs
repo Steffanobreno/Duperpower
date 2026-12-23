@@ -27,6 +27,7 @@ try {
   await see("No payment to request a visit.");
   await page.getByText("See prices by size").click();
   check(await page.getByRole("row", { name: /X-Large/ }).innerText().then((x) => x.includes("$149") && x.includes("$199")), "prices, from and by size, before any question");
+  check((await page.getByRole("row", { name: /^Small/ }).innerText()).includes("Chihuahua"), "the price table names example breeds");
   await page.getByText("See prices by size").click();
   const next = await button("Next").boundingBox();
   check(next.y + next.height <= 780, "Next fits on a phone's first screen");
