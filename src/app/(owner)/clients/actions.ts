@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { requireStaff, requirePermission } from "@/lib/auth";
 import { isUniqueViolation, sql } from "@/lib/db";
 import { normalizePhone, parseMoney, SIZES, sizeFromWeight, weightIn } from "@/lib/format";
+import { bookingSlot } from "@/lib/booking-slot";
 import { geocode } from "@/lib/maps";
 import { savePetPhoto } from "@/lib/pet-photos";
 import { sendEmail } from "@/lib/email";
@@ -15,6 +16,12 @@ export type FormState = { error?: string } | undefined;
 const text = (form: FormData, key: string) => {
   const v = String(form.get(key) ?? "").trim();
   return v === "" ? null : v;
+};
+
+/** "&date=…&time=…&groomer=…" when the client is being added on the way to a booking, else "". */
+const slotOf = (form: FormData) => {
+  const slot = bookingSlot(new URLSearchParams(String(form.get("slot") ?? "")));
+  return slot && `&${slot}`;
 };
 
 function readClient(form: FormData, country: string) {
@@ -88,7 +95,8 @@ export async function createClientAction(_: FormState, form: FormData): Promise<
     throw e;
   }
   revalidatePath("/clients");
-  // Their first pet, typed on the same screen: then straight to the client.
+  const slot = slotOf(form);
+  // Their first pet, typed on the same screen: then straight to the client, or on with the booking.
   const petName = String(form.get("pet_name") ?? "").trim().slice(0, 80);
   if (petName) {
     const rg = staff.region;
@@ -98,9 +106,9 @@ export async function createClientAction(_: FormState, form: FormData): Promise<
     await sql`insert into pets (client_id, name, breed, size_class, weight_lbs)
               select ${id}::uuid, ${petName}::text, ${text(form, "pet_breed")}::text, ${sizeClass}::text, ${lbs}::numeric
               where not exists (select 1 from pets where client_id = ${id} and lower(name) = lower(${petName}::text) and deceased_at is null)`;
-    redirect(`/clients/${id}?saved=1`, RedirectType.replace);
+    redirect(slot ? `/appointments/new?client=${id}${slot}` : `/clients/${id}?saved=1`, RedirectType.replace);
   }
-  redirect(`/clients/${id}/pets/new?first=1`, RedirectType.replace);
+  redirect(`/clients/${id}/pets/new?first=1${slot}`, RedirectType.replace);
 }
 
 /** Someone who only asked for a visit online becomes a client, without accepting a request. */
@@ -230,7 +238,7 @@ export async function savePetAction(clientId: string, petId: string | null, _: F
               ${v.sex}, ${v.behavior}, ${v.behavior_tags}, ${v.fixed}, ${v.vet_name}, ${v.vet_phone}, ${v.notes}, ${v.rebook_every_days})`;
   }
   revalidatePath(`/clients/${clientId}`);
-  redirect(form.get("then") === "book" ? `/appointments/new?client=${clientId}` : `/clients/${clientId}?saved=1`, RedirectType.replace);
+  redirect(form.get("then") === "book" ? `/appointments/new?client=${clientId}${slotOf(form)}` : `/clients/${clientId}?saved=1`, RedirectType.replace);
 }
 
 

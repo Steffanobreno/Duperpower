@@ -105,10 +105,12 @@ function BigBreedHint({ breed, size }: { breed: string; size: string }) {
   return <span className="block text-sm font-semibold text-brand-strong">{t("Most {breeds} are Large or X-Large.", { breeds: pluralBreed(breed.trim()) })}</span>;
 }
 
-export function ClientForm({ action, initial, submitLabel, options, breeds = [] }: {
+export function ClientForm({ action, initial, submitLabel, options, breeds = [], slot }: {
   action: Action; initial?: ClientValues; submitLabel: string; options: ClientOptions;
   /** The business's own breeds, suggested first for the new client's pet. */
   breeds?: string[];
+  /** Added on the way to a booking: the day, time and groomer picked (lib/booking-slot). */
+  slot?: string;
 }) {
   const { t } = useT();
   const region = useRegion();
@@ -132,6 +134,7 @@ export function ClientForm({ action, initial, submitLabel, options, breeds = [] 
   return (
     <ActionForm action={formAction} className="space-y-4">
       <FormPopup state={state} />
+      {slot && <input type="hidden" name="slot" value={slot} />}
       <div className="grid grid-cols-2 gap-3">
         <Field label={t("First name")}>
           <Input name="first_name" defaultValue={initial?.first_name} required autoComplete="off" />
@@ -210,11 +213,14 @@ export function PetForm({
   action,
   initial,
   offerBooking,
+  slot,
   options,
 }: {
   action: Action;
   initial?: PetValues;
   offerBooking?: boolean;
+  /** The day, time and groomer already picked for the booking (lib/booking-slot). */
+  slot?: string;
   options: PetOptions;
 }) {
   const { t } = useT();
@@ -225,6 +231,7 @@ export function PetForm({
   return (
     <ActionForm action={formAction} className="space-y-4">
       <FormPopup state={state} />
+      {slot && <input type="hidden" name="slot" value={slot} />}
       <Field label={t("Pet name")}>
         <Input name="name" defaultValue={initial?.name} required autoComplete="off" />
       </Field>

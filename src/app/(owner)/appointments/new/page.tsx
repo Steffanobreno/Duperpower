@@ -13,6 +13,7 @@ import { ButtonLink, Empty, Page, PageHeader } from "@/components/ui";
 import { createAppointmentAction } from "../actions";
 import { BookingForm } from "../booking-form";
 import { listGroomers } from "@/lib/data/staff";
+import { bookingSlot } from "@/lib/booking-slot";
 import { nearbyDays } from "@/lib/data/appointments";
 import { alertText, vaccineAlerts } from "@/lib/data/vaccines";
 
@@ -44,7 +45,7 @@ export default async function NewAppointmentPage({ searchParams }: PageProps<"/a
       <>
         <PageHeader title={t("Who is it for?")} back="/calendar" />
         <Page>
-          <ButtonLink kind="secondary" href="/clients/new" className="w-full">{t("New client")}</ButtonLink>
+          <ButtonLink kind="secondary" href={`/clients/new?${bookingSlot({ ...sp, date, time })}`} className="w-full">{t("New client")}</ButtonLink>
           {clients.length === 0 ? (
             <Empty title={t("No client found")} />
           ) : (
@@ -145,7 +146,7 @@ export default async function NewAppointmentPage({ searchParams }: PageProps<"/a
         )}
         {pets.length === 0 ? (
           <Empty title={t("This client has no pets yet")}>
-            <ButtonLink href={`/clients/${client.id}/pets/new`} className="mt-2">{t("Add a pet")}</ButtonLink>
+            <ButtonLink href={`/clients/${client.id}/pets/new?${bookingSlot({ ...sp, date, time })}`} className="mt-2">{t("Add a pet")}</ButtonLink>
           </Empty>
         ) : (
           <BookingForm

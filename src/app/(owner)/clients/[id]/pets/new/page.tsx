@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { requireStaff } from "@/lib/auth";
 import { allOptions, clientBreeds } from "@/lib/data/options";
 import { petOptions } from "../../../options";
+import { bookingSlot } from "@/lib/booking-slot";
 import { fullName, getClient } from "@/lib/data/clients";
 import { Card, Notice, Page, PageHeader } from "@/components/ui";
 import { savePetAction } from "../../../actions";
@@ -18,7 +19,8 @@ export default async function NewPetPage({ params, searchParams }: PageProps<"/c
   const { t } = await getOwnerI18n();
   const staff = await requireStaff();
   const { id } = await params;
-  const first = (await searchParams).first === "1";
+  const sp = await searchParams;
+  const first = sp.first === "1";
   const [client, lists, breeds] = await Promise.all([getClient(staff, id), allOptions(staff.businessId), clientBreeds(staff.businessId)]);
   if (!client) notFound();
   return (
@@ -28,7 +30,7 @@ export default async function NewPetPage({ params, searchParams }: PageProps<"/c
       <Page>
         {first && <Notice kind="success">{t("Client saved. Now add their pet.")}</Notice>}
         <Card>
-          <PetForm action={savePetAction.bind(null, id, null)} offerBooking options={petOptions(lists, breeds)} />
+          <PetForm action={savePetAction.bind(null, id, null)} offerBooking slot={bookingSlot(sp)} options={petOptions(lists, breeds)} />
         </Card>
       </Page>
     </>
