@@ -19,7 +19,7 @@ export default async function NewReceiptPage({ searchParams }: PageProps<"/recei
   const [clients, pets, services, own] = await Promise.all([
     sql<{ id: string; name: string; email: string | null }[]>`
       select id, trim(first_name || ' ' || last_name) as name, email from clients
-      where business_id = ${staff.businessId} order by first_name, last_name`,
+      where business_id = ${staff.businessId} and not provisional order by first_name, last_name`,
     sql<{ id: string; client_id: string; name: string; size_class: string | null }[]>`
       select p.id, p.client_id, p.name, p.size_class from pets p join clients c on c.id = p.client_id
       where c.business_id = ${staff.businessId} and p.deceased_at is null order by p.name`,

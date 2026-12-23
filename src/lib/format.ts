@@ -142,6 +142,24 @@ export const sizesFor = (r: SizeUnits) => SIZES.map((s) => ({
   value: s.value,
   label: r.sizeBy === "weight" ? (r.kg ? SIZES_KG : SIZES_LB)[s.value] : r.metric ? SIZES_CM[s.value] : s.label,
 }));
+
+/** Typical breeds of each size, to help clients pick (breed names stay in English, as in the breed
+    list). By length they match the website's price guide; by weight the bands are other dogs. */
+const EXAMPLES: Record<SizeClass, string> = {
+  small: "Toy Poodle, Chihuahua, Mini Pinscher",
+  medium: "Yorkie, Maltese, Cavalier, Beagle, Cocker Spaniel, Mini Poodle",
+  large: "Mini Doodle, Springer Spaniel, Border Collie",
+  xlarge: "Golden, Lab, Standard Doodle, German Shepherd",
+};
+const EXAMPLES_BY_WEIGHT: Record<SizeClass, string> = {
+  small: "Chihuahua, Yorkie, Maltese, Shih Tzu, Toy Poodle",
+  medium: "Beagle, Cocker Spaniel, French Bulldog, Border Collie",
+  large: "Golden, Lab, German Shepherd, Boxer",
+  xlarge: "Great Dane, Saint Bernard, Mastiff, Newfoundland",
+};
+export const sizeExamples = (size: SizeClass, r: Pick<SizeUnits, "sizeBy">) =>
+  (r.sizeBy === "weight" ? EXAMPLES_BY_WEIGHT : EXAMPLES)[size];
+
 export const sizeLabel = (s: string | null, r: SizeUnits = currentRegion()) =>
   sizesFor(r).find((x) => x.value === s)?.label ?? msg("Size not set");
 

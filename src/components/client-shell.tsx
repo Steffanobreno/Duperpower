@@ -2,6 +2,7 @@ import { hasBuiltInArtwork, initialsOf } from "@/lib/product";
 import type { ReactNode } from "react";
 import { Phone } from "./icons";
 import { LanguagePicker } from "./i18n";
+import { EmbedBridge } from "./embed-bridge";
 import { PoweredBy } from "./powered-by";
 import { dirOf, type Lang, type T } from "@/lib/i18n";
 
@@ -47,7 +48,12 @@ export function ClientShell({
       <span className="min-w-0 truncate text-white/80">You&apos;re seeing the client&apos;s page</span>
     </div>
   );
-  if (bare) return <main lang={i18n?.lang} dir={i18n ? dirOf(i18n.lang) : undefined} className="mx-auto w-full max-w-lg flex-1 px-3 py-4">{picker}{children}</main>;
+  if (bare) return (
+    <main id="embed" lang={i18n?.lang} dir={i18n ? dirOf(i18n.lang) : undefined} className="mx-auto w-full max-w-lg px-3 py-4">
+      {picker}{children}
+      <EmbedBridge contentId="embed" />
+    </main>
+  );
   return (
     <>
       {back}

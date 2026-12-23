@@ -14,8 +14,6 @@ export const mr: Messages = {
   Back: "मागे",
   "The Woofers Dog Spa grooming van": "Woofers Dog Spa ची ग्रूमिंग व्हॅन",
   "Welcome!": "स्वागत आहे!",
-  "Mobile grooming at your door, anywhere in the Bay Area. Book in a minute: we'll bring the spa to you.": "Bay Area मध्ये कुठेही, तुमच्या दारात मोबाइल ग्रूमिंग. एका मिनिटात बुक करा: आम्ही स्पा तुमच्याकडे आणू.",
-  "Mobile grooming at your door. Book in a minute: we'll bring the spa to you.": "तुमच्या दारात मोबाइल ग्रूमिंग. एका मिनिटात बुक करा: आम्ही स्पा तुमच्याकडे आणू.",
   "Start with your phone number": "तुमच्या फोन नंबरने सुरुवात करा",
   "Mobile phone": "मोबाइल नंबर",
   "Been here before? We'll find your pets and address, so you don't type them again.":
@@ -146,8 +144,6 @@ export const mr: Messages = {
   "Read and sign": "वाचा आणि सही करा",
   "Sending…": "पाठवत आहोत…",
   "Submit booking request": "बुकिंग विनंती पाठवा",
-  "This is a request: we'll text you to confirm. The final price can change for matting or behavior.":
-    "ही विनंती आहे: आम्ही पुष्टीसाठी मेसेज करू. गुंता किंवा वर्तनामुळे अंतिम किंमत बदलू शकते.",
   "I have read and agree to the service agreement.": "मी सेवा करार वाचला आहे आणि मला मान्य आहे.",
   "Your full name": "तुमचे पूर्ण नाव",
   "Type your full name to sign": "सही करण्यासाठी तुमचे पूर्ण नाव लिहा",
@@ -161,11 +157,8 @@ export const mr: Messages = {
   "You're booked.": "छान! तुमचे बुकिंग झाले.",
   Booked: "बुक झाले",
   "See you then!": "भेटूया!",
-  "We'll text you a reminder before the visit. Questions? Text us at {phone}.": "भेटीपूर्वी आम्ही रिमाइंडर पाठवू. प्रश्न? आम्हाला {phone} वर मेसेज करा.",
   "Request sent": "विनंती पाठवली",
   "Waiting for confirmation": "पुष्टीची प्रतीक्षा",
-  "We'll text you as soon as it's confirmed. Questions? Text us at {phone}.":
-    "पुष्टी होताच आम्ही मेसेज करू. प्रश्न? आम्हाला {phone} वर मेसेज करा.",
   "Book another appointment": "आणखी एक अपॉइंटमेंट बुक करा",
 
   "Choose between 1 and 4 pets.": "1 ते 4 पाळीव प्राणी निवडा.",
@@ -183,7 +176,7 @@ export const mr: Messages = {
   "Please read the service agreement, tick the box and type your full name.":
     "सेवा करार वाचा, बॉक्सवर टिक करा आणि पूर्ण नाव लिहा.",
   "Please refresh the page and pick your pets again.": "पेज रिफ्रेश करा आणि पाळीव प्राणी पुन्हा निवडा.",
-  "Sorry, that time was just taken. Please pick another one.": "माफ करा, ही वेळ नुकतीच बुक झाली. दुसरी वेळ निवडा.",
+  "Sorry, that time is no longer available. Please pick another one.": "माफ करा, ती वेळ आता उपलब्ध नाही. कृपया दुसरी निवडा.",
   "Too many tries. Please wait a few minutes or text us.": "खूप प्रयत्न झाले. काही मिनिटे थांबा किंवा आम्हाला मेसेज करा.",
   "You already sent a few requests today. We'll be in touch soon!": "तुम्ही आज आधीच काही विनंत्या पाठवल्या आहेत. आम्ही लवकरच संपर्क करू!",
   "Pick {name}'s size.": "{name} चा आकार निवडा.",
@@ -325,4 +318,21 @@ export const mr: Messages = {
   "Most {breeds} are Large or X-Large.": "बहुतेक {breeds} मोठे किंवा खूप मोठे असतात.",
   "Smaller (mini or toy)": "लहान (मिनी किंवा टॉय)",
   "We check the size at the visit and adjust the price if it's different.": "भेटीच्या वेळी आम्ही आकार तपासतो आणि वेगळा असल्यास किंमत बदलतो.",
+
+  "Mobile grooming at your door. We'll bring the spa to you.": "तुमच्या दारात मोबाइल ग्रूमिंग. आम्ही स्पा तुमच्याकडे आणतो.",
+  "{service} from {price}": "{service} {price} पासून",
+  "No payment to request a visit.": "भेटीच्या विनंतीसाठी पैसे द्यावे लागत नाहीत.",
+  "See prices by size": "आकारानुसार किमती पहा",
+  "New here? Check if we serve your area.": "पहिल्यांदाच आलात? आम्ही तुमच्या भागात येतो का ते पहा.",
+  Check: "तपासा",
+  "Good news: we serve {zip}.": "चांगली बातमी: आम्ही {zip} मध्ये येतो.",
+  "Step {n} of {total}": "पायरी {n} / {total}",
+  "This is a request: we'll confirm it with you.": "ही एक विनंती आहे: आम्ही तुम्हाला ती निश्चित करून कळवू.",
+  "We'll ask you to sign our service agreement before you submit.": "पाठवण्यापूर्वी आम्ही तुम्हाला सेवा करारावर सही करण्यास सांगू.",
+  "Cancel at least {n} hours before your visit at no charge.": "भेटीच्या किमान {n} तास आधी मोफत रद्द करा.",
+  "Expected arrival": "अपेक्षित आगमन",
+  "Estimated grooming time": "ग्रूमिंगचा अंदाजे वेळ",
+  "The final price can change for matting or behavior.": "गुंता किंवा वर्तनामुळे अंतिम किंमत बदलू शकते.",
+  "We'll let you know as soon as it's confirmed. Questions? Text us at {phone}.": "निश्चित होताच आम्ही तुम्हाला कळवू. प्रश्न? आम्हाला {phone} वर मेसेज करा.",
+  "We'll remind you before the visit. Questions? Text us at {phone}.": "भेटीआधी आम्ही तुम्हाला आठवण करून देऊ. प्रश्न? आम्हाला {phone} वर मेसेज करा.",
 };

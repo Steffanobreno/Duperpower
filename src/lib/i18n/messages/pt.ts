@@ -14,8 +14,6 @@ export const pt: Messages = {
   Back: "Voltar",
   "The Woofers Dog Spa grooming van": "A van de banho e tosa da Woofers Dog Spa",
   "Welcome!": "Bem-vindo!",
-  "Mobile grooming at your door, anywhere in the Bay Area. Book in a minute: we'll bring the spa to you.": "Banho e tosa na sua porta, em toda a Bay Area. Agende em um minuto: levamos o spa até você.",
-  "Mobile grooming at your door. Book in a minute: we'll bring the spa to you.": "Banho e tosa na sua porta. Agende em um minuto: levamos o spa até você.",
   "Start with your phone number": "Comece com o seu telefone",
   "Mobile phone": "Celular",
   "Been here before? We'll find your pets and address, so you don't type them again.":
@@ -146,8 +144,6 @@ export const pt: Messages = {
   "Read and sign": "Ler e assinar",
   "Sending…": "Enviando…",
   "Submit booking request": "Enviar pedido de agendamento",
-  "This is a request: we'll text you to confirm. The final price can change for matting or behavior.":
-    "É um pedido: mandamos mensagem para confirmar. O preço final pode mudar por nós no pelo ou comportamento.",
   "I have read and agree to the service agreement.": "Li e concordo com o contrato de serviço.",
   "Your full name": "Seu nome completo",
   "Type your full name to sign": "Digite seu nome completo para assinar",
@@ -161,11 +157,8 @@ export const pt: Messages = {
   "You're booked.": "Oba! Seu horário está marcado.",
   Booked: "Marcado",
   "See you then!": "Até lá!",
-  "We'll text you a reminder before the visit. Questions? Text us at {phone}.": "Vamos mandar um lembrete por mensagem antes da visita. Dúvidas? Mande uma mensagem para {phone}.",
   "Request sent": "Pedido enviado",
   "Waiting for confirmation": "Aguardando confirmação",
-  "We'll text you as soon as it's confirmed. Questions? Text us at {phone}.":
-    "Mandamos mensagem assim que for confirmado. Dúvidas? Fale com a gente pelo {phone}.",
   "Book another appointment": "Agendar outro horário",
 
   "Choose between 1 and 4 pets.": "Escolha de 1 a 4 pets.",
@@ -183,7 +176,7 @@ export const pt: Messages = {
   "Please read the service agreement, tick the box and type your full name.":
     "Leia o contrato de serviço, marque a caixa e digite seu nome completo.",
   "Please refresh the page and pick your pets again.": "Atualize a página e escolha seus pets de novo.",
-  "Sorry, that time was just taken. Please pick another one.": "Desculpe, alguém acabou de pegar esse horário. Escolha outro.",
+  "Sorry, that time is no longer available. Please pick another one.": "Desculpe, esse horário não está mais disponível. Escolha outro.",
   "Too many tries. Please wait a few minutes or text us.": "Muitas tentativas. Espere alguns minutos ou mande uma mensagem.",
   "You already sent a few requests today. We'll be in touch soon!": "Você já enviou alguns pedidos hoje. Logo entramos em contato!",
   "Pick {name}'s size.": "Escolha o porte de {name}.",
@@ -325,4 +318,21 @@ export const pt: Messages = {
   "Most {breeds} are Large or X-Large.": "A maioria dos {breeds} é Grande ou Extra grande.",
   "Smaller (mini or toy)": "Menor (mini ou toy)",
   "We check the size at the visit and adjust the price if it's different.": "Conferimos o tamanho na visita e ajustamos o preço se for diferente.",
+
+  "Mobile grooming at your door. We'll bring the spa to you.": "Banho e tosa na sua porta. Levamos o spa até você.",
+  "{service} from {price}": "{service} a partir de {price}",
+  "No payment to request a visit.": "Sem pagamento para pedir uma visita.",
+  "See prices by size": "Ver preços por tamanho",
+  "New here? Check if we serve your area.": "Primeira vez aqui? Veja se atendemos a sua região.",
+  Check: "Verificar",
+  "Good news: we serve {zip}.": "Boa notícia: atendemos {zip}.",
+  "Step {n} of {total}": "Etapa {n} de {total}",
+  "This is a request: we'll confirm it with you.": "Isto é um pedido: vamos confirmar com você.",
+  "We'll ask you to sign our service agreement before you submit.": "Vamos pedir que você assine nosso contrato de serviço antes de enviar.",
+  "Cancel at least {n} hours before your visit at no charge.": "Cancele sem custo até {n} horas antes da visita.",
+  "Expected arrival": "Chegada prevista",
+  "Estimated grooming time": "Tempo estimado do serviço",
+  "The final price can change for matting or behavior.": "O preço final pode mudar por nós no pelo ou comportamento.",
+  "We'll let you know as soon as it's confirmed. Questions? Text us at {phone}.": "Avisaremos assim que for confirmado. Dúvidas? Fale com a gente pelo {phone}.",
+  "We'll remind you before the visit. Questions? Text us at {phone}.": "Vamos lembrar você antes da visita. Dúvidas? Fale com a gente pelo {phone}.",
 };

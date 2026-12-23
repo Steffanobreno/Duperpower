@@ -55,7 +55,7 @@ await shot("marketing-templates");
 await page.getByText("Suggested now").waitFor();
 await page.getByRole("button", { name: /Halloween/ }).first().click();
 await page.waitForURL(/\/marketing\/[0-9a-f-]+$/);
-if ((await page.locator('input[name="subject"]').inputValue()) !== "No tricks, just treats for {pet_name} 🎃") fail("template subject not filled");
+if ((await page.locator('input[name="subject"]').inputValue()) !== "No tricks, just treats for {pet_name}") fail("template subject not filled");
 if ((await page.locator('input[name="preheader"]').inputValue()) !== "Costume-ready in one visit.") fail("preview text not filled");
 await page.fill('input[name="headline"]', "Happy Howl-o-ween!");
 const preview = page.frameLocator('iframe[title="Email preview"]');

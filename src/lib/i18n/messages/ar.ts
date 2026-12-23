@@ -14,8 +14,6 @@ export const ar: Messages = {
   Back: "رجوع",
   "The Woofers Dog Spa grooming van": "شاحنة العناية من Woofers Dog Spa",
   "Welcome!": "أهلًا بك!",
-  "Mobile grooming at your door, anywhere in the Bay Area. Book in a minute: we'll bring the spa to you.": "عناية متنقلة عند بابك في أي مكان في Bay Area. احجز في دقيقة: نأتي بالسبا إليك.",
-  "Mobile grooming at your door. Book in a minute: we'll bring the spa to you.": "عناية متنقلة عند بابك. احجز في دقيقة: نأتي بالسبا إليك.",
   "Start with your phone number": "ابدأ برقم هاتفك",
   "Mobile phone": "رقم الجوال",
   "Been here before? We'll find your pets and address, so you don't type them again.":
@@ -146,8 +144,6 @@ export const ar: Messages = {
   "Read and sign": "اقرأ ووقّع",
   "Sending…": "جارٍ الإرسال…",
   "Submit booking request": "إرسال طلب الحجز",
-  "This is a request: we'll text you to confirm. The final price can change for matting or behavior.":
-    "هذا طلب: سنراسلك للتأكيد. قد يتغير السعر النهائي بسبب تشابك الفرو أو السلوك.",
   "I have read and agree to the service agreement.": "قرأت اتفاقية الخدمة وأوافق عليها.",
   "Your full name": "اسمك الكامل",
   "Type your full name to sign": "اكتب اسمك الكامل للتوقيع",
@@ -161,11 +157,8 @@ export const ar: Messages = {
   "You're booked.": "رائع! تم حجز موعدك.",
   Booked: "محجوز",
   "See you then!": "نراك قريبًا!",
-  "We'll text you a reminder before the visit. Questions? Text us at {phone}.": "سنرسل لك تذكيرًا قبل الزيارة. أسئلة؟ راسلنا على {phone}.",
   "Request sent": "تم إرسال الطلب",
   "Waiting for confirmation": "في انتظار التأكيد",
-  "We'll text you as soon as it's confirmed. Questions? Text us at {phone}.":
-    "سنراسلك فور التأكيد. أسئلة؟ راسلنا على {phone}.",
   "Book another appointment": "حجز موعد آخر",
 
   "Choose between 1 and 4 pets.": "اختر من 1 إلى 4 حيوانات.",
@@ -183,7 +176,7 @@ export const ar: Messages = {
   "Please read the service agreement, tick the box and type your full name.":
     "اقرأ اتفاقية الخدمة، وضع علامة في المربع، واكتب اسمك الكامل.",
   "Please refresh the page and pick your pets again.": "حدّث الصفحة واختر حيواناتك مجددًا.",
-  "Sorry, that time was just taken. Please pick another one.": "عذرًا، حُجز هذا الموعد للتو. اختر موعدًا آخر.",
+  "Sorry, that time is no longer available. Please pick another one.": "عذرًا، لم يعد هذا الوقت متاحًا. يرجى اختيار وقت آخر.",
   "Too many tries. Please wait a few minutes or text us.": "محاولات كثيرة. انتظر بضع دقائق أو راسلنا.",
   "You already sent a few requests today. We'll be in touch soon!": "أرسلت عدة طلبات اليوم بالفعل. سنتواصل معك قريبًا!",
   "Pick {name}'s size.": "اختر حجم {name}.",
@@ -325,4 +318,21 @@ export const ar: Messages = {
   "Most {breeds} are Large or X-Large.": "معظم كلاب {breeds} كبيرة أو كبيرة جدًا.",
   "Smaller (mini or toy)": "أصغر (ميني أو توي)",
   "We check the size at the visit and adjust the price if it's different.": "نتحقق من الحجم أثناء الزيارة ونعدّل السعر إذا كان مختلفًا.",
+
+  "Mobile grooming at your door. We'll bring the spa to you.": "عناية متنقلة بالحيوانات عند بابك. نحضر السبا إليك.",
+  "{service} from {price}": "{service} ابتداءً من {price}",
+  "No payment to request a visit.": "لا يلزم الدفع لطلب زيارة.",
+  "See prices by size": "عرض الأسعار حسب الحجم",
+  "New here? Check if we serve your area.": "أول مرة هنا؟ تحقّق مما إذا كنا نخدم منطقتك.",
+  Check: "تحقّق",
+  "Good news: we serve {zip}.": "خبر سار: نحن نخدم {zip}.",
+  "Step {n} of {total}": "الخطوة {n} من {total}",
+  "This is a request: we'll confirm it with you.": "هذا طلب: سنؤكده معك.",
+  "We'll ask you to sign our service agreement before you submit.": "سنطلب منك توقيع اتفاقية الخدمة قبل الإرسال.",
+  "Cancel at least {n} hours before your visit at no charge.": "ألغِ مجانًا قبل الزيارة بما لا يقل عن {n} ساعة.",
+  "Expected arrival": "الوصول المتوقع",
+  "Estimated grooming time": "مدة العناية المقدّرة",
+  "The final price can change for matting or behavior.": "قد يتغير السعر النهائي بسبب تشابك الفرو أو السلوك.",
+  "We'll let you know as soon as it's confirmed. Questions? Text us at {phone}.": "سنخبرك فور التأكيد. أسئلة؟ راسلنا على {phone}.",
+  "We'll remind you before the visit. Questions? Text us at {phone}.": "سنذكّرك قبل الزيارة. أسئلة؟ راسلنا على {phone}.",
 };

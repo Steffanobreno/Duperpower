@@ -47,7 +47,7 @@ await page.click('button[type="submit"]');
 await page.waitForURL(/\/today/);
 const cookie = (await page.context().cookies()).map((c) => `${c.name}=${c.value}`).join("; ");
 const paths = [
-  `/clients/${client.id}`, `/clients/${client.id}/edit`, `/clients/${client.id}/pets/${pet.id}`,
+  `/clients/${client.id}`, `/clients/${client.id}/edit`, `/clients/${client.id}/pets/${pet.id}`, `/clients/${client.id}/pets/${pet.id}/care`, "/requests?tab=history",
   `/appointments/${visit.id}`, `/appointments/${visit.id}/checkout`, `/appointments/${visit.id}/repeat`,
   `/appointments/${visit.id}/services`, `/appointments/new?client=${client.id}`, `/settings/team/${b.staff}`,
   `/api/pets/${pet.id}/photo`, `/groomer-photo/${b.staff}`, `/today?groomer=${b.staff}`, `/calendar?groomer=${b.staff}`,

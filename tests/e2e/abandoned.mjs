@@ -43,7 +43,7 @@ if (STAGE === "start") {
   await page.click('button[type="submit"]');
   await page.waitForURL(/\/today/);
   await page.goto(`${BASE}/requests`);
-  await page.getByText(/didn't finish booking online/).click();
+  await page.getByText(/Unfinished online forms/).click();
   await page.waitForURL(/\/abandoned/);
   const card = page.getByRole("link", { name: /Lily Left/ });
   await card.getByText("Contacted").waitFor(); // the recovery message went out

@@ -1,12 +1,13 @@
 "use client";
 import { hasBuiltInArtwork } from "@/lib/product";
-import { useRef, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useTransition, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { StepCard } from "@/components/client-shell";
 import { isBigBreed, pluralBreed } from "@/lib/breeds";
 import { BreedField } from "@/components/breed-field";
-import { minutesLabel, sizesFor } from "@/lib/format";
+import { minutesLabel, sizeExamples, sizesFor } from "@/lib/format";
+import { inFrame, tellSite } from "@/lib/embed";
 import { blobToDataUrl, resizeImage } from "@/lib/resize-image";
 import type { DaySlots } from "@/lib/booking";
 import {
@@ -20,6 +21,7 @@ import { buttonClass } from "@/components/button-styles";
 import { SignaturePad } from "./signature-pad";
 import {
   availabilityAction,
+  checkZipAction,
   lookupClientAction,
   trackDraftAction,
   requestBookingAction,
@@ -95,7 +97,13 @@ export function BookingWizard({
   preferredDate = null,
   groomers = [],
   breeds = [],
+  arrival = { before: 0, after: 0 },
+  cancellationHours = 0,
 }: {
+  /** The arrival window around the start time, in minutes. */
+  arrival?: { before: number; after: number };
+  /** How long before the visit canceling is free. */
+  cancellationHours?: number;
   /** The business's own breeds (Settings → Extra breeds), suggested first. */
   breeds?: string[];
   /** The groomers clients can book online (the first is picked to start with). */
@@ -134,6 +142,7 @@ export function BookingWizard({
   const [consent, setConsent] = useState(false);
   const [signed, setSigned] = useState<{ name: string; drawing: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [phoneWrong, setPhoneWrong] = useState(false);
   const [done, setDone] = useState<string | null>(null);
   const [accepted, setAccepted] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -150,7 +159,30 @@ export function BookingWizard({
   const dayOf = (ymd: string, long = false) => new Date(`${ymd}T12:00:00Z`).toLocaleDateString(locale,
     long ? { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" } : { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
 
+  /** When the van arrives: "3:00 – 3:45 PM", or just the time when there is no window. */
+  const arrivalOf = (iso: string) => {
+    if (!arrival.before && !arrival.after) return timeOf(iso);
+    const at = new Date(iso).getTime();
+    return new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", timeZone: timezone })
+      .formatRange(at - arrival.before * 60_000, at + arrival.after * 60_000);
+  };
+
   const step = history.at(-1)!;
+  // A number typed (or filled in by the browser) before this code arrived is only in the field.
+  const phoneField = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (phoneField.current?.value) setPhone(phoneField.current.value);
+  }, []);
+  // Inside the website the page around scrolls, not this one: ask it to show each new screen's top.
+  const shown = useRef(history);
+  useEffect(() => {
+    if (shown.current !== history || done) {
+      tellSite({ type: "fino:booking-step" });
+      // Screen readers and the keyboard start on the new screen's title.
+      document.querySelector<HTMLElement>("main h1")?.focus({ preventScroll: true });
+    }
+    shown.current = history;
+  }, [history, done]);
   const go = (s: Step) => {
     setError(null);
     setHistory([...history, s]);
@@ -177,7 +209,12 @@ export function BookingWizard({
   const mustSign = !!agreement && !!who?.mustSign;
   const updatePet = (key: string, patch: Partial<Pet>) => setPets(pets.map((p) => (p.key === key ? { ...p, ...patch } : p)));
 
-  const lookup = () =>
+  const lookup = () => {
+    if (!phoneOk(phone)) {
+      setPhoneWrong(true);
+      phoneField.current?.focus();
+      return;
+    }
     startTransition(async () => {
       setError(null);
       const res = await lookupClientAction(phone, slug);
@@ -197,6 +234,7 @@ export function BookingWizard({
         go({ name: "about" });
       }
     });
+  };
 
   const afterAddress = () => {
     void trackDraftAction(fileAddress ? { slug, phone, step: "address" }
@@ -283,13 +321,17 @@ export function BookingWizard({
     setContact({ ...contact, notes: "" });
   };
 
-  if (done) return <Submitted artwork={hasBuiltInArtwork(businessName)} when={done} accepted={accepted} pets={chosen.map((p) => p.name)} businessPhone={businessPhone} onAgain={startOver} />;
+  if (done) return <Submitted artwork={hasBuiltInArtwork(businessName)} when={done} arrival={start ? arrivalOf(start) : ""} duration={minutesLabel(minutes)} accepted={accepted} pets={chosen.map((p) => p.name)} businessPhone={businessPhone} onAgain={startOver} />;
 
   const errorBox = error && (
     <p role="alert" className="mt-4 rounded-2xl bg-danger-soft px-4 py-3 text-sm font-medium text-danger">
       {error}
     </p>
   );
+  // The screens they go through: new clients also say who they are. All the pets' screens count as
+  // one step each (pets, services), so the number doesn't change as pets are added.
+  const stages = ["phone", ...(known ? [] : ["about"]), "address", "pets", "service", "time", "review"];
+  const stage = stages.indexOf(step.name === "newpet" ? "pets" : step.name === "extras" ? "service" : step.name) + 1;
   const header = (title: string, sub?: ReactNode) => (
     <div className="mb-6">
       {history.length > 1 && (
@@ -297,7 +339,8 @@ export function BookingWizard({
           <ArrowLeft size={24} />
         </button>
       )}
-      <h1 className="text-[28px] font-extrabold leading-tight tracking-tight">{title}</h1>
+      <p className="mb-1 text-sm font-semibold text-muted">{t("Step {n} of {total}", { n: stage, total: stages.length })}</p>
+      <h1 tabIndex={-1} className="text-[28px] font-extrabold leading-tight tracking-tight outline-none">{title}</h1>
       {sub && <p className="mt-2 text-muted">{sub}</p>}
     </div>
   );
@@ -309,35 +352,40 @@ export function BookingWizard({
           {hasBuiltInArtwork(businessName) && (
             <div className="px-4 pt-4">
               {/* eslint-disable-next-line @next/next/no-img-element -- static photo */}
-              <img src="/van.webp" alt={t("The Woofers Dog Spa grooming van")} width={900} height={507} className="mx-auto w-full max-w-sm" />
+              <img src="/van.webp" alt={t("The Woofers Dog Spa grooming van")} width={900} height={507} className="mx-auto h-[110px] w-auto sm:h-auto sm:w-full sm:max-w-sm" />
             </div>
           )}
           <div className="p-5 pt-2 sm:p-7 sm:pt-2">
           <h1 className="text-[32px] font-extrabold leading-tight tracking-tight">{t("Welcome!")}</h1>
-          <p className="mt-2 text-muted">
-            {hasBuiltInArtwork(businessName)
-              ? t("Mobile grooming at your door, anywhere in the Bay Area. Book in a minute: we'll bring the spa to you.")
-              : t("Mobile grooming at your door. Book in a minute: we'll bring the spa to you.")}
-          </p>
-          <label className="mt-7 block">
+          <p className="mt-1 text-muted">{t("Mobile grooming at your door. We'll bring the spa to you.")}</p>
+          <StartingPrices services={services} />
+          <label className="mt-5 block">
             <span className="mb-2 block font-bold">{t("Start with your phone number")}</span>
             <input
+              ref={phoneField}
               type="tel"
               inputMode="tel"
               autoComplete="tel"
               aria-label={t("Mobile phone")}
               placeholder={us ? "(650) 555-0123" : ""}
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && phoneOk(phone) && lookup()}
-              className={inputClass}
+              onChange={(e) => { setPhone(e.target.value); if (phoneOk(e.target.value)) setPhoneWrong(false); }}
+              onBlur={() => setPhoneWrong(!!phone.trim() && !phoneOk(phone))}
+              onKeyDown={(e) => e.key === "Enter" && !pending && lookup()}
+              aria-invalid={phoneWrong}
+              aria-describedby="phone-help"
+              className={`${inputClass} ${phoneWrong ? "border-danger" : ""}`}
             />
           </label>
-          <p className="mt-2 text-sm text-muted">{t("Been here before? We'll find your pets and address, so you don't type them again.")}</p>
+          <p id="phone-help" role={phoneWrong ? "alert" : undefined} className={`mt-2 text-sm ${phoneWrong ? "font-semibold text-danger" : "text-muted"}`}>
+            {phoneWrong ? "⚠ " : ""}{us || !phoneWrong ? (us ? t("Please enter your 10-digit mobile number.") : "") : t("Please check your mobile number.")}
+          </p>
           {errorBox}
-          <BigButton disabled={pending || !phoneOk(phone)} onClick={lookup} className="mt-6">
+          <BigButton disabled={pending} onClick={lookup} className="mt-4">
             {pending ? t("One moment…") : t("Next")}
           </BigButton>
+          <p className="mt-3 text-sm text-muted">{t("Been here before? We'll find your pets and address, so you don't type them again.")}</p>
+          <ZipCheck slug={slug} zipOk={zipOk} onServed={(zip) => setAddress((a) => ({ ...a, zip }))} />
           </div>
         </StepCard>
       );
@@ -640,6 +688,25 @@ export function BookingWizard({
               <p className="mt-2 text-sm text-muted">{t("These days are easiest for us, so they fill up first.")}</p>
             </div>
           )}
+          <div className="mb-5 rounded-2xl bg-bg px-4 py-3">
+            <p className="flex justify-between text-lg font-bold">
+              <span>{t("Estimated total")}</span>
+              <span>{price(total)}</span>
+            </p>
+            <p className="text-sm text-muted">{t("The final price can change for matting or behavior.")}</p>
+            {mustSign && (
+              <p className="mt-2 border-t border-line pt-2 text-sm text-muted">
+                {t("We'll ask you to sign our service agreement before you submit.")}{" "}
+                {cancellationHours > 0 && t("Cancel at least {n} hours before your visit at no charge.", { n: cancellationHours })}{" "}
+                <button type="button" onClick={() => setSheet("agreement")} className="font-semibold text-brand underline">
+                  {agreementTitle ?? t("Service agreement")}
+                </button>
+              </p>
+            )}
+          </div>
+          {sheet === "agreement" && agreement && (
+            <Sheet title={agreementTitle ?? t("Service agreement")} onClose={() => setSheet(null)}>{agreement}</Sheet>
+          )}
           <MonthCalendar days={days} today={today} selected={day} onSelect={(d) => { setDay(d); setStart(null); }} />
           {selected && (
             <div className="mt-7 space-y-5" role="group" aria-label={t("Open times")}>
@@ -691,6 +758,8 @@ export function BookingWizard({
             {groomer && <InfoRow label={t("Groomer")} value={groomer.name} />}
             <InfoRow label={t("When")}
               value={day && start ? t("{date} at {time}", { date: dayOf(day, true), time: timeOf(start) }) : ""} />
+            {start && <InfoRow label={t("Expected arrival")} value={arrivalOf(start)} />}
+            <InfoRow label={t("Estimated grooming time")} value={minutesLabel(minutes)} />
             <div className="px-4 py-3">
               <dt className="text-xs font-semibold uppercase tracking-wide text-muted">{t("Pets and services")}</dt>
               <dd>
@@ -760,7 +829,7 @@ export function BookingWizard({
             {pending ? t("Sending…") : t("Submit booking request")}
           </BigButton>
           <p className="mt-3 text-center text-xs text-muted">
-            {t("This is a request: we'll text you to confirm. The final price can change for matting or behavior.")}
+            {t("This is a request: we'll confirm it with you.")} {t("The final price can change for matting or behavior.")}
           </p>
           {sheet === "agreement" && agreement && (
             <AgreementSheet agreement={agreement} title={agreementTitle ?? t("Service agreement")}
@@ -889,11 +958,12 @@ function SizePicker({ breed, value, onChange }: { breed?: string; value: string;
     const [en, detail] = (whole !== s.label ? whole : s.label).replace(/\)$/, "").split(" (");
     const name = whole !== s.label ? en : t(en);
     return (
-      <button key={s.value} type="button" role="radio" aria-checked={value === s.value} aria-label={`${name} (${detail})`}
+      <button key={s.value} type="button" role="radio" aria-checked={value === s.value} aria-label={`${name} (${detail}): ${sizeExamples(s.value, region)}`}
         onClick={() => onChange(s.value)}
         className={`rounded-2xl border-2 text-left ${small ? "px-3 py-2" : "px-3 py-3"} ${value === s.value ? "border-brand bg-brand-soft" : "border-line"}`}>
         <span className={`block font-bold ${small ? "text-sm" : ""}`}>{name}</span>
         <span className={`block text-muted ${small ? "text-xs" : "text-sm"}`}>{detail}</span>
+        <span className="mt-1 block text-xs leading-snug text-muted">{sizeExamples(s.value, region)}</span>
       </button>
     );
   };
@@ -1024,17 +1094,58 @@ function PhotoPicker({ name, photo, onPhoto }: { name: string; photo?: string; o
   );
 }
 
+/** The part of the page on screen. Inside the website the frame is as tall as the form, so its
+    middle or bottom can be far off screen. Null outside a frame: all of it is. */
+function useVisiblePart(ref: React.RefObject<HTMLElement | null>) {
+  const [part, setPart] = useState<{ top: number; bottom: number; height: number } | null>(null);
+  useLayoutEffect(() => {
+    if (!inFrame()) return;
+    let seen: IntersectionObserver | undefined;
+    const measure = () => {
+      seen?.disconnect();
+      // The browser's own measure of what is on screen, which works across sites.
+      let asked = false;
+      seen = new IntersectionObserver((entries, self) => {
+        const e = entries.at(-1)!;
+        const { top, bottom, height } = e.intersectionRect;
+        // Too little on screen to use (scrolled to the website's footer): have the website bring
+        // the form back, and measure again as it does.
+        if (height < 320) {
+          if (!asked) tellSite({ type: "fino:booking-step" });
+          asked = true;
+          return;
+        }
+        self.disconnect();
+        // The website's header (up to 81px) may lie over the top of the frame.
+        const clear = top + 81;
+        setPart({ top: clear, bottom: e.boundingClientRect.height - bottom, height: bottom - clear });
+      }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) });
+      seen.observe(ref.current!);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => {
+      seen?.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [ref]);
+  return part;
+}
+
 function Sheet({ title, sub, onClose, children }: { title: string; sub?: string; onClose: () => void; children: ReactNode }) {
   const { t } = useT();
+  const backdrop = useRef<HTMLDivElement>(null);
+  const area = useVisiblePart(backdrop);
   // Drawn at the end of the page (a portal), so no header or card can cover its top or bottom.
   return createPortal(
-    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-navy/50 animate-fade sm:items-center" onClick={onClose}>
+    <div ref={backdrop} className="fixed inset-0 z-[70] flex items-end justify-center bg-navy/50 animate-fade sm:items-center" onClick={onClose}
+      style={{ "--sheet-area": area ? `${area.height}px` : "100dvh", ...(area && { paddingTop: area.top, paddingBottom: area.bottom }) } as CSSProperties}>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="sheet-title"
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-[28px] bg-surface p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl animate-sheet sm:rounded-[28px]"
+        className="max-h-[calc(var(--sheet-area)*0.92)] w-full max-w-lg overflow-y-auto rounded-t-[28px] bg-surface p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl animate-sheet sm:rounded-[28px]"
       >
         <div className="mb-5 flex items-start gap-3">
           <div className="flex-1">
@@ -1078,6 +1189,77 @@ function Summary({ place, pets, total }: { place: string; pets: { name: string; 
   );
 }
 
+/** "Bath from $99" for each kind of service, and every price by dog size on request, straight
+    from the services being booked. */
+function StartingPrices({ services }: { services: Service[] }) {
+  const { t } = useT();
+  const price = usePrice();
+  const region = useRegion();
+  const mains = services.filter((s) => s.kind === "service");
+  const kinds = [...new Set(mains.map((s) => s.category).filter((c): c is string => !!c))];
+  if (!kinds.length) return null;
+  const lowest = (kind: string, size?: string) => {
+    const prices = mains.filter((s) => s.category === kind && (!size || !s.size_class || s.size_class === size)).map((s) => s.price_cents);
+    return prices.length ? price(Math.min(...prices)) : "–";
+  };
+  return (
+    <div className="mt-3 rounded-2xl bg-brand-soft px-4 py-3 text-sm">
+      <p className="font-bold">{kinds.map((k) => t("{service} from {price}", { service: k, price: lowest(k) })).join(" · ")}</p>
+      <p>{t("No payment to request a visit.")}</p>
+      {mains.some((s) => s.size_class) && (
+        <details className="mt-1">
+          <summary className="cursor-pointer font-semibold text-brand">{t("See prices by size")}</summary>
+          <table className="mt-2 w-full">
+            <thead>
+              <tr>
+                <th scope="col" className="pb-1 text-start">{t("Size")}</th>
+                {kinds.map((k) => <th key={k} scope="col" className="pb-1 text-end">{k}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {sizesFor(region).map((s) => (
+                <tr key={s.value} className="border-t border-line">
+                  <th scope="row" className="py-1.5 text-start font-medium">{t(s.label.split(" (")[0])} <span className="font-normal text-muted">{s.label.match(/\((.*)\)$/)?.[1]}</span>
+                    <span className="block text-xs font-normal text-muted">{sizeExamples(s.value, region)}</span></th>
+                  {kinds.map((k) => <td key={k} className="py-1.5 text-end font-bold">{lowest(k, s.value)}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
+      )}
+    </div>
+  );
+}
+
+/** For new clients: whether the groomer comes to their ZIP, before the phone number. */
+function ZipCheck({ slug, zipOk, onServed }: { slug: string | null; zipOk: (zip: string) => boolean; onServed: (zip: string) => void }) {
+  const { t, serverMessage } = useT();
+  const { country } = useRegion();
+  const [zip, setZip] = useState("");
+  const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
+  const [checking, startChecking] = useTransition();
+  const label = country === "US" ? t("ZIP code") : t("Postal code");
+  const check = () =>
+    startChecking(async () => {
+      const res = await checkZipAction(zip, slug);
+      setResult(res.ok ? { ok: true, text: t("Good news: we serve {zip}.", { zip }) } : { ok: false, text: serverMessage(res.error ?? "Something went wrong. Please try again.") });
+      if (res.ok) onServed(zip);
+    });
+  return (
+    <form className="mt-5 border-t border-line pt-4" onSubmit={(e) => { e.preventDefault(); if (zipOk(zip) && !checking) check(); }}>
+      <p className="mb-2 font-bold">{t("New here? Check if we serve your area.")}</p>
+      <div className="flex gap-2">
+        <input aria-label={label} placeholder={label} inputMode={country === "US" ? "numeric" : "text"} autoComplete="postal-code"
+          maxLength={country === "US" ? 5 : 10} className={inputClass} value={zip}
+          onChange={(e) => { setZip(country === "US" ? digits(e.target.value) : e.target.value.toUpperCase()); setResult(null); }} />
+        <button type="submit" disabled={checking || !zipOk(zip)} className={buttonClass("secondary", "shrink-0 px-5")}>{t("Check")}</button>
+      </div>
+      <p role="status" className={`text-sm font-semibold ${result ? "mt-2" : ""} ${result?.ok ? "text-success" : "text-danger"}`}>{result?.text}</p>
+    </form>
+  );
+}
+
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="px-4 py-3">
@@ -1096,7 +1278,7 @@ function AgreementSheet({
   const [agreed, setAgreed] = useState(false);
   return (
     <Sheet title={title} onClose={onClose}>
-      <div className="max-h-[40dvh] overflow-y-auto rounded-2xl border border-line bg-bg p-4" tabIndex={0} aria-label={t("Service agreement")}>
+      <div className="max-h-[calc(var(--sheet-area)*0.4)] overflow-y-auto rounded-2xl border border-line bg-bg p-4" tabIndex={0} aria-label={t("Service agreement")}>
         {agreement}
       </div>
       <label className="mt-4 flex items-start gap-3">
@@ -1125,9 +1307,9 @@ function AgreementSheet({
   );
 }
 
-function Submitted({ when, accepted, pets, businessPhone, onAgain, artwork = false }: {
+function Submitted({ when, arrival, duration, accepted, pets, businessPhone, onAgain, artwork = false }: {
   artwork?: boolean;
-  when: string; accepted: boolean; pets: string[]; businessPhone: string; onAgain: () => void;
+  when: string; arrival: string; duration: string; accepted: boolean; pets: string[]; businessPhone: string; onAgain: () => void;
 }) {
   const { t } = useT();
   return (
@@ -1139,11 +1321,14 @@ function Submitted({ when, accepted, pets, businessPhone, onAgain, artwork = fal
         </div>
       )}
       <div className="p-6 sm:p-8">
-        <h1 className="text-[30px] font-extrabold leading-tight tracking-tight">
+        <h1 tabIndex={-1} className="text-[30px] font-extrabold leading-tight tracking-tight outline-none">
           {accepted ? t("You're booked.") : t("Your booking request was sent.")}
         </h1>
         <p className="mt-2 text-muted">
           {pets.join(" & ")}, {when}.
+        </p>
+        <p className="mt-1 text-sm text-muted">
+          {t("Expected arrival")}: {arrival} · {t("Estimated grooming time")}: {duration}
         </p>
         <ol className="mt-6 rounded-2xl border border-line p-5">
           <li className="flex gap-3">
@@ -1156,12 +1341,12 @@ function Submitted({ when, accepted, pets, businessPhone, onAgain, artwork = fal
             {accepted ? (
               <span>
                 <span className="block font-bold">{t("See you then!")}</span>
-                <span className="block text-sm text-muted">{t("We'll text you a reminder before the visit. Questions? Text us at {phone}.", { phone: businessPhone })}</span>
+                <span className="block text-sm text-muted">{t("We'll remind you before the visit. Questions? Text us at {phone}.", { phone: businessPhone })}</span>
               </span>
             ) : (
               <span>
                 <span className="block font-bold">{t("Waiting for confirmation")}</span>
-                <span className="block text-sm text-muted">{t("We'll text you as soon as it's confirmed. Questions? Text us at {phone}.", { phone: businessPhone })}</span>
+                <span className="block text-sm text-muted">{t("We'll let you know as soon as it's confirmed. Questions? Text us at {phone}.", { phone: businessPhone })}</span>
               </span>
             )}
           </li>

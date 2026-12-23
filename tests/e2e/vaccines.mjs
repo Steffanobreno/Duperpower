@@ -28,6 +28,7 @@ await page.getByRole("link", { name: /Maria/ }).first().click();
 await page.waitForURL(/\/clients\/[0-9a-f-]+(\?saved=1)?$/);
 const clientUrl = page.url();
 await page.locator(`a[href*="/pets/"]`).filter({ hasNotText: "Add pet" }).first().click();
+await page.getByRole("link", { name: "Edit pet", exact: true }).click();
 await page.waitForURL(/\/pets\/[0-9a-f-]+$/);
 const petUrl = page.url();
 

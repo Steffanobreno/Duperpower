@@ -14,8 +14,6 @@ export const te: Messages = {
   Back: "వెనుకకు",
   "The Woofers Dog Spa grooming van": "Woofers Dog Spa గ్రూమింగ్ వ్యాన్",
   "Welcome!": "స్వాగతం!",
-  "Mobile grooming at your door, anywhere in the Bay Area. Book in a minute: we'll bring the spa to you.": "Bay Areaలో ఎక్కడైనా, మీ గుమ్మం వద్దే మొబైల్ గ్రూమింగ్. ఒక్క నిమిషంలో బుక్ చేయండి: స్పాను మీ దగ్గరకే తెస్తాం.",
-  "Mobile grooming at your door. Book in a minute: we'll bring the spa to you.": "మీ గుమ్మం వద్దే మొబైల్ గ్రూమింగ్. ఒక్క నిమిషంలో బుక్ చేయండి: స్పాను మీ దగ్గరకే తెస్తాం.",
   "Start with your phone number": "మీ ఫోన్ నంబర్‌తో ప్రారంభించండి",
   "Mobile phone": "మొబైల్ నంబర్",
   "Been here before? We'll find your pets and address, so you don't type them again.":
@@ -146,8 +144,6 @@ export const te: Messages = {
   "Read and sign": "చదివి సంతకం చేయండి",
   "Sending…": "పంపుతున్నాం…",
   "Submit booking request": "బుకింగ్ అభ్యర్థన పంపండి",
-  "This is a request: we'll text you to confirm. The final price can change for matting or behavior.":
-    "ఇది అభ్యర్థన మాత్రమే: నిర్ధారించడానికి మెసేజ్ చేస్తాం. చిక్కు జుట్టు లేదా ప్రవర్తనను బట్టి తుది ధర మారవచ్చు.",
   "I have read and agree to the service agreement.": "నేను సేవా ఒప్పందాన్ని చదివి అంగీకరిస్తున్నాను.",
   "Your full name": "మీ పూర్తి పేరు",
   "Type your full name to sign": "సంతకం కోసం మీ పూర్తి పేరు టైప్ చేయండి",
@@ -161,11 +157,8 @@ export const te: Messages = {
   "You're booked.": "హుర్రే! మీ బుకింగ్ అయిపోయింది.",
   Booked: "బుక్ అయింది",
   "See you then!": "అప్పుడు కలుద్దాం!",
-  "We'll text you a reminder before the visit. Questions? Text us at {phone}.": "సందర్శనకు ముందు రిమైండర్ పంపుతాం. ప్రశ్నలా? {phone}కి మెసేజ్ చేయండి.",
   "Request sent": "అభ్యర్థన పంపబడింది",
   "Waiting for confirmation": "నిర్ధారణ కోసం వేచి ఉంది",
-  "We'll text you as soon as it's confirmed. Questions? Text us at {phone}.":
-    "నిర్ధారణ కాగానే మెసేజ్ చేస్తాం. ప్రశ్నలా? {phone}కి మెసేజ్ చేయండి.",
   "Book another appointment": "మరో అపాయింట్‌మెంట్ బుక్ చేయండి",
 
   "Choose between 1 and 4 pets.": "1 నుండి 4 పెంపుడు జంతువులను ఎంచుకోండి.",
@@ -183,7 +176,7 @@ export const te: Messages = {
   "Please read the service agreement, tick the box and type your full name.":
     "సేవా ఒప్పందం చదివి, బాక్స్‌ను టిక్ చేసి, మీ పూర్తి పేరు టైప్ చేయండి.",
   "Please refresh the page and pick your pets again.": "పేజీని రిఫ్రెష్ చేసి మీ పెంపుడు జంతువులను మళ్ళీ ఎంచుకోండి.",
-  "Sorry, that time was just taken. Please pick another one.": "క్షమించండి, ఆ సమయం ఇప్పుడే బుక్ అయింది. దయచేసి వేరే సమయం ఎంచుకోండి.",
+  "Sorry, that time is no longer available. Please pick another one.": "క్షమించండి, ఆ సమయం ఇప్పుడు అందుబాటులో లేదు. దయచేసి మరొకటి ఎంచుకోండి.",
   "Too many tries. Please wait a few minutes or text us.": "చాలా ప్రయత్నాలు జరిగాయి. కొన్ని నిమిషాలు ఆగండి లేదా మాకు మెసేజ్ చేయండి.",
   "You already sent a few requests today. We'll be in touch soon!": "మీరు ఈరోజు ఇప్పటికే కొన్ని అభ్యర్థనలు పంపారు. త్వరలో సంప్రదిస్తాం!",
   "Pick {name}'s size.": "{name} పరిమాణం ఎంచుకోండి.",
@@ -325,4 +318,21 @@ export const te: Messages = {
   "Most {breeds} are Large or X-Large.": "చాలా {breeds} పెద్దది లేదా చాలా పెద్దది ఉంటాయి.",
   "Smaller (mini or toy)": "చిన్నది (మినీ లేదా టాయ్)",
   "We check the size at the visit and adjust the price if it's different.": "విజిట్‌లో సైజ్ చూసి, వేరేగా ఉంటే ధరను మారుస్తాం.",
+
+  "Mobile grooming at your door. We'll bring the spa to you.": "మీ ఇంటి ముందే మొబైల్ గ్రూమింగ్. స్పాను మీ దగ్గరికే తీసుకొస్తాం.",
+  "{service} from {price}": "{service} {price} నుండి",
+  "No payment to request a visit.": "సందర్శన కోరడానికి చెల్లింపు అవసరం లేదు.",
+  "See prices by size": "పరిమాణం వారీగా ధరలు చూడండి",
+  "New here? Check if we serve your area.": "మొదటిసారా? మేము మీ ప్రాంతానికి వస్తామో చూడండి.",
+  Check: "చూడండి",
+  "Good news: we serve {zip}.": "శుభవార్త: మేము {zip}కు వస్తాం.",
+  "Step {n} of {total}": "దశ {n} / {total}",
+  "This is a request: we'll confirm it with you.": "ఇది ఒక అభ్యర్థన: మేము మీకు నిర్ధారిస్తాం.",
+  "We'll ask you to sign our service agreement before you submit.": "పంపే ముందు మా సేవా ఒప్పందంపై సంతకం చేయమని అడుగుతాం.",
+  "Cancel at least {n} hours before your visit at no charge.": "సందర్శనకు కనీసం {n} గంటల ముందు ఉచితంగా రద్దు చేయండి.",
+  "Expected arrival": "అంచనా రాక",
+  "Estimated grooming time": "గ్రూమింగ్‌కు అంచనా సమయం",
+  "The final price can change for matting or behavior.": "చిక్కు జుట్టు లేదా ప్రవర్తనను బట్టి తుది ధర మారవచ్చు.",
+  "We'll let you know as soon as it's confirmed. Questions? Text us at {phone}.": "నిర్ధారణ కాగానే మీకు తెలియజేస్తాం. ప్రశ్నలా? {phone}కి మెసేజ్ చేయండి.",
+  "We'll remind you before the visit. Questions? Text us at {phone}.": "సందర్శనకు ముందు మీకు గుర్తు చేస్తాం. ప్రశ్నలా? {phone}కి మెసేజ్ చేయండి.",
 };

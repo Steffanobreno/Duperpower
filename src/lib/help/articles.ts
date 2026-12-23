@@ -103,7 +103,7 @@ const en: HelpArticle[] = [
       "Open Settings → Online booking. Your booking link and QR code are at the top.",
       "Choose what happens when a client books: you accept each request, people you know are booked right away, or everyone is booked right away.",
       "Set the notice you need, how far ahead clients can book, and the start times (for example every 2 hours).",
-      "Requests show up in Today and in Booking requests. Accept or decline them there; the client gets a text either way.",
+      "Requests show up in Today and in Booking requests. Accept or decline them there; the client gets a text either way, and History keeps every answer. A first-time requester joins Clients when you accept.",
       "Clients who stop halfway show up in Abandoned bookings, so you can call or text them.",
     ],
   },
@@ -121,7 +121,7 @@ const en: HelpArticle[] = [
     slug: "today", topic: "day", title: "Today: your route, on my way and finishing",
     summary: "Run the day from one screen.",
     steps: [
-      "Today shows the day's stops on the map and as cards. Swipe the cards or switch to List.",
+      "Today leads with the next stop, then the rest of the day in a list. Tap Map to see the stops on the map and swipe their cards.",
       "Tap Find the best order to have the stops reordered for the least driving.",
       "On a visit, tap I'm on the way: the client gets a text with your arrival time.",
       "When you arrive, tap Check in. When you're done, tap Finish order to take payment.",

@@ -1,4 +1,4 @@
-import { msg } from "@/lib/i18n";
+import { msg, type T } from "@/lib/i18n";
 import { getOwnerI18n } from "@/lib/i18n/server";
 import type { Metadata } from "next";
 import Link from "@/components/app-link";
@@ -32,6 +32,17 @@ const VIEWS: { key: View; label: string }[] = [
   { key: "agenda", label: msg("Agenda") },
 ];
 const HIDDEN = ["cancelled", "no_show"];
+
+// One way to count, for Day, Week, Month and Agenda: the visits that are on (requests waiting for an
+// answer included, cancelled and no-show left out), and the dogs in them, always with their unit.
+const onlyOn = (list: AppointmentListItem[]) => list.filter((a) => !HIDDEN.includes(a.status));
+const appointmentsText = (t: T, n: number) => (n === 1 ? t("1 appointment") : t("{n} appointments", { n }));
+function countText(t: T, on: AppointmentListItem[]) {
+  const dogs = on.reduce((s, a) => s + a.pets.length, 0);
+  return `${appointmentsText(t, on.length)} · ${dogs === 1 ? t("1 dog") : t("{n} dogs", { n: dogs })}`;
+}
+const dayCountLabel = (t: T, d: string, n: number) => `${fmt(d, { weekday: "short", month: "short", day: "numeric" })}: ${appointmentsText(t, n)}`;
+
 const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 const monday = (d: string) => addDaysYmd(d, -((weekdayOf(d) + 6) % 7));
 const utcNoon = (d: string) => new Date(`${d}T12:00:00Z`);
@@ -124,7 +135,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
       <PageHeader title={tr("Calendar")} back={choosing?.cancel} action={
         <span className="flex gap-2">
           {/* Quick switch back to the day on the map. */}
-          <Link href={`/today?date=${date}${groomer ? `&groomer=${groomer}` : ""}`}
+          <Link href={`/today?date=${date}&groomer=${groomer ?? "all"}&view=map`}
             className="rounded-xl bg-white/10 px-3 py-2 text-sm font-semibold text-white">{tr("Map")}</Link>
           <ButtonLink href={`/appointments/new?date=${date}`}>{tr("Book")}</ButtonLink>
         </span>
@@ -155,7 +166,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
 
         {(view === "day" || view === "agenda") && (
           <WeekStrip date={date} today={today} view={view} q={q}
-            dots={(d) => onDay(d).filter((a) => !HIDDEN.includes(a.status)).length} />
+            dots={(d) => onlyOn(onDay(d)).length} />
         )}
 
         {view === "day" && closed.has(date) && <Notice kind="warn">{tr("Closed · {get}. Clients can't book online.", { get: closed.get(date) })}</Notice>}
@@ -168,11 +179,11 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
         {/* Week, month and agenda turn a page with a sideways swipe too (the arrows do the same). */}
         {view === "week" && (
           <Swipe prev={`${base}date=${shift(-1)}`} next={`${base}date=${shift(1)}`}>
-            <WeekGrid start={monday(date)} today={today} appts={appts} blocksOn={blocksOn} hoursOf={hoursOf} tz={tz} view={look} />
+            <WeekGrid start={monday(date)} today={today} appts={appts} blocksOn={blocksOn} hoursOf={hoursOf} tz={tz} view={look} q={q} />
           </Swipe>
         )}
         {view === "month" && (
-          <Swipe prev={`${base}date=${shift(-1)}`} next={`${base}date=${shift(1)}`}><MonthGrid start={gridStart} count={gridDays} month={date.slice(0, 7)} today={today} onDay={onDay} blocksOn={blocksOn} working={(d) => !!hoursOf(d) && !closed.has(d)} /></Swipe>
+          <Swipe prev={`${base}date=${shift(-1)}`} next={`${base}date=${shift(1)}`}><MonthGrid start={gridStart} count={gridDays} month={date.slice(0, 7)} today={today} onDay={onDay} blocksOn={blocksOn} working={(d) => !!hoursOf(d) && !closed.has(d)} q={q} /></Swipe>
         )}
         {view === "agenda" && (
           <Swipe prev={`${base}date=${shift(-1)}`} next={`${base}date=${shift(1)}`}>
@@ -288,7 +299,7 @@ async function DayTimeline({ date, appts, blocks, hours, tz, multi, groomer, pic
   multi: boolean; groomer: string | null; pick: Pick | null; view: CalendarView;
 }) {
   const { t: tr } = await getOwnerI18n();
-  const visible = appts.filter((a) => !HIDDEN.includes(a.status));
+  const visible = onlyOn(appts);
   // All-day blocks sit above the hours, like all-day events on a phone calendar; the rest share the lanes.
   const clipped = blocks.map((t) => ({ t, ...clip(t, date, tz)! }));
   const allDay = clipped.filter((b) => b.s === 0 && b.e === 1440).map((b) => b.t);
@@ -305,13 +316,12 @@ async function DayTimeline({ date, appts, blocks, hours, tz, multi, groomer, pic
   const shown = cut.map((b) => ({ ...b, s: Math.max(b.s, first), e: Math.max(Math.min(b.e, last), Math.max(b.s, first) + 30) }));
   const lane = lanes([...placed.map((p) => ({ id: p.a.id, s: p.s, e: p.e })), ...shown.map((b) => ({ id: b.t.id, s: b.s, e: b.e }))]);
   const total = visible.reduce((s, a) => s + a.total_cents, 0);
-  const dogs = visible.reduce((s, a) => s + a.pets.length, 0);
 
   return (
     <section className="space-y-2" aria-label={tr("Day schedule")}>
       <div className="flex items-center justify-between gap-2 px-1">
         <p className="text-sm font-semibold">
-          {hours ? `${visible.length} appts · ${dogs} dog${dogs === 1 ? "" : "s"} · ${money(total)}` : tr("Day off")}
+          {[!hours && tr("Day off"), (hours || visible.length > 0) && `${countText(tr, visible)} · ${money(total)}`].filter(Boolean).join(" · ")}
           {appts.length > visible.length && <span className="font-normal text-muted"> · {appts.length - visible.length} {" "}{tr("cancelled")}</span>}
         </p>
       </div>
@@ -387,26 +397,28 @@ async function DayTimeline({ date, appts, blocks, hours, tz, multi, groomer, pic
   );
 }
 
-async function WeekGrid({ start, today, appts, blocksOn, hoursOf, tz, view }: {
+async function WeekGrid({ start, today, appts, blocksOn, hoursOf, tz, view, q }: {
   start: string; today: string; appts: AppointmentListItem[]; blocksOn: (d: string) => TimeOff[];
-  hoursOf: (d: string) => { start: string; end: string } | null; tz: string; view: CalendarView;
+  hoursOf: (d: string) => { start: string; end: string } | null; tz: string; view: CalendarView; q: string;
 }) {
   const { t: tr } = await getOwnerI18n();
   const days = Array.from({ length: 7 }, (_, i) => addDaysYmd(start, i));
-  const visible = appts.filter((a) => !HIDDEN.includes(a.status));
+  const visible = onlyOn(appts);
   const allHours = days.map(hoursOf).filter((h): h is { start: string; end: string } => !!h);
   const { first, last } = span(visible, tz, allHours.length
     ? { start: allHours.map((h) => h.start).sort()[0], end: allHours.map((h) => h.end).sort().at(-1)! } : null, [], view);
   const PX = 52;
   const top = (min: number) => ((min - first) / 60) * PX;
   return (
+    <section className="space-y-2">
+    <CountNote text={countText(tr, visible)} note={tr("The number under each day is its appointments.")} />
     <div className="card overflow-hidden">
       <div className="grid grid-cols-[2.25rem_repeat(7,1fr)] border-b border-line text-center">
         <span />
         {days.map((d) => {
-          const n = visible.filter((a) => ymd(a.start_at, tz) === d).reduce((s, a) => s + a.pets.length, 0);
+          const n = visible.filter((a) => ymd(a.start_at, tz) === d).length;
           return (
-            <Link key={d} href={`/calendar?view=day&date=${d}`} className="py-1.5">
+            <Link key={d} href={`/calendar?view=day&date=${d}${q}`} aria-label={dayCountLabel(tr, d, n)} className="py-1.5">
               <span className="block text-[11px] font-semibold text-muted">{fmt(d, { weekday: "short" })}</span>
               <span className={`mx-auto flex h-7 w-7 items-center justify-center rounded-full text-sm font-bold ${d === today ? "bg-brand text-white" : ""}`}>
                 {Number(d.slice(8))}
@@ -466,29 +478,41 @@ async function WeekGrid({ start, today, appts, blocksOn, hoursOf, tz, view }: {
         })}
       </div>
     </div>
+    </section>
   );
 }
 
-async function MonthGrid({ start, count, month, today, onDay, blocksOn, working }: {
+/** What the numbers on the week and month grids are, and their total. */
+function CountNote({ text, note }: { text: string; note: string }) {
+  return (
+    <p className="px-1 text-sm">
+      <span className="font-semibold">{text}</span>
+      <span className="block text-xs text-muted">{note}</span>
+    </p>
+  );
+}
+
+async function MonthGrid({ start, count, month, today, onDay, blocksOn, working, q }: {
   start: string; count: number; month: string; today: string; onDay: (d: string) => AppointmentListItem[];
-  blocksOn: (d: string) => TimeOff[]; working: (d: string) => boolean;
+  blocksOn: (d: string) => TimeOff[]; working: (d: string) => boolean; q: string;
 }) {
   const { t: tr } = await getOwnerI18n();
   const days = Array.from({ length: count }, (_, i) => addDaysYmd(start, i));
   return (
+    <section className="space-y-2">
+    <CountNote text={countText(tr, onlyOn(days.filter((d) => d.startsWith(month)).flatMap(onDay)))} note={tr("The number in each day is its appointments.")} />
     <div className="card overflow-hidden">
       <div className="grid grid-cols-7 border-b border-line text-center text-[11px] font-semibold text-muted">
         {["M", "T", "W", "T", "F", "S", "S"].map((w, i) => <span key={i} className="py-1.5">{w}</span>)}
       </div>
       <div className="grid grid-cols-7">
         {days.map((d) => {
-          const list = onDay(d).filter((a) => !HIDDEN.includes(a.status));
-          const dogs = list.reduce((s, a) => s + a.pets.length, 0);
+          const list = onlyOn(onDay(d));
           const inMonth = d.startsWith(month);
           return (
-            <Link key={d} href={`/calendar?view=day&date=${d}`}
-              className={`min-h-24 border-b border-r border-line p-1 ${inMonth ? "" : "opacity-40"} ${working(d) ? "" : "bg-bg/80"}`}>
-              <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${d === today ? "bg-brand text-white" : ""}`}>
+            <Link key={d} href={`/calendar?view=day&date=${d}${q}`} aria-label={dayCountLabel(tr, d, list.length)}
+              className={`min-h-24 border-b border-r border-line p-1 ${working(d) ? "" : "bg-bg/80"}`}>
+              <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs ${inMonth ? "font-bold" : "text-muted"} ${d === today ? "bg-brand text-white" : ""}`}>
                 {Number(d.slice(8))}
               </span>
               <span className="mt-0.5 block space-y-0.5">
@@ -500,12 +524,13 @@ async function MonthGrid({ start, count, month, today, onDay, blocksOn, working 
                   <span className={`block truncate rounded px-1 text-[10px] leading-4 ${BLOCK_STYLE}`}>{blockTitle(blocksOn(d)[0])}</span>
                 )}
               </span>
-              {dogs > 0 && <span className="mt-0.5 block text-[10px] text-muted">{dogs}</span>}
+              {list.length > 0 && <span className="mt-0.5 block text-[10px] text-muted">{list.length}</span>}
             </Link>
           );
         })}
       </div>
     </div>
+    </section>
   );
 }
 
@@ -519,7 +544,7 @@ async function Agenda({ start, today, onDay, blocksOn, working, tz }: {
     <>
       {days.map((d) => {
         const list = onDay(d);
-        const active = list.filter((a) => !HIDDEN.includes(a.status));
+        const active = onlyOn(list);
         const off = !working(d);
         return (
           <section key={d} aria-labelledby={`day-${d}`} className="space-y-1">
@@ -529,9 +554,7 @@ async function Agenda({ start, today, onDay, blocksOn, working, tz }: {
                 {d === today && <span className="ml-2 text-xs font-semibold uppercase">{tr("Today")}</span>}
               </h2>
               <span className="text-sm text-muted">
-                {off ? tr("Day off") : active.length
-                  ? `${active.length} appts · ${active.reduce((s, a) => s + a.pets.length, 0)} dogs · ${money(active.reduce((s, a) => s + a.total_cents, 0))}`
-                  : ""}
+                {[off && tr("Day off"), active.length > 0 && `${countText(tr, active)} · ${money(active.reduce((s, a) => s + a.total_cents, 0))}`].filter(Boolean).join(" · ")}
               </span>
             </div>
             {blocksOn(d).map((t) => {

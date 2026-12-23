@@ -23,6 +23,8 @@ export type ClientRow = {
   sms_opted_out_at: Date | null;
   archived_at: Date | null;
   online_booking_blocked: boolean;
+  /** Asked for a first visit online that hasn't been accepted: not in Clients yet. */
+  provisional: boolean;
   email_unsubscribed_at: Date | null;
   created_at: Date;
   imported_total_sales_cents: number | null;
@@ -69,7 +71,7 @@ export async function listClients(staff: StaffContext, q: string, inactive = fal
       (c.imported_last_service_at is null and not exists (
          select 1 from appointments a where a.client_id = c.id and a.status = 'completed')) as is_new
     from clients c
-    where c.business_id = ${staff.businessId} and (c.archived_at is not null) = ${inactive}
+    where c.business_id = ${staff.businessId} and (c.archived_at is not null) = ${inactive} and not c.provisional
       and (${term} = ''
            or c.first_name || ' ' || c.last_name ilike ${like}
            or (${digits} <> '' and c.phone like ${"%" + digits + "%"})
@@ -82,9 +84,9 @@ export async function listClients(staff: StaffContext, q: string, inactive = fal
 /** How many clients and pets the business has (the counts on top of the client list). */
 export async function clientCounts(staff: StaffContext) {
   const [row] = await sql<{ clients: number; pets: number }[]>`
-    select (select count(*) from clients where business_id = ${staff.businessId} and archived_at is null)::int as clients,
+    select (select count(*) from clients where business_id = ${staff.businessId} and archived_at is null and not provisional)::int as clients,
            (select count(*) from pets p join clients c on c.id = p.client_id
-             where c.business_id = ${staff.businessId} and c.archived_at is null and p.deceased_at is null)::int as pets`;
+             where c.business_id = ${staff.businessId} and c.archived_at is null and not c.provisional and p.deceased_at is null)::int as pets`;
   return row;
 }
 
@@ -112,6 +114,18 @@ export async function getPet(staff: StaffContext, petId: string) {
     from pets p join clients c on c.id = p.client_id
     where p.id = ${petId} and c.business_id = ${staff.businessId}`;
   return pet ?? null;
+}
+
+/** The pet's last finished visit: when, which services and what they cost that day. */
+export async function lastCompletedVisit(staff: StaffContext, petId: string) {
+  const [row] = await sql<{ id: string; start_at: Date; staff_id: string; services: string[]; price_cents: number }[]>`
+    select a.id, a.start_at, a.staff_id,
+      coalesce((select json_agg(s.name order by s.created_at) from appointment_services s where s.appointment_pet_id = ap.id), '[]'::json) as services,
+      coalesce((select sum(s.price_cents) from appointment_services s where s.appointment_pet_id = ap.id), 0)::int as price_cents
+    from appointment_pets ap join appointments a on a.id = ap.appointment_id
+    where ap.pet_id = ${petId} and a.business_id = ${staff.businessId} and a.status = 'completed'
+    order by a.start_at desc limit 1`;
+  return row ?? null;
 }
 
 export async function listClientNotes(staff: StaffContext, clientId: string) {
