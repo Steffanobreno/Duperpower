@@ -1,6 +1,6 @@
 "use server";
 import { tooManyFromHere } from "@/lib/rate-limit";
-import { isExclusionViolation, sql } from "@/lib/db";
+import { isExclusionViolation, isUniqueViolation, sql } from "@/lib/db";
 import { findSlots, getPublicBusiness, pickGroomer, onlineServices, zipProblem, type DaySlots, type PublicBusiness } from "@/lib/booking";
 import { normalizePhone, phoneLabel, SIZES, ymd, dayLabel, timeLabel } from "@/lib/format";
 import { notifyAppointment, notifyOwner } from "@/lib/messaging";
@@ -118,6 +118,22 @@ async function priceAndLength(b: PublicBusiness, pets: PetRequest[], phone: stri
   return { minutes, byId, prices } as const;
 }
 
+/**
+ * This same request, already booked in the last hour: the client sent it, the answer got lost on the
+ * way and they tapped again. Only when nothing changed (time, groomer, address, notes, pets and
+ * services), so a corrected request is never taken for the first one.
+ */
+async function alreadyBooked(b: PublicBusiness, phone: string, start: Date, address: string, notes: (string | null)[], pets: PetRequest[]) {
+  const wanted = pets.flatMap((p) => p.serviceIds.map((id) => `${p.name.trim().slice(0, 80).toLowerCase()}|${id}`)).sort();
+  const rows = await sql<{ status: string; notes: string | null; lines: string[] }[]>`
+    select a.status, a.notes, array(select lower(p.name) || '|' || s.service_id from appointment_pets ap join pets p on p.id = ap.pet_id
+                                    join appointment_services s on s.appointment_pet_id = ap.id where ap.appointment_id = a.id) as lines
+    from appointments a join clients c on c.id = a.client_id
+    where a.business_id = ${b.id} and c.phone = ${phone} and a.source = 'online' and a.staff_id = ${b.staff_id} and a.start_at = ${start}
+      and a.address_line = ${address} and a.status in ('requested', 'unconfirmed', 'confirmed') and a.created_at > now() - interval '1 hour'`;
+  return rows.find((r) => notes.includes(r.notes) && JSON.stringify([...r.lines].sort()) === JSON.stringify(wanted)) ?? null;
+}
+
 /** The ZIP to plan around: the address on file for a known client, or the one typed in. */
 async function zipFor(b: PublicBusiness, phone: string | null, useFileAddress: boolean, typedZip: string) {
   if (useFileAddress && phone) {
@@ -215,9 +231,22 @@ export async function requestBookingAction(input: BookingRequest): Promise<{ err
 
   const start = new Date(input.start);
   if (Number.isNaN(start.getTime())) return { error: "Please pick a time." };
+  // A known client who typed a different address: keep the file as is, tell the owner.
+  const visitAddress = useFile
+    ? [existing!.address_line, existing!.city, existing!.state].filter(Boolean).join(", ")
+    : b.country === "US" ? `${address}, ${city}, CA` : `${address}, ${city} ${zip}`;
+  const moved = existing && !useFile ? `New address given online: ${address}, ${city}${b.country === "US" ? ", CA" : ""} ${zip}.` : null;
+  const visitNotes = [moved, notes].filter(Boolean).join("\n") || null;
+  const sentBefore = async () => {
+    // Their first try made them a client, so it had no "new address" note yet.
+    const same = await alreadyBooked(b, phone, start, visitAddress, [visitNotes, notes], input.pets);
+    return same && { ok: true, accepted: same.status !== "requested", when: `${dayLabel(start, b.timezone)} at ${timeLabel(start, b.timezone)}` };
+  };
+  const before = existing && await sentBefore();
+  if (before) return before;
   // The time must still be open under the same rules the page used.
   const open = (await findSlots(b, zip, checked.minutes, ymd(start, b.timezone))).flatMap((d) => d.times.map((t) => t.value));
-  if (!open.includes(start.toISOString())) return { error: "Sorry, that time is no longer available. Please pick another one." };
+  if (!open.includes(start.toISOString())) return (await sentBefore()) ?? { error: "Sorry, that time is no longer available. Please pick another one." };
   const end = new Date(start.getTime() + Math.max(checked.minutes, 15) * 60_000);
 
   // At most 3 online requests per phone number per day.
@@ -253,15 +282,10 @@ export async function requestBookingAction(input: BookingRequest): Promise<{ err
       }
       if (mustSign && agreement && signedVersion !== null) await recordSignature(tx, agreement, clientId, signature, signatureImage(input.signatureDrawing), signedVersion);
 
-      // A known client who typed a different address: keep the file as is, tell the owner.
-      const visitAddress = useFile
-        ? [existing!.address_line, existing!.city, existing!.state].filter(Boolean).join(", ")
-        : b.country === "US" ? `${address}, ${city}, CA` : `${address}, ${city} ${zip}`;
-      const moved = existing && !useFile ? `New address given online: ${address}, ${city}${b.country === "US" ? ", CA" : ""} ${zip}.` : null;
       const [appt] = await tx`
         insert into appointments (business_id, client_id, staff_id, start_at, end_at, status, source, address_line, zip, notes)
         values (${b.id}, ${clientId}, ${b.staff_id}, ${start}, ${end}, ${accepted ? "unconfirmed" : "requested"}, 'online', ${visitAddress}, ${zip},
-                ${[moved, notes].filter(Boolean).join("\n") || null})
+                ${visitNotes})
         returning id`;
 
       for (const p of input.pets) {
@@ -288,6 +312,11 @@ export async function requestBookingAction(input: BookingRequest): Promise<{ err
       return appt.id as string;
     });
   } catch (e) {
+    // Taken meanwhile: by someone else, or by this client's own first try, still being saved a moment ago.
+    if (isExclusionViolation(e) || isUniqueViolation(e)) {
+      const mine = await sentBefore();
+      if (mine) return mine;
+    }
     if (isExclusionViolation(e)) return { error: "Sorry, that time is no longer available. Please pick another one." };
     throw e;
   }

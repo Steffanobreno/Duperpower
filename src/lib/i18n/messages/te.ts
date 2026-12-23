@@ -11,6 +11,7 @@ export const te: Messages = {
   "Please text us at {phone} and we'll find you a time.": "మాకు {phone}కి మెసేజ్ చేయండి, మీకు సమయం చూస్తాం.",
 
   "Something went wrong. Please try again.": "ఏదో పొరపాటు జరిగింది. దయచేసి మళ్ళీ ప్రయత్నించండి.",
+  "The connection dropped. Nothing you typed was lost, so please try again.": "కనెక్షన్ తెగిపోయింది. మీరు టైప్ చేసినది ఏదీ పోలేదు, దయచేసి మళ్ళీ ప్రయత్నించండి.",
   Back: "వెనుకకు",
   "The Woofers Dog Spa grooming van": "Woofers Dog Spa గ్రూమింగ్ వ్యాన్",
   "Welcome!": "స్వాగతం!",

@@ -13,6 +13,7 @@ export const es: Messages = {
 
   // Booking: phone and about you
   "Something went wrong. Please try again.": "Algo salió mal. Inténtalo de nuevo.",
+  "The connection dropped. Nothing you typed was lost, so please try again.": "Se cortó la conexión. No se perdió nada de lo que escribiste; inténtalo de nuevo.",
   Back: "Atrás",
   "The Woofers Dog Spa grooming van": "La camioneta de peluquería de Woofers Dog Spa",
   "Welcome!": "¡Bienvenido!",

@@ -11,6 +11,7 @@ export const ar: Messages = {
   "Please text us at {phone} and we'll find you a time.": "راسلنا على {phone} وسنجد لك موعدًا.",
 
   "Something went wrong. Please try again.": "حدث خطأ ما. حاول مرة أخرى.",
+  "The connection dropped. Nothing you typed was lost, so please try again.": "انقطع الاتصال. لم يُفقد أي شيء كتبته، لذا يرجى المحاولة مرة أخرى.",
   Back: "رجوع",
   "The Woofers Dog Spa grooming van": "شاحنة العناية من Woofers Dog Spa",
   "Welcome!": "أهلًا بك!",

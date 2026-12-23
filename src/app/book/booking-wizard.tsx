@@ -72,6 +72,8 @@ type Step =
   | { name: "service" | "extras"; i: number };
 
 let nextKey = 0;
+/** Remembers how far they got, for the "finish booking" message. Best effort: never gets in the way. */
+const track = (input: Parameters<typeof trackDraftAction>[0]) => { trackDraftAction(input).catch(() => null); };
 const blankPet = (): Pet => ({
   key: `new-${nextKey++}`, on: true, name: "", breed: "", size: "", sizeKnown: false, mainId: "", extraIds: [], matted: null,
 });
@@ -209,19 +211,34 @@ export function BookingWizard({
   const mustSign = !!agreement && !!who?.mustSign;
   const updatePet = (key: string, patch: Partial<Pet>) => setPets(pets.map((p) => (p.key === key ? { ...p, ...patch } : p)));
 
+  /**
+   * Runs a step that talks to the server. If the connection drops (or the server fails), it says so
+   * and leaves everything as typed: without this, the error takes the whole page down.
+   */
+  const attempt = (run: () => Promise<void>, onLost?: () => void) =>
+    startTransition(async () => {
+      try {
+        await run();
+      } catch (e) {
+        console.error("booking step failed", e);
+        onLost?.();
+        setError(t("The connection dropped. Nothing you typed was lost, so please try again."));
+      }
+    });
+
   const lookup = () => {
     if (!phoneOk(phone)) {
       setPhoneWrong(true);
       phoneField.current?.focus();
       return;
     }
-    startTransition(async () => {
+    attempt(async () => {
       setError(null);
       const res = await lookupClientAction(phone, slug);
       if (res.error || res.known === undefined) return setError(res.error ? serverMessage(res.error) : t("Something went wrong. Please try again."));
       setWho(res);
       // Remember how far they got, for the "finish booking" message (best effort).
-      void trackDraftAction({ slug, phone, step: "phone" });
+      track({ slug, phone, step: "phone" });
       if (res.known) {
         setPets(res.pets.map((p) => ({
           key: p.id, petId: p.id, on: res.pets.length === 1, name: p.name, breed: p.breed ?? "", size: p.size ?? "",
@@ -237,7 +254,7 @@ export function BookingWizard({
   };
 
   const afterAddress = () => {
-    void trackDraftAction(fileAddress ? { slug, phone, step: "address" }
+    track(fileAddress ? { slug, phone, step: "address" }
       : { slug, phone, step: "address", zip: address.zip, addressLine: street, city: address.city });
     if (pets.length === 0) {
       setDraft(blankPet());
@@ -256,9 +273,9 @@ export function BookingWizard({
 
   /** The open times (for the chosen groomer); `again` when only the groomer changed on the times screen. */
   const findTimes = (gid = groomerId, again = false) =>
-    startTransition(async () => {
+    attempt(async () => {
       setError(null);
-      void trackDraftAction({ slug, 
+      track({ slug, 
         phone, step: "times", pets: chosen.map((p) => p.name).join(" & "),
         petDetails: chosen.map((p) => ({
           name: p.name, breed: p.breed, size: p.size,
@@ -275,10 +292,11 @@ export function BookingWizard({
       setDay((res.days?.find((d) => d.date === preferredDate) ?? res.days?.find((d) => d.near) ?? res.days?.[0])?.date ?? null);
       setStart(null);
       if (!again) go({ name: "time" });
-    });
+      // Lost: the times on the screen are still the previous groomer's (groomerId, as of the tap).
+    }, () => setGroomerId(groomerId));
 
   const submit = () =>
-    startTransition(async () => {
+    attempt(async () => {
       setError(null);
       if (!start) return;
       const res = await requestBookingAction({
@@ -417,7 +435,7 @@ export function BookingWizard({
             disabled={!contact.firstName.trim() || !contact.lastName.trim() || !contact.email.trim()}
             onClick={() => {
               if (!/^\S+@\S+\.\S+$/.test(contact.email.trim())) return setError(t("Please check your email address."));
-              void trackDraftAction({ slug, phone, step: "contact", firstName: contact.firstName, lastName: contact.lastName, email: contact.email });
+              track({ slug, phone, step: "contact", firstName: contact.firstName, lastName: contact.lastName, email: contact.email });
               go({ name: "address" });
             }}
           >
@@ -738,7 +756,7 @@ export function BookingWizard({
                 pets={chosen.map((p) => ({ name: p.name, services: serviceIdsOf(p).map((id) => byId.get(id)?.name ?? "") }))}
                 total={total}
               />
-              <BigButton className="mt-6" onClick={() => { setSheet(null); void trackDraftAction({ slug, phone, step: "review", start: start ?? undefined }); go({ name: "review" }); }}>{t("Continue")}</BigButton>
+              <BigButton className="mt-6" onClick={() => { setSheet(null); track({ slug, phone, step: "review", start: start ?? undefined }); go({ name: "review" }); }}>{t("Continue")}</BigButton>
             </Sheet>
           )}
         </StepCard>
@@ -1242,7 +1260,7 @@ function ZipCheck({ slug, zipOk, onServed }: { slug: string | null; zipOk: (zip:
   const label = country === "US" ? t("ZIP code") : t("Postal code");
   const check = () =>
     startChecking(async () => {
-      const res = await checkZipAction(zip, slug);
+      const res: Awaited<ReturnType<typeof checkZipAction>> = await checkZipAction(zip, slug).catch(() => ({}));
       setResult(res.ok ? { ok: true, text: t("Good news: we serve {zip}.", { zip }) } : { ok: false, text: serverMessage(res.error ?? "Something went wrong. Please try again.") });
       if (res.ok) onServed(zip);
     });

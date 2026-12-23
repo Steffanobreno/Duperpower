@@ -11,6 +11,7 @@ export const tr: Messages = {
   "Please text us at {phone} and we'll find you a time.": "{phone} numarasına yazın, size uygun bir saat bulalım.",
 
   "Something went wrong. Please try again.": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
+  "The connection dropped. Nothing you typed was lost, so please try again.": "Bağlantı kesildi. Yazdıklarınız kaybolmadı, lütfen tekrar deneyin.",
   Back: "Geri",
   "The Woofers Dog Spa grooming van": "Woofers Dog Spa bakım aracı",
   "Welcome!": "Hoş geldiniz!",

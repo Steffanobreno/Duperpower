@@ -10,6 +10,7 @@ export const zh: Messages = {
   "Please text us at {phone} and we'll find you a time.": "请发短信至 {phone}，我们会为您安排时间。",
 
   "Something went wrong. Please try again.": "出了点问题，请重试。",
+  "The connection dropped. Nothing you typed was lost, so please try again.": "连接已断开。您填写的内容没有丢失，请重试。",
   Back: "返回",
   "The Woofers Dog Spa grooming van": "Woofers Dog Spa 美容车",
   "Welcome!": "欢迎！",

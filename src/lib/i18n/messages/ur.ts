@@ -11,6 +11,7 @@ export const ur: Messages = {
   "Please text us at {phone} and we'll find you a time.": "ہمیں {phone} پر میسج کریں، ہم آپ کے لیے وقت ڈھونڈ لیں گے۔",
 
   "Something went wrong. Please try again.": "کچھ غلط ہو گیا۔ دوبارہ کوشش کریں۔",
+  "The connection dropped. Nothing you typed was lost, so please try again.": "کنکشن منقطع ہو گیا۔ آپ کا لکھا کچھ ضائع نہیں ہوا، براہ کرم دوبارہ کوشش کریں۔",
   Back: "واپس",
   "The Woofers Dog Spa grooming van": "Woofers Dog Spa کی گرومنگ وین",
   "Welcome!": "خوش آمدید!",

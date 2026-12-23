@@ -11,6 +11,7 @@ export const fr: Messages = {
   "Please text us at {phone} and we'll find you a time.": "Écrivez-nous au {phone} et nous vous trouverons un créneau.",
 
   "Something went wrong. Please try again.": "Une erreur s'est produite. Veuillez réessayer.",
+  "The connection dropped. Nothing you typed was lost, so please try again.": "La connexion a été interrompue. Rien de ce que vous avez saisi n'est perdu, veuillez réessayer.",
   Back: "Retour",
   "The Woofers Dog Spa grooming van": "Le camion de toilettage Woofers Dog Spa",
   "Welcome!": "Bienvenue !",

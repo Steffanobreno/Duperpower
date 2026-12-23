@@ -10,6 +10,7 @@ export const tl: Messages = {
   "Please text us at {phone} and we'll find you a time.": "I-text kami sa {phone} at hahanapan namin kayo ng oras.",
 
   "Something went wrong. Please try again.": "May nagkaproblema. Pakisubukan muli.",
+  "The connection dropped. Nothing you typed was lost, so please try again.": "Naputol ang koneksyon. Walang nawala sa mga na-type mo, pakisubukan muli.",
   Back: "Bumalik",
   "The Woofers Dog Spa grooming van": "Ang grooming van ng Woofers Dog Spa",
   "Welcome!": "Maligayang pagdating!",

@@ -11,6 +11,7 @@ export const bn: Messages = {
   "Please text us at {phone} and we'll find you a time.": "{phone} নম্বরে মেসেজ করুন, আমরা আপনার জন্য সময় খুঁজে দেব।",
 
   "Something went wrong. Please try again.": "কিছু ভুল হয়েছে। আবার চেষ্টা করুন।",
+  "The connection dropped. Nothing you typed was lost, so please try again.": "সংযোগ বিচ্ছিন্ন হয়েছে। আপনার লেখা কিছুই হারায়নি, অনুগ্রহ করে আবার চেষ্টা করুন।",
   Back: "পিছনে",
   "The Woofers Dog Spa grooming van": "Woofers Dog Spa-র গ্রুমিং ভ্যান",
   "Welcome!": "স্বাগতম!",

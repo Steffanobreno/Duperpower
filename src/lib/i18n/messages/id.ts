@@ -11,6 +11,7 @@ export const id: Messages = {
   "Please text us at {phone} and we'll find you a time.": "Kirim pesan ke {phone} dan kami akan carikan waktu untuk Anda.",
 
   "Something went wrong. Please try again.": "Terjadi kesalahan. Silakan coba lagi.",
+  "The connection dropped. Nothing you typed was lost, so please try again.": "Koneksi terputus. Yang Anda ketik tidak hilang, silakan coba lagi.",
   Back: "Kembali",
   "The Woofers Dog Spa grooming van": "Mobil grooming Woofers Dog Spa",
   "Welcome!": "Selamat datang!",

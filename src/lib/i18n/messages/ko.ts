@@ -10,6 +10,7 @@ export const ko: Messages = {
   "Please text us at {phone} and we'll find you a time.": "{phone}로 문자 주시면 시간을 잡아 드릴게요.",
 
   "Something went wrong. Please try again.": "문제가 발생했습니다. 다시 시도해 주세요.",
+  "The connection dropped. Nothing you typed was lost, so please try again.": "연결이 끊어졌습니다. 입력한 내용은 그대로 있으니 다시 시도해 주세요.",
   Back: "뒤로",
   "The Woofers Dog Spa grooming van": "Woofers Dog Spa 미용 밴",
   "Welcome!": "환영합니다!",

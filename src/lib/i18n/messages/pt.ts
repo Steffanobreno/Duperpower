@@ -11,6 +11,7 @@ export const pt: Messages = {
   "Please text us at {phone} and we'll find you a time.": "Mande uma mensagem para {phone} e encontramos um horário para você.",
 
   "Something went wrong. Please try again.": "Algo deu errado. Tente de novo.",
+  "The connection dropped. Nothing you typed was lost, so please try again.": "A conexão caiu. Nada do que você digitou se perdeu; tente de novo.",
   Back: "Voltar",
   "The Woofers Dog Spa grooming van": "A van de banho e tosa da Woofers Dog Spa",
   "Welcome!": "Bem-vindo!",

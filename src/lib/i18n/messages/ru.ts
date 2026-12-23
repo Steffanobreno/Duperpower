@@ -11,6 +11,7 @@ export const ru: Messages = {
   "Please text us at {phone} and we'll find you a time.": "Напишите нам на {phone}, и мы подберём вам время.",
 
   "Something went wrong. Please try again.": "Что-то пошло не так. Попробуйте ещё раз.",
+  "The connection dropped. Nothing you typed was lost, so please try again.": "Соединение прервалось. Всё, что вы ввели, сохранилось. Попробуйте ещё раз.",
   Back: "Назад",
   "The Woofers Dog Spa grooming van": "Груминг-фургон Woofers Dog Spa",
   "Welcome!": "Добро пожаловать!",

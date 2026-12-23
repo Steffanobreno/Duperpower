@@ -10,6 +10,7 @@ export const vi: Messages = {
   "Please text us at {phone} and we'll find you a time.": "Vui lòng nhắn tin tới {phone}, chúng tôi sẽ tìm giờ cho bạn.",
 
   "Something went wrong. Please try again.": "Đã xảy ra lỗi. Vui lòng thử lại.",
+  "The connection dropped. Nothing you typed was lost, so please try again.": "Mất kết nối. Những gì bạn đã nhập vẫn còn, vui lòng thử lại.",
   Back: "Quay lại",
   "The Woofers Dog Spa grooming van": "Xe cắt tỉa của Woofers Dog Spa",
   "Welcome!": "Chào mừng bạn!",

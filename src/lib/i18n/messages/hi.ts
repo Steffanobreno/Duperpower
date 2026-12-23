@@ -11,6 +11,7 @@ export const hi: Messages = {
   "Please text us at {phone} and we'll find you a time.": "हमें {phone} पर मैसेज करें, हम आपके लिए समय ढूँढ देंगे।",
 
   "Something went wrong. Please try again.": "कुछ गलत हो गया। कृपया फिर से कोशिश करें।",
+  "The connection dropped. Nothing you typed was lost, so please try again.": "कनेक्शन टूट गया। आपका लिखा कुछ भी नहीं खोया है, कृपया फिर से कोशिश करें।",
   Back: "वापस",
   "The Woofers Dog Spa grooming van": "Woofers Dog Spa की ग्रूमिंग वैन",
   "Welcome!": "स्वागत है!",

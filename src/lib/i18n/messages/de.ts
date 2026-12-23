@@ -11,6 +11,7 @@ export const de: Messages = {
   "Please text us at {phone} and we'll find you a time.": "Schreiben Sie uns an {phone}, und wir finden einen Termin für Sie.",
 
   "Something went wrong. Please try again.": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
+  "The connection dropped. Nothing you typed was lost, so please try again.": "Die Verbindung wurde unterbrochen. Ihre Angaben sind noch da, bitte versuchen Sie es erneut.",
   Back: "Zurück",
   "The Woofers Dog Spa grooming van": "Der Pflegewagen von Woofers Dog Spa",
   "Welcome!": "Willkommen!",

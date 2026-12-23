@@ -11,6 +11,7 @@ export const ta: Messages = {
   "Please text us at {phone} and we'll find you a time.": "{phone} எண்ணுக்கு மெசேஜ் செய்யுங்கள், உங்களுக்கு ஒரு நேரம் பார்க்கிறோம்.",
 
   "Something went wrong. Please try again.": "ஏதோ தவறு நடந்தது. மீண்டும் முயற்சிக்கவும்.",
+  "The connection dropped. Nothing you typed was lost, so please try again.": "இணைப்பு துண்டிக்கப்பட்டது. நீங்கள் எழுதியது எதுவும் இழக்கப்படவில்லை, மீண்டும் முயற்சிக்கவும்.",
   Back: "பின்செல்",
   "The Woofers Dog Spa grooming van": "Woofers Dog Spa அலங்கார வேன்",
   "Welcome!": "வரவேற்கிறோம்!",

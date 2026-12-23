@@ -11,6 +11,7 @@ export const ja: Messages = {
   "Please text us at {phone} and we'll find you a time.": "{phone} までメッセージをいただければ、ご都合の良い時間をお探しします。",
 
   "Something went wrong. Please try again.": "問題が発生しました。もう一度お試しください。",
+  "The connection dropped. Nothing you typed was lost, so please try again.": "接続が切れました。入力した内容は残っています。もう一度お試しください。",
   Back: "戻る",
   "The Woofers Dog Spa grooming van": "Woofers Dog Spa のトリミングカー",
   "Welcome!": "ようこそ！",
