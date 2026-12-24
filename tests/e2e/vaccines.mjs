@@ -35,8 +35,11 @@ const petUrl = page.url();
 const add = async (name, expires) => {
   await page.fill('input[list="vaccine-names"]', name);
   await page.fill('input[name="expires_on"]', expires);
+  // Wait for one more row: a vaccine with the same name may already be listed.
+  const rows = page.locator("li", { hasText: name });
+  const n = await rows.count();
   await page.getByRole("button", { name: "Add vaccine" }).click();
-  await page.locator("li", { hasText: name }).waitFor();
+  await rows.nth(n).waitFor();
 };
 await add("Rabies", day(-2));
 await add("Bordetella", day(10));
