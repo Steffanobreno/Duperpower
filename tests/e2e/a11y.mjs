@@ -60,10 +60,20 @@ for (const width of [390, 1280]) {
   await page.waitForURL(/\/today/);
   for (const path of ["/today", "/today?view=map", "/calendar?view=week", "/calendar?view=month", "/requests?tab=history", `/clients/${client.id}/pets/${pet.id}/care`, "/calendar", "/clients", `/clients/${client.id}`, `/appointments/${visit.id}`,
     `/appointments/${visit.id}/checkout`, "/appointments/new", "/reports", "/settings", "/settings/business", "/settings/services",
-    "/settings/booking", "/settings/messages", "/settings/team", "/help", "/billing", "/marketing", "/waitlist", "/requests", "/pending", "/pending?view=month", `/fill/${fillDay}`]) {
+    "/settings/booking", "/settings/messages", "/settings/team", "/settings/look", "/help", "/billing", "/marketing", "/waitlist", "/requests", "/pending", "/pending?view=month", `/fill/${fillDay}`]) {
     await check(page, path);
   }
   console.log(`✓ ${width}px: every screen checked`);
+  // The dark theme (Settings → Look) on the screens used most, phone width only.
+  if (width === 390) {
+    await page.context().addCookies([{ name: "app_theme", value: "dark", url: BASE }]);
+    for (const path of ["/today", "/calendar?view=week", "/clients", `/clients/${client.id}`, `/appointments/${visit.id}`, `/appointments/${visit.id}/checkout`,
+      "/appointments/new", "/reports", "/settings", "/settings/look", "/marketing", "/requests"]) {
+      await check(page, `${path}${path.includes("?") ? "&" : "?"}theme-check=dark`);
+    }
+    console.log("✓ dark theme: the main screens checked");
+    await page.context().clearCookies({ name: "app_theme" });
+  }
   await page.context().close();
 }
 // The smallest phones (320 px): no screen may scroll sideways.

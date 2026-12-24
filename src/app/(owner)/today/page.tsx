@@ -29,7 +29,6 @@ import { waitlistOpenings } from "@/lib/data/waitlist";
 import { fillSummary } from "@/lib/data/fill-gap";
 import { todayKpis, type Kpi } from "@/lib/data/kpis";
 import { MonthMoney } from "@/components/month-money";
-import { panelTheme } from "@/lib/panel-theme";
 import { KpiTiles } from "@/components/kpi-tiles";
 import { pendingCount } from "@/lib/data/pending";
 import { buttonClass } from "@/components/button-styles";
@@ -173,12 +172,11 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
   // day's own queries are done (not competing with them for connections) and stream in after.
   const fill = fillSummary(staff, date);
   const kpis = staff.can.reports && date === today ? todayKpis(staff, today) : Promise.resolve(null);
-  const theme = await panelTheme();
   for (const p of [fill, kpis]) p.catch(() => null); // (a failure shows where they're drawn)
   const tiles = (className?: string) => (
     <>
       {staff.can.reports && date === today && (
-        <Suspense fallback={null}><div className={className}><MonthMoney staff={staff} today={today} t={t} theme={theme} /></div></Suspense>
+        <Suspense fallback={null}><div className={className}><MonthMoney staff={staff} today={today} t={t} /></div></Suspense>
       )}
       <Suspense fallback={null}><Tiles kpis={kpis} t={t} today={today} className={className} /></Suspense>
     </>

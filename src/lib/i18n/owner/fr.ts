@@ -2145,4 +2145,10 @@ export const fr: string[] = ["Réservation abandonnée",
 "Apparence",
 "Clair",
 "Sombre",
-"vs les mêmes jours du mois dernier"];
+"vs les mêmes jours du mois dernier",
+"Écrans blancs, faciles à lire au soleil",
+"Écrans sombres, plus doux le soir",
+"Automatique",
+"Suit votre téléphone : clair le jour, sombre quand le téléphone est en mode sombre",
+"Enregistré sur ce téléphone. Chaque membre de l'équipe choisit le sien.",
+"Clair, sombre ou automatique"];

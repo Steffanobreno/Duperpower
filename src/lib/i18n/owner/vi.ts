@@ -2145,4 +2145,10 @@ export const vi: string[] = ["Lịch đặt bị bỏ dở",
 "Giao diện",
 "Sáng",
 "Tối",
-"so với cùng kỳ tháng trước"];
+"so với cùng kỳ tháng trước",
+"Màn hình trắng, dễ đọc dưới nắng",
+"Màn hình tối, dịu mắt hơn vào ban đêm",
+"Tự động",
+"Theo điện thoại: sáng ban ngày, tối khi điện thoại ở chế độ tối",
+"Lưu trên điện thoại này. Mỗi người trong nhóm tự chọn.",
+"Sáng, tối hoặc tự động"];

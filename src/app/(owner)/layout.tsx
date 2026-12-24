@@ -12,10 +12,12 @@ import { getOwnerI18n } from "@/lib/i18n/server";
 import { redirect } from "next/navigation";
 import { accessOf, billingOn } from "@/lib/billing";
 import { pendingCount } from "@/lib/data/pending";
+import { appTheme } from "@/lib/theme";
 
 export default async function OwnerLayout({ children }: LayoutProps<"/">) {
   const staff = await requireStaff();
   const { lang, messages, dir, t } = await getOwnerI18n();
+  const theme = await appTheme();
   // One trip: the requests badge, whether the app lock is on, the logo's version, the plan and
   // the login email (for the app owner's dashboard link). Alongside it, the pending visits.
   const [[{ requests, lock, logo, plan_status, trial_ends_at, email }], pending] = await Promise.all([sql<{ requests: number; lock: boolean; logo: string | null; plan_status: string; trial_ends_at: Date | null; email: string | null }[]>`
@@ -39,7 +41,7 @@ export default async function OwnerLayout({ children }: LayoutProps<"/">) {
         : null;
   return (
     <I18nProvider lang={lang} messages={messages} region={staff.region}>
-     <div lang={lang} dir={dir} className="owner-app contents">
+     <div lang={lang} dir={dir} data-theme={theme === "light" ? undefined : theme} className="owner-app contents">
       {lock && <AppLock />}
       {planNote && staff.role === "owner" && (
         <a href="/billing" className="block bg-[#fdf3d7] px-4 py-2 text-center text-sm font-semibold text-[#7a5b0c]">{planNote} {t("Choose a plan")} ›</a>

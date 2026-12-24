@@ -2145,4 +2145,10 @@ export const de: string[] = ["Abgebrochene Buchung",
 "Aussehen",
 "Hell",
 "Dunkel",
-"ggü. denselben Tagen im Vormonat"];
+"ggü. denselben Tagen im Vormonat",
+"Helle Bildschirme, gut lesbar in der Sonne",
+"Dunkle Bildschirme, angenehmer am Abend",
+"Automatisch",
+"Folgt deinem Handy: hell am Tag, dunkel im Dunkelmodus",
+"Auf diesem Handy gespeichert. Jede Person im Team wählt selbst.",
+"Hell, dunkel oder automatisch"];

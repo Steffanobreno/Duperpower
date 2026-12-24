@@ -2145,4 +2145,10 @@ export const tl: string[] = ["Naiwang booking",
 "Itsura",
 "Maliwanag",
 "Madilim",
-"kumpara sa parehong mga araw noong nakaraang buwan"];
+"kumpara sa parehong mga araw noong nakaraang buwan",
+"Puting screen, madaling basahin sa araw",
+"Madilim na screen, mas komportable sa gabi",
+"Awtomatiko",
+"Sumusunod sa phone mo: maliwanag sa araw, madilim kapag naka-dark mode ang phone",
+"Naka-save sa phone na ito. Bawat isa sa team ay pumipili ng sarili.",
+"Maliwanag, madilim o awtomatiko"];

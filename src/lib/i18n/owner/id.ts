@@ -2145,4 +2145,10 @@ export const id: string[] = ["Pemesanan yang ditinggalkan",
 "Tampilan",
 "Terang",
 "Gelap",
-"vs hari yang sama bulan lalu"];
+"vs hari yang sama bulan lalu",
+"Layar putih, mudah dibaca di bawah matahari",
+"Layar gelap, lebih nyaman di malam hari",
+"Otomatis",
+"Mengikuti ponsel: terang di siang hari, gelap saat ponsel dalam mode gelap",
+"Disimpan di ponsel ini. Setiap orang di tim memilih sendiri.",
+"Terang, gelap, atau otomatis"];

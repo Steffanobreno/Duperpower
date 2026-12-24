@@ -14,11 +14,10 @@ import { TickRing } from "@/components/charts/tick-ring";
 import { SplitBar } from "@/components/charts/split-bar";
 import { Delta } from "@/components/charts/stat-card";
 import { CHART_COLORS } from "@/lib/slices";
-import { panelTheme } from "@/lib/panel-theme";
 import { Donut } from "@/components/charts/donut";
 import { Sparkline } from "@/components/charts/sparkline";
 import { PeriodNav } from "./period-nav";
-import { setGoalAction, setPanelThemeAction } from "./actions";
+import { setGoalAction } from "./actions";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getOwnerI18n();
@@ -44,7 +43,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
   const wholeMonth = !!month && from === `${month}-01` && to === monthEnd(month);
   const future0 = isFuture(from, today);
   const mix: MixView = sp.mix === "payment" || sp.mix === "service" || sp.mix === "found" ? sp.mix : future0 ? "service" : "payment";
-  const [now, before, f, zips, goal, monthOnly, proj, daysLeft, bars, rawMix, recent, svcNow, svcBefore, best, theme] = await Promise.all([
+  const [now, before, f, zips, goal, monthOnly, proj, daysLeft, bars, rawMix, recent, svcNow, svcBefore, best] = await Promise.all([
     cardNumbers(staff, from, to),
     cardNumbers(staff, pFrom, pTo),
     funnel(staff, from, to),
@@ -59,7 +58,6 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
     breakdown(staff, from, to, "service"),
     breakdown(staff, pFrom, pTo, "service"),
     topClients(staff, from, to),
-    panelTheme(),
   ]);
   const mixSlices = rawMix.map((x) => ({ ...x, label: t(x.label) }));
   const monthNow = wholeMonth ? now : monthOnly;
@@ -101,10 +99,8 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
   return (
     <>
       <PageHeader title={t("Reports")} action={<Link href="/reports/payroll" className="rounded-xl bg-white/10 px-3 py-2 text-sm font-semibold text-white">{t("Payroll")}</Link>} />
-      <div data-theme={theme === "dark" ? "dark" : undefined} className={theme === "dark" ? "min-h-dvh" : undefined}>
       <Page>
         <PeriodNav base="/reports" period={period} from={from} to={to} t={t} locale={locale} />
-        <ThemeSwitch theme={theme} t={t} />
 
         {/* The hero: what came in, the change, the trend. */}
         <section aria-label={future ? t("Booked") : t("Collected")} className="overflow-hidden rounded-3xl bg-gradient-to-br from-gold-light to-gold p-5 text-navy shadow-sm">
@@ -313,26 +309,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
             className="flex min-h-11 items-center justify-center rounded-xl border border-line bg-surface text-sm font-semibold text-ink">{t("Excel (CSV)")}</a>
         </div>
       </Page>
-      </div>
     </>
-  );
-}
-
-/** Light or dark, kept on this phone: two buttons, the picked one filled. */
-function ThemeSwitch({ theme, t }: { theme: "light" | "dark"; t: (k: string) => string }) {
-  return (
-    <nav aria-label={t("Look")} className="flex justify-end">
-      <div className="flex rounded-full bg-surface p-0.5 text-xs font-semibold shadow-[var(--shadow-card)]">
-        {(["light", "dark"] as const).map((v) => (
-          <form key={v} action={setPanelThemeAction.bind(null, v)}>
-            <button type="submit" aria-pressed={theme === v}
-              className={`min-h-9 rounded-full px-3 ${theme === v ? "bg-navy text-white" : "text-muted"}`}>
-              {v === "light" ? t("Light") : t("Dark")}
-            </button>
-          </form>
-        ))}
-      </div>
-    </nav>
   );
 }
 

@@ -2145,4 +2145,10 @@ export const pt: string[] = ["Agendamento abandonado",
 "Visual",
 "Claro",
 "Escuro",
-"vs os mesmos dias do mês passado"];
+"vs os mesmos dias do mês passado",
+"Telas brancas, fáceis de ler no sol",
+"Telas escuras, mais confortáveis à noite",
+"Automático",
+"Segue o celular: claro de dia, escuro quando o celular estiver no modo escuro",
+"Fica salvo neste celular. Cada pessoa da equipe escolhe o seu.",
+"Claro, escuro ou automático"];
