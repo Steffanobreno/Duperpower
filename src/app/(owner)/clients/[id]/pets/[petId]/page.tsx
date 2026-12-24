@@ -154,7 +154,7 @@ export default async function EditPetPage({ params, searchParams }: PageProps<"/
                       // eslint-disable-next-line @next/next/no-img-element -- a small private photo
                       <img src={`/api/grooms/${g.id}/photo?v=${g.v}`} alt={t("{name} on {day}", { name: pet.name, day: dayLabel(g.day, staff.timezone) })}
                         className="h-14 w-14 shrink-0 rounded-lg object-cover" />
-                    ) : <span aria-hidden className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-bg text-muted"><Dog size={24} /></span>}
+                    ) : <span aria-hidden className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-soft text-muted"><Dog size={24} /></span>}
                     <span className="min-w-0">
                       <span className="block font-semibold">{dayLabel(g.day, staff.timezone)}</span>
                       <span className="block">{[g.blade, g.style].filter(Boolean).join(" · ") || "—"}</span>

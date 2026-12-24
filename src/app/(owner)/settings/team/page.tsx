@@ -27,7 +27,7 @@ export default async function TeamPage() {
         <ul className="card divide-y divide-line overflow-hidden">
           {team.map((g) => (
             <li key={g.id}>
-              <Link href={`/settings/team/${g.id}`} className={`flex items-center gap-3 px-4 py-3 hover:bg-bg ${g.active ? "" : "opacity-50"}`}>
+              <Link href={`/settings/team/${g.id}`} className={`flex items-center gap-3 px-4 py-3 hover:bg-soft ${g.active ? "" : "opacity-50"}`}>
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-bold text-white" style={{ background: g.color }}>
                   {g.name[0]?.toUpperCase()}
                 </span>
@@ -56,7 +56,7 @@ export default async function TeamPage() {
             ["/reports/payroll", msg("Payroll"), msg("Commission, tips and hours for any dates")],
           ].map(([href, title, text]) => (
             <li key={href}>
-              <Link href={href} className="flex items-center gap-3 px-4 py-3 hover:bg-bg">
+              <Link href={href} className="flex items-center gap-3 px-4 py-3 hover:bg-soft">
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{t(title)}</span>
                   <span className="block text-sm text-muted">{t(text)}</span>

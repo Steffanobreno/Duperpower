@@ -79,7 +79,7 @@ export function AddressAutocomplete({ value, onChange, onPick, className, ...pro
           {items.map((s, i) => (
             <li key={s.id} id={`${listId}-${i}`} role="option" aria-selected={i === active}
               onMouseDown={(e) => { e.preventDefault(); pick(s); }}
-              className={`cursor-pointer px-3 py-2.5 text-left ${i === active ? "bg-brand-soft" : "hover:bg-bg"}`}>
+              className={`cursor-pointer px-3 py-2.5 text-left ${i === active ? "bg-brand-soft" : "hover:bg-soft"}`}>
               <span className="block text-sm font-semibold text-ink">{s.main}</span>
               <span className="block text-xs text-muted">{s.rest}</span>
             </li>

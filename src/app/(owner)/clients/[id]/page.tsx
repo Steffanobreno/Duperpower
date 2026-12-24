@@ -133,7 +133,7 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/c
             </Link>
           )}
           {past[0] && (
-            <Link href={`/appointments/${past[0].id}`} className="block rounded-2xl bg-bg px-4 py-3">
+            <Link href={`/appointments/${past[0].id}`} className="block rounded-2xl bg-soft px-4 py-3">
               <span className="block text-sm font-bold text-muted">{t("HISTORY ({n})", { n: past.length })}</span>
               <span className="block font-semibold">{dayLabel(past[0].start_at, tz)} · {timeLabel(past[0].start_at, tz)}</span>
             </Link>
@@ -202,7 +202,7 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/c
                     {signedText.backfilled && (
                       <p className="mt-2 text-muted">{t("Signed before {app} kept each version; the text may have changed since.", { app: APP_NAME })}</p>
                     )}
-                    <div data-testid="signed-agreement" className="mt-2 max-h-96 overflow-y-auto rounded-xl border border-line bg-bg p-3">
+                    <div data-testid="signed-agreement" className="mt-2 max-h-96 overflow-y-auto rounded-xl border border-line bg-soft p-3">
                       <AgreementText title={signedText.title} body={signedText.body} noShowFee={noShowFeeText(signedText.no_show_fee_cents, agreement.language)} />
                     </div>
                   </details>
@@ -251,7 +251,7 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/c
             <ul className="grid gap-2 sm:grid-cols-2">
               {pets.map((p) => (
                 <li key={p.id}>
-                  <Link href={`/clients/${id}/pets/${p.id}/care`} className="card flex items-center gap-3 p-3 hover:bg-bg">
+                  <Link href={`/clients/${id}/pets/${p.id}/care`} className="card flex items-center gap-3 p-3 hover:bg-soft">
                     <PetPhoto petId={p.id} version={p.photo_version} name={p.name} />
                     <div className="min-w-0">
                       <div className="font-semibold">{p.name}</div>
@@ -284,7 +284,7 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/c
             <ul className="card divide-y divide-line overflow-hidden">
               {[...upcoming, ...past].map((a) => (
                 <li key={a.id}>
-                  <Link href={`/appointments/${a.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-bg">
+                  <Link href={`/appointments/${a.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-soft">
                     <div className="min-w-0 flex-1">
                       <div className="font-medium">
                         {dayLabel(a.start_at, tz)} · {timeLabel(a.start_at, tz)}
@@ -313,7 +313,7 @@ export default async function ClientPage({ params, searchParams }: PageProps<"/c
               <p className="px-4 py-3 text-sm text-muted">{t("No payments recorded in this app yet.")}</p>
             ) : (
               summary.payments.map((p) => (
-                <Link key={p.id} href={p.appointment_id ? `/appointments/${p.appointment_id}/checkout` : "#"} className="flex justify-between gap-3 px-4 py-2.5 text-sm hover:bg-bg">
+                <Link key={p.id} href={p.appointment_id ? `/appointments/${p.appointment_id}/checkout` : "#"} className="flex justify-between gap-3 px-4 py-2.5 text-sm hover:bg-soft">
                   <span>{dayLabel(p.received_at, tz)} · {t(methodLabel(p.method))}</span>
                   <span className="font-semibold tabular-nums">
                     {money(p.amount_cents + p.tip_cents)}

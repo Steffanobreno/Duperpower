@@ -104,7 +104,7 @@ export function SendingProgress({ sent, total, next }: { sent: number; total: nu
   return (
     <Card className="space-y-2">
       <div className="flex justify-between text-sm font-semibold"><span>{t("Sending…")}</span><span>{t("{sent} of {total}", { sent: sent, total: total })}</span></div>
-      <div className="h-3 overflow-hidden rounded-full bg-bg"><div className="h-full bg-brand transition-all" style={{ width: `${pct}%` }} /></div>
+      <div className="h-3 overflow-hidden rounded-full bg-soft"><div className="h-full bg-brand transition-all" style={{ width: `${pct}%` }} /></div>
       <p className="text-xs text-muted">
         {paused ? t("Today's Gmail limit was reached; the rest goes out tomorrow on its own.")
           : t("Keep this page open to send faster. If you close it, the rest goes out on its own over the next hours.")}

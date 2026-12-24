@@ -70,7 +70,7 @@ export default async function AbandonedPage({ searchParams }: PageProps<"/abando
         </Card>
 
         {stats.abandoned > 0 && (
-          <Link href="/abandoned/send" className="card flex items-center justify-between gap-3 px-4 py-3 font-semibold text-brand hover:bg-bg">
+          <Link href="/abandoned/send" className="card flex items-center justify-between gap-3 px-4 py-3 font-semibold text-brand hover:bg-soft">
             <span>
               <span className="block">{t("Send to all")}</span>
               <span className="block text-xs font-normal text-muted">{t("One message to everyone who didn't finish booking: emails at once, texts one tap each.")}</span>
@@ -105,7 +105,7 @@ export default async function AbandonedPage({ searchParams }: PageProps<"/abando
           <ul className="space-y-2">
             {list.map((d) => (
               <li key={d.id}>
-                <Link href={`/abandoned/${d.id}`} className="card block space-y-1 px-4 py-3 hover:bg-bg">
+                <Link href={`/abandoned/${d.id}`} className="card block space-y-1 px-4 py-3 hover:bg-soft">
                   <span className="flex justify-between gap-2 text-sm text-muted">
                     <span>{dayLabel(d.updated_at, tz)} {timeLabel(d.updated_at, tz)}</span>
                     <span className={`font-semibold ${STATUS[d.status].className}`}>{t(STATUS[d.status].label)}</span>

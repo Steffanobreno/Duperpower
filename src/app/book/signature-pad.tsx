@@ -34,7 +34,7 @@ export function SignaturePad({ onChange }: { onChange: (png: string | null) => v
         <canvas
           ref={canvas}
           aria-label={t("Draw your signature here")}
-          className="h-40 w-full touch-none rounded-2xl border-2 border-dashed border-line bg-bg"
+          className="h-40 w-full touch-none rounded-2xl border-2 border-dashed border-line bg-soft"
           onPointerDown={(e) => {
             e.currentTarget.setPointerCapture(e.pointerId);
             drawing.current = true;

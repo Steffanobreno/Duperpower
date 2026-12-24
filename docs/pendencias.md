@@ -2,6 +2,26 @@
 
 Atualizado em 2026-11-21. Última publicação na master: 2026-11-30 (PR #9: relatórios contam o dinheiro no dia da visita). Antes: 2026-11-25 (PR #8: tela Pending, repetir com outro horário, Payment received, pets na visita), 2026-11-23 (PR #7: pedidos online que sumiam, escolher quem recebe no Send to all), 2026-11-22 (PR #6: Abandonados com 20 mensagens, Limpar recuperados, aviso de horário estimado, cópia do banco corrigida). Antes: 2026-11-21 (PR #5, sem tempo de deslocamento), 2026-11-21 (PR #4), 2026-11-20 (PR #3) e 2026-11-15 (a Onda 1, o modo de teste dos pagamentos, as correções jurídicas, o limite por tempo de carro e o botão de voltar). Marque com [x] o que for feito.
 
+## 🆕 Para publicar: redesenho, etapa 1 (cores, fonte, botões e tela Today, 2026-12-23)
+
+Só visual: nenhuma regra de agenda, preço, pagamento ou mensagem mudou. Sem migração de banco. Prints de antes e depois em `docs/redesign/`.
+
+- **Cores, fonte (Instrument Sans) e botões** novos no app inteiro e também na página de agendamento dos clientes, que usa as mesmas peças. As outras telas mantêm o layout.
+- **Today:** mapa com a rota e as paradas numeradas em cima; embaixo, a próxima parada com um botão grande, e "Later today". Tocar na data abre a semana e o mês. "Map" abre o mapa grande com os cartões.
+- Se o mapa não carregar, ele some e a lista funciona sozinha.
+- Botão que muda o status mostra "Saving…" até o servidor responder.
+- Valor de cada visita na lista: só para quem tem permissão de ver relatórios.
+- Teste novo: `tests/e2e/today-panel.mjs`. O `slice.mjs` estava desatualizado desde o PR #17 (dois textos) e foi corrigido.
+
+O que precisa de você:
+- [ ] **Netlify:** desligar Deploy Previews e Branch deploys **antes** de enviar a branch. As prévias usam o banco de produção: abrem com clientes reais, e um PR com migração mudaria o banco antes da publicação.
+- [ ] **Google Maps:** com a chave do navegador ligada (`NEXT_PUBLIC_GOOGLE_MAPS_BROWSER_KEY`), cada abertura da Today passa a carregar um mapa do Google. Conferir o uso no Google Cloud na primeira semana.
+- [ ] `tests/e2e/booking.mjs` já falhava na master antes desta etapa (botão "Sign agreement"): conferir à parte.
+
+Como desfazer: no PR, botão **Revert** e publicar de novo. O layout anterior é o commit `69b23ee` da master.
+
+Próximas etapas, uma por vez: Calendar, Clients, Visit, Reports.
+
 ## 🆕 Para publicar (PR #17): correções do app do dono (dossiê "Fino owner app", 2026-12-23)
 
 - **Hoje** abre na próxima parada (hora, situação, botão principal), com as outras paradas em lista logo abaixo. O mapa é uma aba. Faturamento e ocupação ficam depois das paradas. Uma visita que passou da hora sem ser fechada mostra "Mark done".

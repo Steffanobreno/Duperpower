@@ -53,7 +53,7 @@ export function CampaignEditor({ campaign, banners, appUrl, sample, phone, maili
         <input type="hidden" name="banner" value={c.banner ?? ""} />
         <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
           <button type="button" onClick={() => setC({ ...c, banner: null })} aria-pressed={!c.banner}
-            className={`flex h-16 w-28 shrink-0 items-center justify-center rounded-lg border-2 bg-bg text-xs text-muted ${!c.banner ? "border-brand" : "border-transparent"}`}>
+            className={`flex h-16 w-28 shrink-0 items-center justify-center rounded-lg border-2 bg-soft text-xs text-muted ${!c.banner ? "border-brand" : "border-transparent"}`}>
             {t("No picture")}
           </button>
           {banners.map((b) => (

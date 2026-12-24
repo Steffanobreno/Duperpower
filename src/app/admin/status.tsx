@@ -5,7 +5,7 @@ export const STATUS_LABEL: Record<PlanStatus, string> = {
 };
 const TONE: Record<PlanStatus, string> = {
   trial: "bg-[#fdf3d7] text-[#7a5b0c]", active: "bg-success-soft text-success", past_due: "bg-danger-soft text-danger",
-  cancelled: "bg-bg text-muted", free: "bg-brand-soft text-brand",
+  cancelled: "bg-soft text-muted", free: "bg-brand-soft text-brand",
 };
 
 export function PlanBadge({ status, expired = false }: { status: PlanStatus; expired?: boolean }) {

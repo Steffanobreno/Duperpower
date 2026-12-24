@@ -141,7 +141,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
         </span>
       } />
       <Page>
-        <nav aria-label={tr("View")} className="grid grid-cols-4 gap-1 rounded-2xl bg-surface p-1 shadow-[var(--shadow-card)]">
+        <nav aria-label={tr("View")} className="grid grid-cols-4 gap-1 rounded-2xl border border-line bg-surface p-1">
           {VIEWS.map((v) => (
             <Link key={v.key} href={`/calendar?view=${v.key}&date=${date}${q}`} aria-current={v.key === view ? "page" : undefined}
               className={`rounded-xl py-2 text-center text-sm font-semibold ${v.key === view ? "bg-navy text-white" : "text-muted"}`}>
@@ -339,7 +339,7 @@ async function DayTimeline({ date, appts, blocks, hours, tz, multi, groomer, pic
           const at = zonedToUtc(date, time, tz);
           return (
             <SlotButton key={min} date={date} time={time} groomer={groomer} label={`${dayLabel(at, tz)} · ${timeLabel(at, tz)}`} pick={pick}
-              className={`absolute inset-x-0 flex border-t border-line text-left ${off ? "bg-bg/70" : "hover:bg-brand-soft/40"}`}
+              className={`absolute inset-x-0 flex border-t border-line text-left ${off ? "bg-soft/70" : "hover:bg-brand-soft/40"}`}
               style={{ top: top(min), height: PX }}>
               <span className="w-14 shrink-0 pl-2 pt-1 text-xs font-semibold text-muted">
                 {timeLabel(at, tz).replace(":00", "")}
@@ -445,7 +445,7 @@ async function WeekGrid({ start, today, appts, blocksOn, hoursOf, tz, view, q }:
           });
           const lane = lanes(list.map((p) => ({ id: p.a.id, s: p.s, e: p.e })));
           return (
-            <div key={d} className={`relative border-l border-line ${h ? "" : "bg-bg/80"}`}>
+            <div key={d} className={`relative border-l border-line ${h ? "" : "bg-soft/80"}`}>
               {Array.from({ length: (last - first) / 60 }, (_, i) => (
                 <span key={i} aria-hidden className="absolute inset-x-0 border-t border-line/70" style={{ top: i * PX }} />
               ))}
@@ -511,7 +511,7 @@ async function MonthGrid({ start, count, month, today, onDay, blocksOn, working,
           const inMonth = d.startsWith(month);
           return (
             <Link key={d} href={`/calendar?view=day&date=${d}${q}`} aria-label={dayCountLabel(tr, d, list.length)}
-              className={`min-h-24 border-b border-r border-line p-1 ${working(d) ? "" : "bg-bg/80"}`}>
+              className={`min-h-24 border-b border-r border-line p-1 ${working(d) ? "" : "bg-soft/80"}`}>
               <span className={`flex h-6 w-6 items-center justify-center rounded-full text-xs ${inMonth ? "font-bold" : "text-muted"} ${d === today ? "bg-brand text-white" : ""}`}>
                 {Number(d.slice(8))}
               </span>
@@ -576,7 +576,7 @@ async function Agenda({ start, today, onDay, blocksOn, working, tz }: {
               <ul className="card divide-y divide-line overflow-hidden">
                 {list.map((a) => (
                   <li key={a.id}>
-                    <Link href={`/appointments/${a.id}`} className={`flex gap-3 border-l-4 px-4 py-3 hover:bg-bg ${STATUS_BAR[a.status] ?? "border-l-line"}`}>
+                    <Link href={`/appointments/${a.id}`} className={`flex gap-3 border-l-4 px-4 py-3 hover:bg-soft ${STATUS_BAR[a.status] ?? "border-l-line"}`}>
                       <div className="w-20 shrink-0 text-sm">
                         <div className="font-semibold">{timeLabel(a.start_at, tz)}</div>
                         <div className="text-muted">{timeLabel(a.end_at, tz)}</div>

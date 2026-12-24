@@ -76,7 +76,7 @@ export async function ReportDetails({ staff, from, to, group, rangeQuery, base, 
                     <tr key={b.bucket} title={t("{when}: {visits} visits, {dogs} dogs, {expected} expected, {collected} collected", { when: bucketLabel(b.bucket, group, t), visits: b.appts, dogs: b.dogs, expected: money(b.expected), collected: money(b.collected) })}>
                       <td className="px-4 py-2.5">
                         <div className="font-medium">{bucketLabel(b.bucket, group, t)}</div>
-                        <div className="mt-1 h-1.5 rounded-full bg-bg" aria-hidden>
+                        <div className="mt-1 h-1.5 rounded-full bg-soft" aria-hidden>
                           <div className="h-1.5 rounded-full bg-brand" style={{ width: `${(Math.max(b.expected, b.collected) / maxBucket) * 100}%` }} />
                         </div>
                       </td>
@@ -113,7 +113,7 @@ export async function ReportDetails({ staff, from, to, group, rangeQuery, base, 
                     <span className="font-medium">{t(methodLabel(m.method))}</span>
                     <span className="font-semibold tabular-nums">{money(m.amount + m.tips)}</span>
                   </div>
-                  <div className="mt-1.5 h-2 rounded-full bg-bg" aria-hidden>
+                  <div className="mt-1.5 h-2 rounded-full bg-soft" aria-hidden>
                     <div className="h-2 rounded-full bg-brand" style={{ width: `${((m.amount + m.tips) / maxMethod) * 100}%` }} />
                   </div>
                 </li>
@@ -143,7 +143,7 @@ export async function ReportDetails({ staff, from, to, group, rangeQuery, base, 
             <ul className="card divide-y divide-line text-sm">
               {r.topClients.map((c) => (
                 <li key={c.id}>
-                  <Link href={`/clients/${c.id}`} className="flex items-center gap-3 px-4 py-2.5 hover:bg-bg">
+                  <Link href={`/clients/${c.id}`} className="flex items-center gap-3 px-4 py-2.5 hover:bg-soft">
                     <span className="min-w-0 flex-1 truncate font-medium">{c.name}</span>
                     <span className="text-muted">{t("{visits} visit", { visits: c.visits })}{c.visits > 1 ? "s" : ""}</span>
                     <span className="w-20 text-right font-semibold tabular-nums">{money(c.spent)}</span>

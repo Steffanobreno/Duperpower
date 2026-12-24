@@ -2065,4 +2065,5 @@ export const tl: string[] = ["Naiwang booking",
 "Tapos na ang lahat ng hinto",
 "Susunod na hinto",
 "Walang oras ng biyahe",
-"Lumipas na ang oras na ito. Kung tapos na, markahan itong tapos."];
+"Lumipas na ang oras na ito. Kung tapos na, markahan itong tapos.",
+"Mamaya ngayong araw"];

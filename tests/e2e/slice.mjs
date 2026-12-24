@@ -105,7 +105,7 @@ step("overlapping booking warns (the owner may book it anyway)");
 
 await page.goto(`${BASE}/today?date=${date}`);
 await page.getByText("Maria Lopez").waitFor();
-await page.getByRole("link", { name: /Route in Google Maps/ }).waitFor();
+await page.getByRole("link", { name: /route in Google Maps/i }).waitFor();
 await shot("S02-today-route");
 step("Today shows the stop and the Google Maps route link");
 
@@ -143,7 +143,8 @@ step("paid by Venmo with a 20% tip ($38.80)");
 
 for (const view of ["day", "week", "month", "agenda"]) {
   await page.goto(`${BASE}/calendar?view=${view}&date=${date}`);
-  await page.getByRole("link", { name: /Maria/ }).first().waitFor();
+  // On the month, a day is one link named by its count ("Thu, Dec 24: 1 appointment").
+  await page.getByRole("link", { name: view === "month" ? /: 1 appointment/ : /Maria/ }).first().waitFor();
   await shot(`S04-calendar-${view}`);
 }
 step("calendar day, week, month and agenda views show the visit");

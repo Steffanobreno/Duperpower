@@ -56,7 +56,7 @@ export default async function NewAppointmentPage({ searchParams }: PageProps<"/a
             <ul className="card divide-y divide-line overflow-hidden">
               {clients.map((c) => (
                 <li key={c.id} data-letter={c.first_name} data-search={[fullName(c), c.phone, c.pet_names].filter(Boolean).join(" ")}>
-                  <Link href={`/appointments/new?client=${c.id}${keep}`} className="flex items-center gap-3 px-4 py-3 hover:bg-bg">
+                  <Link href={`/appointments/new?client=${c.id}${keep}`} className="flex items-center gap-3 px-4 py-3 hover:bg-soft">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-navy text-sm font-bold text-white">
                       {initials(c)}
                     </span>

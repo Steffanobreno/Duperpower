@@ -41,7 +41,7 @@ export function OptionRow({ label, rename, move, remove, first, last }: {
     if (r?.saved) setEditing(false);
     return r;
   }, undefined);
-  const icon = "rounded-lg px-2 py-1 text-sm font-semibold hover:bg-bg disabled:opacity-30";
+  const icon = "rounded-lg px-2 py-1 text-sm font-semibold hover:bg-soft disabled:opacity-30";
   if (editing) {
     return (
       <li className="space-y-2 px-4 py-3">

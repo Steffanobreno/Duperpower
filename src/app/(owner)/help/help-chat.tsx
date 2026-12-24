@@ -39,7 +39,7 @@ export function HelpChat({ available }: { available: boolean }) {
       {turns.length > 0 && (
         <ol className="space-y-2" aria-live="polite">
           {turns.map((m, i) => (
-            <li key={i} className={m.role === "user" ? "ml-8 rounded-2xl bg-brand-soft px-3 py-2" : "mr-4 rounded-2xl border border-line bg-bg px-3 py-2"}>
+            <li key={i} className={m.role === "user" ? "ml-8 rounded-2xl bg-brand-soft px-3 py-2" : "mr-4 rounded-2xl border border-line bg-soft px-3 py-2"}>
               <p className="whitespace-pre-line text-sm">{m.text}</p>
               {m.role === "assistant" && m.id && !m.rated && (
                 <p className="mt-2 flex items-center gap-2 text-xs text-muted">
@@ -54,7 +54,7 @@ export function HelpChat({ available }: { available: boolean }) {
               )}
             </li>
           ))}
-          {pending && <li className="mr-4 rounded-2xl border border-line bg-bg px-3 py-2 text-sm text-muted">{t("Thinking…")}</li>}
+          {pending && <li className="mr-4 rounded-2xl border border-line bg-soft px-3 py-2 text-sm text-muted">{t("Thinking…")}</li>}
         </ol>
       )}
       <div ref={end} />

@@ -35,7 +35,7 @@ export default async function NewCampaignPage() {
             // eslint-disable-next-line @next/next/no-img-element -- small static picture
             <img src={t.banner} alt="" className="aspect-[5/2] w-full object-cover" />
           ) : (
-            <span className="flex aspect-[5/2] w-full items-center justify-center bg-bg text-muted">{tr("Blank")}</span>
+            <span className="flex aspect-[5/2] w-full items-center justify-center bg-soft text-muted">{tr("Blank")}</span>
           )}
           <span className="block px-4 py-3">
             <span className="flex items-baseline justify-between gap-2">
@@ -48,7 +48,7 @@ export default async function NewCampaignPage() {
             </span>
             <span className="block truncate text-sm text-muted">{t.subject || tr("Write your own")}</span>
             {lastSent[t.key] && (
-              <span className="mt-1 inline-block rounded-full bg-bg px-2 py-0.5 text-xs font-semibold text-muted">
+              <span className="mt-1 inline-block rounded-full bg-soft px-2 py-0.5 text-xs font-semibold text-muted">
                 {tr("Last sent {fmt}", { fmt: fmt(lastSent[t.key]!, { month: "short", year: "numeric" }) })}
               </span>
             )}

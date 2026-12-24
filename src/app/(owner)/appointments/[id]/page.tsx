@@ -164,7 +164,7 @@ export default async function AppointmentPage({ params, searchParams }: PageProp
                     {t(STATUS_NAME[to] ?? statusLabel(to))}
                   </ConfirmButton>
                 ) : (
-                  <button type="submit" className="w-full rounded-full bg-bg py-3 font-semibold">
+                  <button type="submit" className="w-full rounded-full bg-soft py-3 font-semibold">
                     {t(MENU_NAME[`${appt.status}>${to}`] ?? STATUS_NAME[to] ?? statusLabel(to))}
                   </button>
                 )}
@@ -226,7 +226,7 @@ export default async function AppointmentPage({ params, searchParams }: PageProp
               <p className="text-lg font-bold">{longDayLabel(appt.start_at, tz)}</p>
               <p className="text-muted">{timeLabel(appt.start_at, tz)} – {timeLabel(appt.end_at, tz)} · {t(minutesLabel(minutes))}</p>
             </div>
-            {canMove && <Link href={planHref} aria-label={t("Change the time")} className="rounded-full p-2 text-muted hover:bg-bg"><Pencil size={20} /></Link>}
+            {canMove && <Link href={planHref} aria-label={t("Change the time")} className="rounded-full p-2 text-muted hover:bg-soft"><Pencil size={20} /></Link>}
           </div>
           {(groomers.length > 1 || appt.staff_id !== staff.staffId) && groomer && (
             <div className="card space-y-2 px-4 py-3">

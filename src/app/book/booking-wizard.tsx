@@ -335,7 +335,7 @@ export function BookingWizard({
   const header = (title: string, sub?: ReactNode) => (
     <div className="mb-6">
       {history.length > 1 && (
-        <button type="button" onClick={back} aria-label={t("Back")} className="-ml-2 mb-3 flex h-10 w-10 items-center justify-center rounded-full hover:bg-bg">
+        <button type="button" onClick={back} aria-label={t("Back")} className="-ml-2 mb-3 flex h-10 w-10 items-center justify-center rounded-full hover:bg-soft">
           <ArrowLeft size={24} />
         </button>
       )}
@@ -494,7 +494,7 @@ export function BookingWizard({
                   sub={[p.breed, p.size ? sizeName(p.size) : null].filter(Boolean).join(" · ") || t("Dog")}
                 />
                 {!p.petId && (
-                  <button type="button" className="absolute right-14 top-1/2 -translate-y-1/2 rounded-full p-2 text-muted hover:bg-bg"
+                  <button type="button" className="absolute right-14 top-1/2 -translate-y-1/2 rounded-full p-2 text-muted hover:bg-soft"
                     aria-label={t("Edit {name}", { name: p.name })} onClick={() => { setDraft(p); go({ name: "newpet" }); }}>
                     <Pencil size={18} />
                   </button>
@@ -564,7 +564,7 @@ export function BookingWizard({
               onSelect={(mainId) => updatePet(pet.key, { mainId })}
             />
           ) : (
-            <p className="rounded-2xl bg-bg px-4 py-3 text-sm text-muted">{t("Pick {name}'s size to see the prices.", { name: pet.name })}</p>
+            <p className="rounded-2xl bg-soft px-4 py-3 text-sm text-muted">{t("Pick {name}'s size to see the prices.", { name: pet.name })}</p>
           )}
           {errorBox}
           <BigButton className="mt-8" disabled={!pet.mainId} onClick={() => go({ name: "extras", i: step.i })}>
@@ -688,7 +688,7 @@ export function BookingWizard({
               <p className="mt-2 text-sm text-muted">{t("These days are easiest for us, so they fill up first.")}</p>
             </div>
           )}
-          <div className="mb-5 rounded-2xl bg-bg px-4 py-3">
+          <div className="mb-5 rounded-2xl bg-soft px-4 py-3">
             <p className="flex justify-between text-lg font-bold">
               <span>{t("Estimated total")}</span>
               <span>{price(total)}</span>
@@ -773,7 +773,7 @@ export function BookingWizard({
                 </ul>
               </dd>
             </div>
-            <p className="flex justify-between rounded-b-2xl bg-bg px-4 py-3 text-lg font-bold">
+            <p className="flex justify-between rounded-b-2xl bg-soft px-4 py-3 text-lg font-bold">
               <span>{t("Estimated total")}</span>
               <span>{price(total)}</span>
             </p>
@@ -784,7 +784,7 @@ export function BookingWizard({
             placeholder={t("Gate code, parking, nervous with the dryer…")}
             value={contact.notes} onChange={(e) => setContact({ ...contact, notes: e.target.value })} />
 
-          <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-2xl bg-bg px-4 py-4">
+          <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-2xl bg-soft px-4 py-4">
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-5 w-5 accent-[var(--color-brand)]" />
             <span>
               <span className="block font-semibold">{t("Text me about my appointments")}</span>
@@ -797,7 +797,7 @@ export function BookingWizard({
               <h2 className="mb-2 mt-8 text-xl font-extrabold">{t("Agreement")}</h2>
               <button type="button" onClick={() => setSheet("agreement")}
                 className="flex w-full items-center gap-4 rounded-2xl border border-line px-4 py-4 text-left hover:border-brand">
-                <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-bg">
+                <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-soft">
                   <Sign size={24} />
                   {signed && (
                     <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-success text-white">
@@ -888,7 +888,7 @@ function PricePill({ cents }: { cents: number }) {
   const { t } = useT();
   const price = usePrice();
   const label = cents === 0 ? t("Free") : price(cents);
-  return <span className="shrink-0 rounded-full bg-bg px-3 py-1.5 font-bold">{label}</span>;
+  return <span className="shrink-0 rounded-full bg-soft px-3 py-1.5 font-bold">{label}</span>;
 }
 
 function ChoiceCard({
@@ -1054,7 +1054,7 @@ function PhotoPicker({ name, photo, onPhoto }: { name: string; photo?: string; o
     <div>
       <span className={labelClass}>{t("Photo of {name} (optional)", { name })}</span>
       <div className="flex items-center gap-4">
-        <label className="relative flex h-28 w-28 cursor-pointer items-center justify-center overflow-hidden rounded-2xl bg-bg text-muted hover:bg-brand-soft">
+        <label className="relative flex h-28 w-28 cursor-pointer items-center justify-center overflow-hidden rounded-2xl bg-soft text-muted hover:bg-brand-soft">
           {photo ? (
             // eslint-disable-next-line @next/next/no-img-element -- local preview of the picked file
             <img src={photo} alt={t("Your pet")} className="h-full w-full object-cover" />
@@ -1152,7 +1152,7 @@ function Sheet({ title, sub, onClose, children }: { title: string; sub?: string;
             <h2 id="sheet-title" className="text-xl font-extrabold">{title}</h2>
             {sub && <p className="text-brand">{sub}</p>}
           </div>
-          <button type="button" onClick={onClose} aria-label={t("Close")} className="-mr-2 rounded-full p-2 hover:bg-bg">
+          <button type="button" onClick={onClose} aria-label={t("Close")} className="-mr-2 rounded-full p-2 hover:bg-soft">
             <Close size={24} />
           </button>
         </div>
@@ -1169,12 +1169,12 @@ function Summary({ place, pets, total }: { place: string; pets: { name: string; 
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-4 rounded-2xl border border-line px-4 py-4">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-bg"><Pin /></span>
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-soft"><Pin /></span>
         <span className="font-semibold">{place}</span>
       </div>
       {pets.map((p) => (
         <div key={p.name} className="flex items-center gap-4 rounded-2xl border border-line px-4 py-4">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-bg"><Dog size={22} /></span>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-soft"><Dog size={22} /></span>
           <span>
             <span className="block font-bold">{p.name}</span>
             <span className="block text-sm text-muted">{p.services.join(", ")}</span>
@@ -1278,7 +1278,7 @@ function AgreementSheet({
   const [agreed, setAgreed] = useState(false);
   return (
     <Sheet title={title} onClose={onClose}>
-      <div className="max-h-[calc(var(--sheet-area)*0.4)] overflow-y-auto rounded-2xl border border-line bg-bg p-4" tabIndex={0} aria-label={t("Service agreement")}>
+      <div className="max-h-[calc(var(--sheet-area)*0.4)] overflow-y-auto rounded-2xl border border-line bg-soft p-4" tabIndex={0} aria-label={t("Service agreement")}>
         {agreement}
       </div>
       <label className="mt-4 flex items-start gap-3">
@@ -1337,7 +1337,7 @@ function Submitted({ when, arrival, duration, accepted, pets, businessPhone, onA
           </li>
           <li aria-hidden className="ml-3.5 h-6 border-l-2 border-dashed border-line" />
           <li className="flex gap-3">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-bg"><Hourglass size={16} /></span>
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-soft"><Hourglass size={16} /></span>
             {accepted ? (
               <span>
                 <span className="block font-bold">{t("See you then!")}</span>

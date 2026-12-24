@@ -2065,4 +2065,5 @@ export const vi: string[] = ["Lịch đặt bị bỏ dở",
 "Đã xong mọi điểm dừng",
 "Điểm dừng tiếp theo",
 "Không có thời gian lái xe",
-"Giờ này đã qua. Nếu đã xong, hãy đánh dấu hoàn tất."];
+"Giờ này đã qua. Nếu đã xong, hãy đánh dấu hoàn tất.",
+"Lát nữa hôm nay"];

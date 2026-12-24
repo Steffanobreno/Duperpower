@@ -14,7 +14,7 @@ export function PetCodeRow({ code, save, move, remove, first, last }: {
 }) {
   const { t } = useT();
   const [editing, setEditing] = useState(false);
-  const icon = "rounded-lg px-2 py-1 text-sm font-semibold hover:bg-bg disabled:opacity-30";
+  const icon = "rounded-lg px-2 py-1 text-sm font-semibold hover:bg-soft disabled:opacity-30";
   if (editing) return <li className="px-4 py-3"><PetCodeForm action={save} initial={code} submitLabel={t("Save code")} onDone={() => setEditing(false)} /></li>;
   return (
     <li className="flex items-center gap-2 px-4 py-2.5">

@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const STATUS: Record<string, { label: string; className: string }> = {
-  draft: { label: msg("Draft"), className: "bg-bg text-muted" },
+  draft: { label: msg("Draft"), className: "bg-soft text-muted" },
   scheduled: { label: msg("Scheduled"), className: "bg-brand-soft text-brand-strong" },
   sending: { label: msg("Sending"), className: "bg-warn-soft text-warn" },
   sent: { label: msg("Sent"), className: "bg-success-soft text-success" },
@@ -86,12 +86,12 @@ export default async function MarketingPage() {
               const s = STATUS[c.status];
               return (
                 <li key={c.id}>
-                  <Link href={`/marketing/${c.id}`} className="card flex gap-3 overflow-hidden p-3 hover:bg-bg">
+                  <Link href={`/marketing/${c.id}`} className="card flex gap-3 overflow-hidden p-3 hover:bg-soft">
                     {c.banner ? (
                       // eslint-disable-next-line @next/next/no-img-element -- small static picture
                       <img src={c.banner} alt="" className="h-16 w-28 shrink-0 rounded-lg object-cover" />
                     ) : (
-                      <span className="flex h-16 w-28 shrink-0 items-center justify-center rounded-lg bg-bg text-muted"><Chat size={24} /></span>
+                      <span className="flex h-16 w-28 shrink-0 items-center justify-center rounded-lg bg-soft text-muted"><Chat size={24} /></span>
                     )}
                     <span className="min-w-0 flex-1">
                       <span className="flex items-start justify-between gap-2">

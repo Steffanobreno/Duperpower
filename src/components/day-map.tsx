@@ -3,7 +3,8 @@ import { useT } from "@/components/i18n";
 import Link from "@/components/app-link";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import "leaflet/dist/leaflet.css";
-import { drawDayMap, type MapEngine } from "./map-engines";
+import { useRouter } from "next/navigation";
+import { drawDayMap, type MapEngine, type MapStop } from "./map-engines";
 import { setStatusAction } from "@/app/(owner)/appointments/actions";
 
 // The groomer's day as a map with the visits as cards along the bottom (MoeGo-style).
@@ -17,6 +18,8 @@ export type DayStop = {
   lng: number | null;
   time: string; // "8:45 AM – 10:45 AM"
   status: { label: string; className: string };
+  /** Finished (its pin is green). */
+  done: boolean;
   client: string;
   initials: string;
   isNew: boolean;
@@ -154,7 +157,7 @@ export function DayMap({ stops, path, route, compact = false, overlay, start = 0
           {overlay || <span />}
           {route && (
             <a href={route} target="_blank" rel="noopener"
-              className="shrink-0 rounded-full bg-surface px-3 py-2 text-sm font-bold text-brand shadow-lg">
+              className="flex min-h-11 shrink-0 items-center rounded-xl bg-surface px-3 text-sm font-semibold text-ink shadow-float">
               {t("Route in Google Maps ↗")}
             </a>
           )}
@@ -170,14 +173,69 @@ export function DayMap({ stops, path, route, compact = false, overlay, start = 0
   );
 }
 
+/**
+ * The top of Today: the whole route with its numbered stops, still (a finger on it scrolls the
+ * page), under Today's own buttons (`children`). Tapping a stop opens its visit. With no stop placed
+ * on the map, or when the map can't load, only the buttons show and the list below does the job.
+ */
+export function RoutePreview({ stops, path, current, children }: {
+  stops: MapStop[]; path?: [number, number][]; current?: string; children: ReactNode;
+}) {
+  const { t } = useT();
+  const router = useRouter();
+  const box = useRef<HTMLDivElement>(null);
+  const engine = useRef<MapEngine | null>(null);
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const [failed, setFailed] = useState(false);
+  const on = !failed && stops.some((s) => s.lat != null && s.lng != null);
+  const key = JSON.stringify(stops.map((s) => [s.id, s.lat, s.lng, s.done])) + (path?.length ?? 0);
+  useEffect(() => {
+    if (!on) return;
+    let cancelled = false;
+    let drawn: MapEngine | undefined;
+    const run = queue.current.then(async () => {
+      if (cancelled || !box.current) return;
+      const d = await drawDayMap({
+        box: box.current, stops, path, still: true,
+        onPin: (i) => router.push(`/appointments/${stops[i].id}`),
+        onFail: () => !cancelled && setFailed(true),
+      });
+      if (cancelled) return d.destroy();
+      drawn = engine.current = d;
+      d.focus(stops.find((s) => s.id === current));
+    });
+    queue.current = run.catch(() => !cancelled && setFailed(true));
+    return () => {
+      cancelled = true;
+      drawn?.destroy();
+      engine.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- redraw only when the stops or the path change
+  }, [key, on]);
+  useEffect(() => {
+    engine.current?.focus(stops.find((s) => s.id === current));
+  }, [current, stops]);
+  return (
+    <div data-map={on || undefined}
+      className={on ? "relative h-[clamp(15rem,36dvh,22rem)] lg:sticky lg:top-0 lg:h-[calc(100dvh-4.5rem)]" : "relative"}>
+      {on && (
+        <div className="route-preview absolute inset-0 isolate z-0 overflow-hidden bg-line">
+          <div ref={box} className="absolute inset-0" role="img" aria-label={t("Map of the day's visits")} />
+        </div>
+      )}
+      <div className={on ? "absolute inset-x-0 top-0 z-20" : "relative z-20"}>{children}</div>
+    </div>
+  );
+}
+
 function Card({ s, active }: { s: DayStop; active: boolean }) {
   const { t } = useT();
   const [contact, setContact] = useState(false);
   const [pending, start] = useTransition();
-  const button = "flex flex-1 flex-col items-center gap-1 py-2.5 text-sm font-semibold text-brand disabled:opacity-50";
+  const button = "flex flex-1 flex-col items-center justify-center gap-1 py-2.5 text-sm font-semibold text-brand disabled:opacity-50";
   return (
     <article role="listitem" aria-current={active || undefined}
-      className={`w-[85%] shrink-0 snap-center overflow-hidden rounded-2xl bg-surface shadow-lg ring-1 ${active ? "ring-brand" : "ring-line"}`}>
+      className={`w-[85%] shrink-0 snap-center overflow-hidden rounded-xl bg-surface shadow-float ring-1 ${active ? "ring-brand" : "ring-line"}`}>
       <div className="flex items-center justify-between gap-2 whitespace-nowrap bg-navy px-4 py-2 text-[13px] font-bold text-white">
         <span>{s.n}. {s.time}</span>
         <span className={`rounded-full px-2 py-0.5 text-xs ${s.status.className}`}>{s.status.label}</span>
@@ -216,7 +274,7 @@ function Card({ s, active }: { s: DayStop; active: boolean }) {
           {s.next ? (
             <button type="button" disabled={pending} className={button}
               onClick={() => start(() => setStatusAction(s.id, s.next!.to))}>
-              {pending ? "…" : s.next.label}
+              {pending ? t("Saving…") : s.next.label}
             </button>
           ) : (
             <Link href={`/appointments/${s.id}`} className={button}>{t("Open")}</Link>

@@ -42,7 +42,7 @@ export default async function HelpArticlePage({ params }: { params: Promise<{ sl
             <h2 className="section-label">{t("More on this")}</h2>
             <ul className="card divide-y divide-line overflow-hidden">
               {related.map((r) => (
-                <li key={r.slug}><Link href={`/help/${r.slug}`} className="block px-4 py-3 font-semibold hover:bg-bg">{r.title} ›</Link></li>
+                <li key={r.slug}><Link href={`/help/${r.slug}`} className="block px-4 py-3 font-semibold hover:bg-soft">{r.title} ›</Link></li>
               ))}
             </ul>
           </section>

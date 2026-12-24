@@ -80,7 +80,7 @@ export default async function CheckoutPage({ params, searchParams }: PageProps<"
           <ol className="grid grid-cols-3 gap-1 text-center text-xs font-semibold" aria-label={t("Steps")}>
             <li className="rounded-full bg-success-soft py-1.5 text-success">{t("1 · Services")}</li>
             <li className={`rounded-full py-1.5 ${balance > 0 ? "bg-brand text-white" : "bg-success-soft text-success"}`}>{t("2 · Payment")}</li>
-            <li className="rounded-full bg-bg py-1.5 text-muted">{t("3 · Receipt")}</li>
+            <li className="rounded-full bg-soft py-1.5 text-muted">{t("3 · Receipt")}</li>
           </ol>
         )}
 
@@ -150,7 +150,7 @@ export default async function CheckoutPage({ params, searchParams }: PageProps<"
             {invoice.tip_cents > 0 && <Row label={t("Tips")} value={money(invoice.tip_cents)} />}
             <Row label={t("Total")} value={money(invoice.total_cents)} strong />
           </dl>
-          <dl className="space-y-1.5 rounded-b-[var(--radius-card)] bg-bg px-4 py-3">
+          <dl className="space-y-1.5 rounded-b-[var(--radius-card)] bg-soft px-4 py-3">
             <Row label={t("Total collected")} value={money(invoice.paid_cents)} strong />
             <div className="flex justify-between font-bold">
               <dt>{t("Balance outstanding")}</dt>

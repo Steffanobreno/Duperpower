@@ -45,7 +45,7 @@ export function PaymentForm({
   const change = toCents(tendered) - charge;
   const label = PAYMENT_METHODS.find((m) => m.value === method)?.label ?? "";
   const back = (to: typeof step) => (
-    <button type="button" onClick={() => setStep(to)} aria-label={t("Back")} className="-ml-2 rounded-full p-2 hover:bg-bg">
+    <button type="button" onClick={() => setStep(to)} aria-label={t("Back")} className="-ml-2 rounded-full p-2 hover:bg-soft">
       <ArrowLeft size={22} />
     </button>
   );
@@ -99,7 +99,7 @@ export function PaymentForm({
             {PAYMENT_METHODS.map((m) => (
               <li key={m.value}>
                 <button type="button" onClick={() => { setMethod(m.value); setStep("details"); }}
-                  className="card flex w-full items-center justify-between px-4 py-4 text-left font-semibold hover:bg-bg">
+                  className="card flex w-full items-center justify-between px-4 py-4 text-left font-semibold hover:bg-soft">
                   {m.value === "cash" || m.value === "check" ? t("Check out with {label}", { label: t(m.label) }) : t(m.label)}
                   <ChevronRight size={20} className="text-muted" />
                 </button>
