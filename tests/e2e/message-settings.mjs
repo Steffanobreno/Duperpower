@@ -75,6 +75,31 @@ if (sent.length !== 1 || sent[0].channel !== "email") fail(`expected one email, 
 if (!sent[0].body.includes("2:00 PM – 2:45 PM")) fail(`arrival window missing: ${sent[0].body}`);
 step("the booking confirmation went by email only, with “2:00 PM – 2:45 PM”");
 
+// Recent emails: the owner sees what went out and why one didn't, and can send the waiting ones now.
+const [biz] = await db`select business_id as id from clients where id = ${maria.id}`;
+await db`delete from messages where business_id = ${biz.id} and subject in ('E2E failed', 'E2E waiting')`;
+await db`insert into messages (business_id, direction, channel, body, to_email, subject, status, error)
+         values (${biz.id}, 'out', 'email', 'x', 'bad@example.com', 'E2E failed', 'failed', 'Resend refused it (403): domain is not verified')`;
+await db`insert into messages (business_id, direction, channel, body, to_email, subject, status)
+         values (${biz.id}, 'out', 'email', 'Hello from the test', 'wait@example.com', 'E2E waiting', 'queued')`;
+await page.goto(`${BASE}/settings/messages`);
+const recent = page.locator("section", { has: page.getByRole("heading", { name: "Recent emails" }) });
+await recent.waitFor();
+const recentText = (await recent.innerText()).replace(/\s+/g, " ");
+if (!/E2E failed.*Didn't go out: Resend refused it \(403\): domain is not verified/.test(recentText)) fail(`failed email reason not shown: ${recentText.slice(0, 300)}`);
+if (!/E2E waiting.*Waiting/.test(recentText)) fail(`waiting email not shown: ${recentText.slice(0, 300)}`);
+await recent.getByRole("button", { name: "Send waiting emails now" }).click();
+await recent.getByText("Sent", { exact: false }).first().waitFor();
+for (let i = 0; i < 20; i++) {
+  const [w] = await db`select status from messages where business_id = ${biz.id} and subject = 'E2E waiting'`;
+  if (w.status === "sent") break;
+  if (i === 19) fail(`the waiting email should be sent, is ${w.status}`);
+  await new Promise((r) => setTimeout(r, 500));
+}
+await db`delete from messages where business_id = ${biz.id} and subject in ('E2E failed', 'E2E waiting')`;
+step("Recent emails: a failed one shows its reason; “Send waiting emails now” sends the waiting one");
+
+if (errors.length) fail(`page errors: ${errors.join(" | ")}`);
 await db.end();
 await browser.close();
 if (errors.length) {

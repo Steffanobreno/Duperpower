@@ -14,6 +14,7 @@ export const PERIODS = [
   { key: "next_week", label: msg("Next week") },
   { key: "next15", label: msg("Next 15 days") },
   { key: "month", label: msg("This month") },
+  { key: "last_month", label: msg("Last month") },
   { key: "last30", label: msg("Last 30 days") },
   { key: "year", label: msg("This year") },
 ] as const;
@@ -38,6 +39,10 @@ export function presetRange(key: string, today: string): [string, string] {
       return [addDaysYmd(today, 1), addDaysYmd(today, 15)];
     case "month":
       return [`${today.slice(0, 7)}-01`, `${today.slice(0, 7)}-${String(lastOfMonth).padStart(2, "0")}`];
+    case "last_month": {
+      const [ly, lm] = m === 1 ? [y - 1, 12] : [y, m - 1];
+      return [ymd(ly, lm, 1), ymd(ly, lm, lastDay(ly, lm))];
+    }
     case "last30":
       return [addDaysYmd(today, -29), today];
     case "year":

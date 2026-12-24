@@ -11,14 +11,14 @@ Só visual: nenhuma regra de agenda, preço, pagamento ou mensagem mudou. Sem mi
 - Se o mapa não carregar, ele some e a lista funciona sozinha.
 - Botão que muda o status mostra "Saving…" até o servidor responder.
 - Valor de cada visita na lista: só para quem tem permissão de ver relatórios.
-- Teste novo: `tests/e2e/today-panel.mjs`. O `slice.mjs` estava desatualizado desde o PR #17 (dois textos) e foi corrigido.
+- Já inclui o PR #18 (publicado em 2026-12-24), com as cores novas nas telas dele. O destaque dourado de Reports e Marketing fica para a etapa dessas telas.
+- Teste novo: `tests/e2e/today-panel.mjs`. O `booking.mjs` parava em "Sign agreement" porque o teste desenhava a assinatura atrás do rodapé: era o teste, não o app. Corrigido.
 
 O que precisa de você:
 - [x] **Netlify:** Deploy Previews e Branch deploys desligados (confirmado pelo dono). Não religar enquanto as prévias usarem o banco de produção. Elas usam o banco de produção: abrem com clientes reais, e um PR com migração mudaria o banco antes da publicação.
 - [ ] **Google Maps:** com a chave do navegador ligada (`NEXT_PUBLIC_GOOGLE_MAPS_BROWSER_KEY`), cada abertura da Today passa a carregar um mapa do Google. Conferir o uso no Google Cloud na primeira semana.
-- [ ] `tests/e2e/booking.mjs` já falhava na master antes desta etapa (botão "Sign agreement"): conferir à parte.
 
-Como desfazer: no PR, botão **Revert** e publicar de novo. O layout anterior é o commit `69b23ee` da master.
+Como desfazer: no PR, botão **Revert** e publicar de novo. O layout anterior é o commit `b5a8cb7` da master.
 
 Próximas etapas, uma por vez: Calendar, Clients, Visit, Reports.
 
@@ -482,3 +482,11 @@ Atualizado em 2026-11-07, durante a revisão do site de prévia. Não começar a
 9. **Primeiro cadastro de cão:** a raça é obrigatória.
 10. **Configuração inicial, clientes:** depois de cadastrar um cliente pela configuração inicial, voltar para a etapa de concluir a configuração, e não largar o groomer em outra tela.
 11. **Prévias do Netlify (não vale mais: elas usam o banco de produção e ficam desligadas):** ligar "Deploy Previews" no site, para o PR #1 gerar o link de revisão (o dono está revisando pela prévia da sessão por enquanto).
+
+## Publicado em 2026-12-24
+Relatórios novos, "E-mails recentes", tela de revisar antes de aceitar um agendamento online, página de Marketing nova, relatório do cliente por período (com valores editáveis), números clicáveis no perfil do cliente e a página de agendamento tentando de novo sozinha quando não carrega.
+
+Falta o dono fazer (fora do código):
+- [ ] **Lentidão e erros:** o banco grátis (Neon) dorme e demora para acordar. Para acabar de vez: plano pago do Neon com a opção de dormir desligada. Conferir em Neon → Usage se as horas do mês estão perto do limite.
+- [ ] **Lembretes automáticos:** criar CRON_SECRET e APP_URL no Netlify e nos segredos do GitHub Actions (o agendador de mensagens está parado sem eles).
+- [ ] **E-mails indo para o spam:** Resend com o domínio próprio, mais o registro DMARC (`_dmarc` TXT `v=DMARC1; p=none;`), RESEND_API_KEY e EMAIL_FROM no Netlify.

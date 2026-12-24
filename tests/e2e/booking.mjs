@@ -76,7 +76,9 @@ async function requestVisit({ pet, size, zip, city, phone, pickDay, photo }) {
 
 async function sign() {
   const pad = page.getByLabel("Draw your signature here");
-  await pad.scrollIntoViewIfNeeded();
+  // Clear of the footer with "Sign agreement", which stays over the end of the sheet.
+  await pad.evaluate((el) => el.closest(".scroll-mb-40").scrollIntoView({ block: "end" }));
+  await page.waitForTimeout(300);
   const box = await pad.boundingBox();
   await page.mouse.move(box.x + 30, box.y + 60);
   await page.mouse.down();
@@ -113,7 +115,9 @@ await page.goto(`${BASE}/today`);
 await page.getByRole("link", { name: /Booking requests · 1 waiting/ }).click();
 await page.getByText("Ana Silva").waitFor();
 await shot("S08-requests");
-await page.getByRole("button", { name: "Accept" }).click();
+await page.getByRole("link", { name: "Accept" }).click();
+await page.waitForURL(/\/accept$/);
+await page.getByRole("button", { name: "Accept", exact: true }).click();
 await page.getByText("No requests waiting").waitFor();
 step("owner accepted the request");
 await page.goto(`${BASE}/clients?q=Ana`);

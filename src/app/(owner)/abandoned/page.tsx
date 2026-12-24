@@ -54,7 +54,7 @@ export default async function AbandonedPage({ searchParams }: PageProps<"/abando
               <Link href="/settings/messages" className="underline">{t("Edit the text")}</Link>
             </span>
           </span>
-          <button type="submit" role="switch" aria-checked={on} aria-label={t("Recovery message")}
+          <button type="submit" role="switch" data-compact aria-checked={on} aria-label={t("Recovery message")}
             className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${on ? "bg-success" : "bg-line"}`}>
             <span className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${on ? "left-[22px]" : "left-0.5"}`} />
           </button>

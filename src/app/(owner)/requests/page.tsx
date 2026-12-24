@@ -8,7 +8,7 @@ import { sql } from "@/lib/db";
 import { dayLabel, money, phoneLabel, timeLabel, ymd } from "@/lib/format";
 import { driveWarningFor, routeStops } from "@/lib/data/appointments";
 import { postalPoints } from "@/lib/geo/postal";
-import { Button, Empty, Input, Page, PageHeader, StatusBadge } from "@/components/ui";
+import { Button, ButtonLink, Empty, Input, Page, PageHeader, StatusBadge } from "@/components/ui";
 import { requestHistory, type RequestOutcome } from "@/lib/data/request-history";
 import { setStatusAction } from "../appointments/actions";
 import { listDrafts } from "@/lib/data/abandoned";
@@ -138,9 +138,8 @@ export default async function RequestsPage({ searchParams }: PageProps<"/request
                 <form action={setStatusAction.bind(null, r.id, "declined")}>
                   <Button type="submit" kind="danger" className="w-full">{t("Decline")}</Button>
                 </form>
-                <form action={setStatusAction.bind(null, r.id, "unconfirmed")}>
-                  <Button type="submit" className="w-full">{t("Accept")}</Button>
-                </form>
+                {/* Accepting opens the review: the time can still change before the client is told. */}
+                <ButtonLink href={`/requests/${r.id}/accept`} className="w-full">{t("Accept")}</ButtonLink>
               </div>
             </li>
           ))}
