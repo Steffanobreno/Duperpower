@@ -2153,4 +2153,8 @@ export const vi: string[] = ["Lịch đặt bị bỏ dở",
 "Lưu trên điện thoại này. Mỗi người trong nhóm tự chọn.",
 "Sáng, tối hoặc tự động",
 "Điểm nổi bật",
-"Chạm vào một tháng để mở"];
+"Chạm vào một tháng để mở",
+"Hằng ngày",
+"Thu hút khách hàng",
+"Tìm trong menu",
+"Không tìm thấy"];

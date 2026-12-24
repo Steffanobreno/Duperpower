@@ -2153,4 +2153,8 @@ export const id: string[] = ["Pemesanan yang ditinggalkan",
 "Disimpan di ponsel ini. Setiap orang di tim memilih sendiri.",
 "Terang, gelap, atau otomatis",
 "Sorotan",
-"Ketuk bulan untuk membukanya"];
+"Ketuk bulan untuk membukanya",
+"Sehari-hari",
+"Datangkan klien",
+"Cari di menu",
+"Tidak ditemukan"];

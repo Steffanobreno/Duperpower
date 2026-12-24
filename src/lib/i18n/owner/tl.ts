@@ -2153,4 +2153,8 @@ export const tl: string[] = ["Naiwang booking",
 "Naka-save sa phone na ito. Bawat isa sa team ay pumipili ng sarili.",
 "Maliwanag, madilim o awtomatiko",
 "Mga highlight",
-"I-tap ang isang buwan para buksan"];
+"I-tap ang isang buwan para buksan",
+"Araw-araw",
+"Mang-akit ng kliyente",
+"Maghanap sa menu",
+"Walang nahanap"];

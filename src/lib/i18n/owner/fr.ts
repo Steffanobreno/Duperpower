@@ -2153,4 +2153,8 @@ export const fr: string[] = ["Réservation abandonnée",
 "Enregistré sur ce téléphone. Chaque membre de l'équipe choisit le sien.",
 "Clair, sombre ou automatique",
 "Points clés",
-"Touchez un mois pour l'ouvrir"];
+"Touchez un mois pour l'ouvrir",
+"Au quotidien",
+"Attirer des clients",
+"Rechercher dans le menu",
+"Aucun résultat"];

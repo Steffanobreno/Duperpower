@@ -2155,5 +2155,9 @@ export const OWNER_KEYS: string[] = [
  "Saved on this phone. Each person on the team picks their own.",
  "Light, dark or automatic",
  "Highlights",
- "Tap a month to open it"
+ "Tap a month to open it",
+ "Day to day",
+ "Bring in clients",
+ "Search the menu",
+ "Nothing found"
 ];

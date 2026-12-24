@@ -2153,4 +2153,8 @@ export const pt: string[] = ["Agendamento abandonado",
 "Fica salvo neste celular. Cada pessoa da equipe escolhe o seu.",
 "Claro, escuro ou automático",
 "Destaques",
-"Toque num mês para abrir"];
+"Toque num mês para abrir",
+"Dia a dia",
+"Atrair clientes",
+"Buscar no menu",
+"Nada encontrado"];
