@@ -14,7 +14,7 @@ Só visual: nenhuma regra de agenda, preço, pagamento ou mensagem mudou. Sem mi
 - Teste novo: `tests/e2e/today-panel.mjs`. O `slice.mjs` estava desatualizado desde o PR #17 (dois textos) e foi corrigido.
 
 O que precisa de você:
-- [ ] **Netlify:** desligar Deploy Previews e Branch deploys **antes** de enviar a branch. As prévias usam o banco de produção: abrem com clientes reais, e um PR com migração mudaria o banco antes da publicação.
+- [x] **Netlify:** Deploy Previews e Branch deploys desligados (confirmado pelo dono). Não religar enquanto as prévias usarem o banco de produção. Elas usam o banco de produção: abrem com clientes reais, e um PR com migração mudaria o banco antes da publicação.
 - [ ] **Google Maps:** com a chave do navegador ligada (`NEXT_PUBLIC_GOOGLE_MAPS_BROWSER_KEY`), cada abertura da Today passa a carregar um mapa do Google. Conferir o uso no Google Cloud na primeira semana.
 - [ ] `tests/e2e/booking.mjs` já falhava na master antes desta etapa (botão "Sign agreement"): conferir à parte.
 
@@ -481,4 +481,4 @@ Atualizado em 2026-11-07, durante a revisão do site de prévia. Não começar a
 8. **Configuração inicial, serviços:** o groomer tem que poder incluir e remover serviços e também categorias ali mesmo, sem ir aos Ajustes.
 9. **Primeiro cadastro de cão:** a raça é obrigatória.
 10. **Configuração inicial, clientes:** depois de cadastrar um cliente pela configuração inicial, voltar para a etapa de concluir a configuração, e não largar o groomer em outra tela.
-11. **Prévias do Netlify:** ligar "Deploy Previews" no site, para o PR #1 gerar o link de revisão (o dono está revisando pela prévia da sessão por enquanto).
+11. **Prévias do Netlify (não vale mais: elas usam o banco de produção e ficam desligadas):** ligar "Deploy Previews" no site, para o PR #1 gerar o link de revisão (o dono está revisando pela prévia da sessão por enquanto).
