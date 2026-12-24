@@ -336,9 +336,9 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
 
         <div className="grid grid-cols-3 gap-2">
           <Link href="/expenses/new" className="flex min-h-11 items-center justify-center rounded-xl bg-gold px-2 text-center text-sm font-semibold text-navy">{t("Add expense")}</Link>
-          <a href={`/reports/export?${rangeQuery}&group=${group}&format=pdf`} download
+          <a href={`/reports/export?${rangeQuery}&group=${group}&format=pdf`} target="_blank" rel="noopener" download
             className="flex min-h-11 items-center justify-center rounded-xl bg-brand text-sm font-semibold text-on-brand">{t("Download PDF")}</a>
-          <a href={`/reports/export?${rangeQuery}&group=${group}&format=csv`} download
+          <a href={`/reports/export?${rangeQuery}&group=${group}&format=csv`} target="_blank" rel="noopener" download
             className="flex min-h-11 items-center justify-center rounded-xl border border-line bg-surface text-sm font-semibold text-ink">{t("Excel (CSV)")}</a>
         </div>
       </Page>

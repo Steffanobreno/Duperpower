@@ -25,8 +25,10 @@ export function ShareReceiptButton({ pdfUrl, fileName, className, children, busy
             const a = document.createElement("a");
             a.href = URL.createObjectURL(blob);
             a.download = fileName;
+            a.target = "_blank";
+            a.rel = "noopener";
             a.click();
-            URL.revokeObjectURL(a.href);
+            setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
           }
         } catch {
           // The person closed the share sheet: nothing to do.
