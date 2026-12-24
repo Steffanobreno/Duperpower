@@ -8,6 +8,7 @@ Atualizado em 2026-11-21. Última publicação na master: 2026-11-30 (PR #9: rel
 - **Decline** em Booking requests pergunta antes de recusar.
 - **Restore** em um pedido recusado devolve o pedido para Waiting, sem mandar mensagem ao cliente. Se o horário já foi ocupado por outro agendamento online, avisa e não muda nada.
 - **Painel `/admin`:** cada página confere sozinha se quem abre é administrador. Antes, qualquer conta logada conseguia ler os dados das páginas. Um e-mail da lista `ADMIN_EMAILS` que ainda não tem conta não pode mais ser usado por outra pessoa no cadastro, na troca de e-mail ou no login de equipe.
+- **Gorjeta:** as sugestões agora são 18%, 20% e 25% (antes 15%, 20% e 25%). Valor livre e No tip continuam. Teste: `tests/e2e/tip-options.mjs`.
 - **Pagamento parcial:** depois de receber uma parte, a tela mostra só o que falta e zera a gorjeta.
 - **New client durante um agendamento:** o dia, a hora e o groomer escolhidos continuam lá na volta (também em Add a pet).
 - **Editar serviços a partir da cobrança** volta para a cobrança, com o novo total. **"The client will pay later"** termina em Hoje com o aviso "Visit left unpaid".

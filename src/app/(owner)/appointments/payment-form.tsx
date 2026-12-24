@@ -15,7 +15,7 @@ import { buttonClass } from "@/components/button-styles";
 // 2. how they paid;
 // 3. the amount (cash shows the change), who paid and a note → "Charge $X".
 
-const TIP_PERCENTS = [15, 20, 25];
+const TIP_PERCENTS = [18, 20, 25]; // the first is the lowest one suggested
 const toCents = (s: string) => parseMoney(s) ?? 0;
 
 export function PaymentForm({
