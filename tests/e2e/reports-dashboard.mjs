@@ -78,7 +78,7 @@ const card = (name) => page.locator(".card").evaluateAll((cs, name) => {
 const donuts = () => page.locator("figure").evaluateAll((figs) => figs.map((f) => {
   const n = (s) => Math.round(Number(s.replace(/[^\d.-]/g, "")) * 100);
   const legend = [...f.querySelectorAll("li a")].map((a) => a.querySelectorAll("span")[2]?.textContent ?? "0");
-  const center = [...f.querySelectorAll("span")].find((s) => s.className.includes("text-2xl"))?.textContent ?? "0";
+  const center = [...f.querySelectorAll("span")].find((s) => s.className.includes("text-xl"))?.textContent ?? "0";
   return { label: f.getAttribute("aria-label"), sum: legend.reduce((s, v) => s + n(v), 0), total: n(center) };
 }));
 const go = async (url) => {
@@ -99,6 +99,22 @@ try {
   if (!/Collected \$340\.00/.test(hero)) fail(`hero should show $340 collected: ${hero.slice(0, 160)}`);
   if (cents(await card("Services")) !== 32000) fail(`Services card should be $320: ${await card("Services")}`);
   step("home: collected $340 (with the $20 tip), services $320");
+  // The charts on the home: a trend line in the hero, one bar per day that add up to what came in,
+  // the money-mix donut whose slices add up too, and the last payments.
+  await page.locator('section[aria-label="Collected"] svg[aria-label="Trend"]').waitFor();
+  const dayBars = await page.locator('figure[aria-label="By day"] [aria-label*=": $"]').evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
+  if (dayBars.length !== 7) fail(`a week should have 7 day bars: ${dayBars.length}`);
+  if (dayBars.reduce((n, l) => n + cents(l.split(": ")[1]), 0) !== 34000) fail(`the day bars should add up to $340: ${dayBars.join(" | ")}`);
+  const mix = page.locator('section[aria-label="Money mix"]');
+  const mixSlices = await mix.locator("svg a").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
+  if (!mixSlices.length || mixSlices.reduce((n, l) => n + cents(l.split(", ")[1]), 0) !== 34000) fail(`payment mix should add up to $340: ${mixSlices.join(" | ")}`);
+  await mix.getByRole("link", { name: "Services", exact: true }).click();
+  await page.waitForURL(/mix=service/);
+  const svcSlices = await page.locator('section[aria-label="Money mix"] svg a').evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
+  if (svcSlices.reduce((n, l) => n + cents(l.split(", ")[1]), 0) !== 32000) fail(`services mix should add up to $320: ${svcSlices.join(" | ")}`);
+  const recentPay = await page.locator('section[aria-label="Recent payments"] li').count();
+  if (recentPay < 1) fail("recent payments should list the week's payments");
+  step(`home charts: trend line, 7 day bars = $340, mix donut = $340 (services $320), ${recentPay} recent payments`);
 
   // Every donut adds up.
   let checked = 0;
@@ -146,12 +162,13 @@ try {
   step("expenses $40 and profit $300 on the page and in the CSV; the PDF downloads");
 
   // Next week: Booked, nothing collected.
-  const [{ nextMon }] = await db`select to_char(date_trunc('week', (now() at time zone ${tz})::date) + interval '8 days', 'YYYY-MM-DD') as "nextMon"`;
-  await visit({ first: "Dee", date: nextMon, service: "Bath", price: 8000, size: "small", zip: null, source: "manual", status: "confirmed" });
-  await go("/reports?period=next_week");
+  // A week far ahead, so no prepaid visit of the test database falls in it.
+  const AHEAD = "from=2030-01-07&to=2030-01-13";
+  await visit({ first: "Dee", date: "2030-01-08", service: "Bath", price: 8000, size: "small", zip: null, source: "manual", status: "confirmed" });
+  await go(`/reports?${AHEAD}`);
   const next = (await page.locator("section").first().innerText()).replace(/\s+/g, " ");
   if (!/^Booked/.test(next)) fail(`next week should lead with Booked: ${next.slice(0, 80)}`);
-  await go("/reports/payments?period=next_week");
+  await go(`/reports/payments?${AHEAD}`);
   await page.getByText("Nothing collected yet").first().waitFor();
   step("next week: the card shows Booked, payments say nothing collected yet");
 
@@ -190,7 +207,7 @@ try {
   await page.fill('input[name="goal"]', "0");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await page.locator("summary", { hasText: /Set a goal/ }).waitFor();
-  const stray = await page.locator("section").first().evaluate((s) => [...s.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim() === "0"));
+  const stray = await page.locator('section[aria-label="Goal"]').evaluate((s) => [...s.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim() === "0"));
   if (stray) fail("a cleared goal should leave no stray 0 on the card");
   step("clearing the goal (0) removes the ring and leaves no stray 0");
 

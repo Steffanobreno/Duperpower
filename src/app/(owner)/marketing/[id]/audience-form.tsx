@@ -48,6 +48,7 @@ export function AudienceForm({ initial, cities, count, save }: {
             <option value="any">{tr("Any time")}</option>
             <option value="over">{tr("More than … days ago (we miss you)")}</option>
             <option value="within">{tr("In the last … days")}</option>
+            <option value="between">{tr("Between … and … days ago (due back)")}</option>
             <option value="never">{tr("Never had a visit (new leads)")}</option>
           </Select>
         </Field>
@@ -65,6 +66,24 @@ export function AudienceForm({ initial, cities, count, save }: {
             </label>
           </div>
         )}
+        {f.lastVisit === "between" && (
+          <div className="flex items-center gap-2 text-sm">
+            <Input type="number" min={1} max={3650} value={f.days} onChange={(e) => setF({ ...f, days: Math.max(1, Number(e.target.value) || 1) })}
+              className="w-24" aria-label={tr("From (days ago)")} />
+            {tr("to")}
+            <Input type="number" min={1} max={3650} value={f.daysTo} onChange={(e) => setF({ ...f, daysTo: Math.max(1, Number(e.target.value) || 1) })}
+              className="w-24" aria-label={tr("To (days ago)")} />
+            {tr("days ago")}
+          </div>
+        )}
+        <Field label={tr("Visits in the last 12 months")}>
+          <Select value={String(f.visits12m)} onChange={(e) => setF({ ...f, visits12m: Number(e.target.value) })}>
+            <option value="0">{tr("Any number")}</option>
+            <option value="2">{tr("2 or more")}</option>
+            <option value="3">{tr("3 or more (loyal)")}</option>
+            <option value="6">{tr("6 or more")}</option>
+          </Select>
+        </Field>
         <Field label={tr("Next visit")}>
           <Select value={f.upcoming} onChange={(e) => setF({ ...f, upcoming: e.target.value as Filters["upcoming"] })}>
             <option value="any">{tr("Doesn't matter")}</option>

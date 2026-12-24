@@ -33,7 +33,13 @@ try {
   await page.getByRole("link", { name: "Waiting (3)" }).waitFor();
   await card("Yara").getByText("First-time requester").waitFor();
   if (await card("Rita").getByText("First-time requester").count()) fail("Rita is a client already");
-  await card("Yara").getByRole("button", { name: "Accept" }).click();
+  // Accept opens the review screen; accepting there returns to Requests.
+  await card("Yara").getByRole("link", { name: "Accept", exact: true }).click();
+  await page.waitForURL(/\/requests\/[0-9a-f-]+\/accept/);
+  await page.getByRole("button", { name: "Accept", exact: true }).click();
+  const anyway = page.getByRole("button", { name: "Accept anyway" });
+  await Promise.race([page.waitForURL(/\/requests(\?|$)/), anyway.waitFor().then(() => anyway.click())]);
+  await page.waitForURL(/\/requests(\?|$)/);
   await page.getByRole("link", { name: "Waiting (2)" }).waitFor();
   await card("Nils").getByRole("button", { name: "Decline" }).click();
   await page.getByRole("link", { name: "Waiting (1)" }).waitFor();
@@ -71,11 +77,13 @@ try {
   // The same answer sent twice (a slow network, a second tab) counts once.
   const again = await first("Dora", "+16505550614", "15:00", "16:00");
   const two = await page.context().newPage();
-  await Promise.all([page.goto(`${BASE}/requests`), two.goto(`${BASE}/requests`)]);
-  await Promise.all([card("Dora").getByRole("button", { name: "Accept" }).click(),
-    two.getByRole("listitem").filter({ hasText: "Dora" }).getByRole("button", { name: "Accept" }).click()]);
+  // Both tabs on the review screen, both press Accept.
+  await Promise.all([page.goto(`${BASE}/requests/${again.visit}/accept`), two.goto(`${BASE}/requests/${again.visit}/accept`)]);
+  await Promise.all([page.getByRole("button", { name: "Accept", exact: true }).click(),
+    two.getByRole("button", { name: "Accept", exact: true }).click()]);
+  await page.waitForTimeout(2500);
+  await page.goto(`${BASE}/requests`);
   await page.getByText("No requests waiting").waitFor();
-  await page.waitForTimeout(1500);
   if ((await status(again.visit)) !== "unconfirmed") fail(`accepted twice: ${await status(again.visit)}`);
   const sent = await db`select channel, count(*)::int as n from messages where appointment_id = ${again.visit} group by 1 having count(*) > 1`.catch(() => []);
   if (sent.length) fail(`the client got the message twice: ${JSON.stringify(sent)}`);

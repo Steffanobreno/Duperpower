@@ -66,15 +66,16 @@ await page.waitForURL(/step=recipients/);
 step("Halloween template → edit with live preview → next");
 
 // Halloween starts with "nothing booked yet"; widen it to everyone.
-await page.getByRole("combobox").nth(1).selectOption("any");
+await page.getByRole("combobox", { name: "Next visit" }).selectOption("any");
 const all = await count();
 if (all !== 5) fail(`expected 5 clients with email (one unsubscribed left out), got ${all}`);
-await page.getByRole("combobox").first().selectOption("over");
+await page.getByRole("combobox", { name: "Last visit" }).selectOption("over");
 await page.getByRole("button", { name: "60 days" }).click();
-if ((await count()) !== 1) fail("over 60 days should be just Bella");
-await page.getByRole("combobox").first().selectOption("never");
+// Bella (100 days) and the imported Test Person (last visit fixed on 2026-09-01, booking.mjs).
+if ((await count()) !== 2) fail("over 60 days should be Bella and Test Person");
+await page.getByRole("combobox", { name: "Last visit" }).selectOption("never");
 const never = await count();
-await page.getByRole("combobox").first().selectOption("any");
+await page.getByRole("combobox", { name: "Last visit" }).selectOption("any");
 await page.getByRole("button", { name: /Redwood City/ }).click();
 if ((await count()) !== 2) fail("Redwood City should be Bella and Carl");
 await page.getByRole("button", { name: "All cities" }).click();
@@ -83,7 +84,7 @@ if ((await count()) !== 1) fail("doodle should be Bella");
 await page.fill('input[placeholder="Any breed"]', "");
 if ((await count()) !== 5) fail("back to everyone");
 await shot("marketing-audience");
-step(`filters recount: all 5, over 60 days 1, never visited ${never}, Redwood City 2, doodle 1`);
+step(`filters recount: all 5, over 60 days 2, never visited ${never}, Redwood City 2, doodle 1`);
 
 await page.getByRole("button", { name: /Next: send/ }).click();
 await page.waitForURL(/step=send/);

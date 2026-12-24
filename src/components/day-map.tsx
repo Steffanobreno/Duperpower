@@ -213,7 +213,9 @@ function Card({ s, active }: { s: DayStop; active: boolean }) {
           <button type="button" onClick={() => setContact(true)} className={button}>{t("Contact")}</button>
           {s.directions ? <a href={s.directions} target="_blank" rel="noopener" className={button}>{t("Directions")}</a>
             : <span className={`${button} text-muted`}>{t("No address")}</span>}
-          {s.next ? (
+          {s.next?.to === "unconfirmed" ? (
+            <Link href={`/requests/${s.id}/accept`} className={button}>{s.next!.label}</Link>
+          ) : s.next ? (
             <button type="button" disabled={pending} className={button}
               onClick={() => start(() => setStatusAction(s.id, s.next!.to))}>
               {pending ? "…" : s.next.label}

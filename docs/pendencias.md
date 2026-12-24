@@ -462,3 +462,11 @@ Atualizado em 2026-11-07, durante a revisão do site de prévia. Não começar a
 9. **Primeiro cadastro de cão:** a raça é obrigatória.
 10. **Configuração inicial, clientes:** depois de cadastrar um cliente pela configuração inicial, voltar para a etapa de concluir a configuração, e não largar o groomer em outra tela.
 11. **Prévias do Netlify:** ligar "Deploy Previews" no site, para o PR #1 gerar o link de revisão (o dono está revisando pela prévia da sessão por enquanto).
+
+## Publicado em 2026-12-24
+Relatórios novos, "E-mails recentes", tela de revisar antes de aceitar um agendamento online, página de Marketing nova, relatório do cliente por período (com valores editáveis), números clicáveis no perfil do cliente e a página de agendamento tentando de novo sozinha quando não carrega.
+
+Falta o dono fazer (fora do código):
+- [ ] **Lentidão e erros:** o banco grátis (Neon) dorme e demora para acordar. Para acabar de vez: plano pago do Neon com a opção de dormir desligada. Conferir em Neon → Usage se as horas do mês estão perto do limite.
+- [ ] **Lembretes automáticos:** criar CRON_SECRET e APP_URL no Netlify e nos segredos do GitHub Actions (o agendador de mensagens está parado sem eles).
+- [ ] **E-mails indo para o spam:** Resend com o domínio próprio, mais o registro DMARC (`_dmarc` TXT `v=DMARC1; p=none;`), RESEND_API_KEY e EMAIL_FROM no Netlify.
