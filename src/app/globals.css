@@ -187,3 +187,29 @@ textarea {
   #qr-poster, #qr-poster * { visibility: visible; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   #qr-poster { position: absolute; inset: 0 auto auto 50%; transform: translateX(-50%); width: 4.5in; max-width: none; }
 }
+
+/* The dark money panel (Reports, the month card on Today), when the owner picks it: the same
+   token names with dark values, so every component follows without its own dark classes. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #0b1220;
+  --color-surface: #141d2f;
+  --color-ink: #eef2f8;
+  --color-muted: #9aa8bf;
+  --color-line: #26324a;
+  --color-brand: #8ec5ff;
+  --color-brand-strong: #b9dcff;
+  --color-brand-soft: #1b2942;
+  --color-on-brand: #0b1220;
+  /* Navy pills and the text on the gold card stay dark but stand out from the dark page. */
+  --color-navy: #2c4170;
+  --color-success: #5ee08f;
+  --color-success-soft: #123322;
+  --color-danger: #ff8a7a;
+  --color-danger-soft: #3a1714;
+  --color-warn: #f5c062;
+  --color-warn-soft: #33270f;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.35);
+  background: var(--color-bg);
+  color: var(--color-ink);
+}

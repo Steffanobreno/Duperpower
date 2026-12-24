@@ -2138,5 +2138,14 @@ export const OWNER_KEYS: string[] = [
  "All stops complete",
  "Next stop",
  "Drive time unavailable",
- "This time has passed. If it's finished, mark it done."
+ "This time has passed. If it's finished, mark it done.",
+ "Other clients",
+ "Top services",
+ "Evolution",
+ "Tap a day to open it",
+ "Best clients",
+ "Look",
+ "Light",
+ "Dark",
+ "vs the same days last month"
 ];

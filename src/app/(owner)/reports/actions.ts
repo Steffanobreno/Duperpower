@@ -13,3 +13,12 @@ export async function setGoalAction(month: string, form: FormData) {
   await saveGoal(staff, month, cents);
   revalidatePath("/reports");
 }
+
+/** Light or dark money panels, kept on this phone for a year. */
+export async function setPanelThemeAction(theme: "light" | "dark") {
+  await requirePermission("reports");
+  const { cookies } = await import("next/headers");
+  (await cookies()).set("panel_theme", theme === "dark" ? "dark" : "light", { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+  revalidatePath("/reports");
+  revalidatePath("/today");
+}

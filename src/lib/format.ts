@@ -40,6 +40,9 @@ const df = (locale: string, tz: string, opts: Intl.DateTimeFormatOptions) => {
 const plain = (s: string) => s.replace(/[\u202f\u00a0]/g, " ");
 
 export const money = (cents: number, r: Region = currentRegion()) => plain(nf(r.locale, r.currency).format(cents / 100));
+/** A short amount for chart axes: "$0", "$750", "$1.2K". */
+export const moneyShort = (cents: number, r: Region = currentRegion()) =>
+  plain(new Intl.NumberFormat(r.locale, { style: "currency", currency: r.currency, notation: "compact", maximumFractionDigits: 1 }).format(cents / 100));
 /** The currency's sign alone ("$", "R$", "€"), for labels next to amount boxes. */
 export const currencySymbol = (r: Region = currentRegion()) =>
   nf(r.locale, r.currency).formatToParts(0).find((p) => p.type === "currency")?.value ?? r.currency;
