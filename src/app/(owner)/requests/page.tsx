@@ -136,7 +136,7 @@ export default async function RequestsPage({ searchParams }: PageProps<"/request
               })()}
               <div className="grid grid-cols-2 gap-2 pt-1">
                 <form action={setStatusAction.bind(null, r.id, "declined")}>
-                  <Button type="submit" kind="danger" className="w-full">{t("Decline")}</Button>
+                  <Button type="submit" kind="danger" className="h-full w-full">{t("Decline")}</Button>
                 </form>
                 {/* Accepting opens the review: the time can still change before the client is told. */}
                 <ButtonLink href={`/requests/${r.id}/accept`} className="w-full">{t("Accept")}</ButtonLink>

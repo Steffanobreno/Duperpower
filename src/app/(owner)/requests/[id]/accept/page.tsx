@@ -65,7 +65,7 @@ export default async function AcceptRequestPage({ params }: PageProps<"/requests
           <AcceptForm action={acceptRequestAction.bind(null, id)} date={ymd(r.start_at, tz)} time={hm(r.start_at, tz)} />
         </Card>
         <form action={setStatusAction.bind(null, id, "declined")}>
-          <Button type="submit" kind="ghost" className="w-full text-danger">{t("Decline")}</Button>
+          <Button type="submit" kind="ghost" className="w-full text-danger!">{t("Decline")}</Button>
         </form>
       </Page>
     </>
