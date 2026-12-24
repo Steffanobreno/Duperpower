@@ -36,7 +36,7 @@ const back = () => page.getByRole("banner").getByRole("link", { name: "Back", ex
 async function home(what, toast) {
   await at("/today", `${what}: lands on Today`);
   await page.getByText(toast, { exact: true }).first().waitFor({ timeout: 3000 }).catch(() => fail(`${what}: no "${toast}" toast`));
-  if (here().search) fail(`${what}: Today keeps ${here().search}`);
+  await page.waitForURL((u) => !u.search, { timeout: 5000 }).catch(() => fail(`${what}: Today keeps ${here().search}`));
 }
 /** On a result screen: "Done" goes to Today. */
 const doneLink = async (what) => {

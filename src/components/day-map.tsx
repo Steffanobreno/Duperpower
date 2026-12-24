@@ -146,7 +146,7 @@ export function DayMap({ stops, path, route, compact = false, overlay, start = 0
   return (
     // Fills the screen between the week and the tab bar.
     <div ref={outer} className="relative isolate z-0 overflow-hidden"
-      style={compact ? { height: 330 } : { height: height ?? "calc(100dvh - 18rem - env(safe-area-inset-bottom))", minHeight: MIN_HEIGHT }}>
+      style={compact ? { height: 330 } : { height: height ?? "calc(100dvh - 24rem - env(safe-area-inset-bottom))", minHeight: MIN_HEIGHT }}>
       <div ref={box} className="absolute inset-0" role="img" aria-label={t("Map of the day's visits")} />
       {/* One row on top: the overlay (free slots) on the left, cut short if needed; the route on the right. */}
       {(overlay || route) && (
