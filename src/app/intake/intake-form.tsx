@@ -1,4 +1,5 @@
 "use client";
+import { ActionForm } from "@/components/action-form";
 import { useActionState, useState } from "react";
 import { useRegion, useT } from "@/components/i18n";
 import { submitIntakeAction } from "./actions";
@@ -32,7 +33,7 @@ export function IntakeForm({ bookUrl, slug = null }: { bookUrl: string; slug?: s
     );
   }
   return (
-    <form action={action} className="space-y-5">
+    <ActionForm action={action} className="space-y-5">
       {slug && <input type="hidden" name="slug" value={slug} />}
       <div>
         <h1 className="text-[28px] font-extrabold leading-tight tracking-tight">{t("New client form")}</h1>
@@ -82,6 +83,6 @@ export function IntakeForm({ bookUrl, slug = null }: { bookUrl: string; slug?: s
       <button type="submit" disabled={pending} className={buttonClass("primary", "w-full py-3.5")}>
         {pending ? t("Sending…") : t("Send")}
       </button>
-    </form>
+    </ActionForm>
   );
 }

@@ -56,6 +56,8 @@ await page.getByLabel(/Amount/).first().fill("50");
 await page.getByRole("button", { name: /^Charge \$50/ }).click();
 await page.waitForLoadState("networkidle");
 await page.getByRole("region", { name: "Collect payment" }).waitFor();
+await page.getByText(/Payment received · Balance outstanding/).waitFor();
+if (await page.getByRole("button", { name: /^Charge/ }).count()) fail("the same payment could be recorded twice");
 if (/\/paid/.test(page.url())) fail("a partial payment shouldn't open Payment received");
 step("a partial payment stays on the checkout");
 

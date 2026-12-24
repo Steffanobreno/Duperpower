@@ -52,7 +52,7 @@ try {
   await page.getByLabel("I have read and agree to the service agreement.").tap();
   await page.getByLabel("Type your full name to sign").fill("Connie Drop");
   const pad = page.getByLabel("Draw your signature here");
-  await pad.scrollIntoViewIfNeeded();
+  await pad.evaluate((el) => el.closest(".scroll-mb-40").scrollIntoView({ block: "end" })); // clear of the button bar
   await page.waitForTimeout(400);
   const box = await pad.boundingBox();
   await page.mouse.move(box.x + 30, box.y + 40);
@@ -85,6 +85,12 @@ try {
   await button("Submit booking request").waitFor();
   await dropped.waitFor();
   if ((await bookings()).length !== 1) fail("the first try should have arrived");
+  // Something changed since: it isn't taken for the first request, or the change would be lost silently.
+  const note = page.getByLabel("Anything we should know? (optional)");
+  await note.fill("New gate code 9999");
+  await button("Submit booking request").tap();
+  await page.getByRole("alert").getByText(/no longer available/).waitFor();
+  await note.fill("Gate code 1234");
   await button("Submit booking request").tap();
   await page.getByText(/Waiting for confirmation|booked/i).first().waitFor().catch(async () => fail(`the second try says: ${await page.getByRole("alert").allInnerTexts()}`));
   const all = await bookings();

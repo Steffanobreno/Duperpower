@@ -163,6 +163,7 @@ export default async function CheckoutPage({ params, searchParams }: PageProps<"
 
         {open && balance > 0 && (
           <section className="space-y-2" aria-label={t("Collect payment")}>
+            {payments.length > 0 && <Notice kind="success">{t("Payment received")} · {t("Balance outstanding")}: {money(balance)}</Notice>}
             <h2 className="section-label px-1">{t("Collect payment")}</h2>
             <div className="card px-4 py-5">
               {/* A new balance is a new payment: after a partial one, or a change to the bill, the form starts again. */}

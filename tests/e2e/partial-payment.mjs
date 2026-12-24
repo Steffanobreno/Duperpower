@@ -17,7 +17,7 @@ try {
   await amount().fill("40");
   await page.getByLabel("Cash tendered").fill("100");
   await page.getByRole("button", { name: "Charge $60.00" }).click();
-  await page.getByText("Balance outstanding").locator("xpath=..").getByText("$60.00").waitFor();
+  await page.getByText("Balance outstanding", { exact: true }).locator("xpath=..").getByText("$60.00").waitFor();
   await page.getByRole("heading", { name: "Add a tip" }).waitFor({ timeout: 5000 }).catch(() => fail("the form kept the payment just made"));
   step("after a partial payment the form starts again");
 
@@ -33,7 +33,7 @@ try {
   await page.getByText("+ Add tax").click();
   await page.getByLabel("+ Add tax amount").fill("10");
   await page.locator("details[open] details[open]").getByRole("button", { name: "Add" }).click();
-  await page.getByText("Balance outstanding").locator("xpath=..").getByText("$70.00").waitFor();
+  await page.getByText("Balance outstanding", { exact: true }).locator("xpath=..").getByText("$70.00").waitFor();
   await page.getByRole("button", { name: "No tip" }).click();
   await page.getByRole("button", { name: "Check out with Cash" }).click();
   await page.getByRole("button", { name: "Charge $70.00" }).click();

@@ -103,7 +103,9 @@ try {
   await db`delete from option_lists where business_id = ${biz}`;
   await db`update businesses set options_seeded = false where id = ${biz}`;
   await page.goto(`${BASE}/expenses/new`);
-  if (await page.getByRole("option", { name: "Fuel" }).count() !== 1) fail("a new business should get the starting lists");
+  await page.getByRole("option", { name: "Fuel" }).waitFor({ state: "attached" }).catch(() => fail("a new business should get the starting lists"));
+  const [{ fuel }] = await db`select count(*)::int as fuel from option_lists where business_id = ${biz} and label = 'Fuel'`;
+  if (fuel !== 1) fail(`Fuel is on the list ${fuel} times`);
   step("the lists are filled in once, and only read after that");
 
   // The booking answers before the owner's email is sent.
