@@ -28,7 +28,7 @@ export default async function ClientReceiptPage({ params, searchParams }: PagePr
       <StepCard>
         <ReceiptView r={r} t={t} locale={LOCALES[lang]} />
         <div className="mt-6 grid grid-cols-2 gap-2">
-          <a href={`/r/${token}/pdf?download=1`} className={buttonClass("secondary", "py-3")}>
+          <a href={`/r/${token}/pdf?download=1`} target="_blank" rel="noopener" className={buttonClass("secondary", "py-3")}>
             {t("Download PDF")}
           </a>
           <ShareReceiptButton pdfUrl={`/r/${token}/pdf`} fileName={`receipt-${r.number}.pdf`} busyLabel={t("Preparing…")}

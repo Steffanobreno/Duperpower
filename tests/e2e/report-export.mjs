@@ -26,7 +26,14 @@ await page.click('button[type="submit"]');
 await page.waitForURL(/\/today/);
 
 const download = async (name) => {
-  const [d] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name }).click()]);
+  // The link opens a new window (so an iPhone home-screen app isn't stuck on the file): the download starts there.
+  const link = page.getByRole("link", { name });
+  if ((await link.getAttribute("target")) !== "_blank") fail(`${name}: should open in a new window`);
+  const d = await new Promise((resolve) => {
+    page.once("download", resolve);
+    page.context().once("page", (p) => p.once("download", resolve));
+    link.click();
+  });
   return { file: d.suggestedFilename(), body: readFileSync(await d.path()) };
 };
 const checkCsv = (csv, label) => {

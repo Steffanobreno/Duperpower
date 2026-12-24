@@ -35,7 +35,7 @@ export default async function ReceiptsPage({ searchParams }: PageProps<"/receipt
         <div className="flex items-center justify-between px-1 text-sm">
           <span className="font-semibold">{t("{n} receipt", { n: list.length })}{list.length === 1 ? "" : "s"} · {money(total)}</span>
           {list.length > 0 && (
-            <a href={`/receipts/pdf?from=${from}&to=${to}`} className={buttonClass("primary")}>
+            <a href={`/receipts/pdf?from=${from}&to=${to}`} target="_blank" rel="noopener" className={buttonClass("primary")}>
               {t("Download all (PDF)")}
             </a>
           )}

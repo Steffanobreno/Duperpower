@@ -48,7 +48,7 @@ export async function ReceiptActions({ r, emailAction, result }: {
               {r.emailedAt ? t("Email again") : t("Email receipt")}
             </button>
           </form>
-          <a href={`/r/${r.token}/pdf?download=1`} className="rounded-full border-2 border-line py-2.5 text-center">{t("Download PDF")}</a>
+          <a href={`/r/${r.token}/pdf?download=1`} target="_blank" rel="noopener" className="rounded-full border-2 border-line py-2.5 text-center">{t("Download PDF")}</a>
         </div>
         <a href={`/r/${r.token}`} target="_blank" rel="noreferrer" className="block text-center text-sm font-semibold text-brand">
           {t("See the client's receipt page")}
