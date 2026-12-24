@@ -62,7 +62,7 @@ export default async function ClientsPage({ searchParams }: PageProps<"/clients"
           <ul className="space-y-2">
             {clients.map((c) => (
               <li key={c.id} data-letter={c.first_name} data-search={[fullName(c), c.phone, c.pet_names, c.pet_breeds, c.city].filter(Boolean).join(" ")}>
-                <Link href={`/clients/${c.id}`} className="card flex items-center gap-3 px-4 py-3 hover:bg-bg">
+                <Link href={`/clients/${c.id}`} className="card flex items-center gap-3 px-4 py-3 hover:bg-soft">
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-navy text-sm font-bold text-white">
                     {(c.first_name[0] ?? "") + (c.last_name?.[0] ?? "")}
                   </span>

@@ -18,7 +18,7 @@ function Stat({ label, value, hint, href, tone }: { label: string; value: string
     </>
   );
   return href
-    ? <Link href={href} className="card block p-4 hover:bg-bg">{body}</Link>
+    ? <Link href={href} className="card block p-4 hover:bg-soft">{body}</Link>
     : <div className="card p-4">{body}</div>;
 }
 
@@ -74,7 +74,7 @@ export default async function AdminHome() {
             ["Escolheram um plano", o.funnel.chosePlan, o.funnel.firstVisit],
             ["Pagando agora", o.funnel.paying, o.funnel.chosePlan],
           ] as const).map(([label, v, prev], i) => (
-            <li key={label} className="rounded-xl bg-bg p-3">
+            <li key={label} className="rounded-xl bg-soft p-3">
               <p className="text-xs font-semibold uppercase tracking-wide text-muted">{label}</p>
               <p className="text-2xl font-extrabold tabular-nums">{n(v)}</p>
               {i > 0 && <p className="text-xs text-muted">{pct(v, prev)} da etapa anterior</p>}

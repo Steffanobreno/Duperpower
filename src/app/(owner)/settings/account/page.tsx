@@ -91,7 +91,7 @@ export default async function AccountPage() {
           <Card className="space-y-3">
             <p className="text-sm text-muted">{t("Lost a phone, or logged in on someone else's computer? Log out everywhere but here.")}</p>
             <form action={logoutOthersAction}>
-              <ConfirmButton question={t("Log out every other phone and computer?")} className="w-full rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-semibold hover:bg-bg">
+              <ConfirmButton question={t("Log out every other phone and computer?")} className="w-full rounded-xl border border-line bg-surface px-4 py-2.5 text-sm font-semibold hover:bg-soft">
                 {t("Log out other devices")}
               </ConfirmButton>
             </form>

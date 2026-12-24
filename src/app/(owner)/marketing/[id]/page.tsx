@@ -124,7 +124,7 @@ export default async function CampaignPage({ params, searchParams }: PageProps<"
     <>
       <PageHeader title={c.name} back="/marketing" />
       <Page>
-        <nav aria-label={tr("Steps")} className="grid grid-cols-3 gap-1 rounded-2xl bg-surface p-1 shadow-[var(--shadow-card)]">
+        <nav aria-label={tr("Steps")} className="grid grid-cols-3 gap-1 rounded-2xl border border-line bg-surface p-1">
           {STEPS.map((s) => (
             <Link key={s.key} href={`/marketing/${id}?step=${s.key}`} aria-current={s.key === step ? "step" : undefined}
               className={`rounded-xl py-2 text-center text-sm font-semibold ${s.key === step ? "bg-navy text-white" : "text-muted"}`}>

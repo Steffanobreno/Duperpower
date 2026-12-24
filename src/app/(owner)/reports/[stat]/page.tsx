@@ -127,7 +127,7 @@ function List({ rows }: { rows: { key: string; href?: string; title: string; sub
         );
         return (
           <li key={r.key}>
-            {r.href ? <Link href={r.href} className="flex min-h-11 items-center gap-3 px-4 py-2.5 hover:bg-bg">{inner}</Link>
+            {r.href ? <Link href={r.href} className="flex min-h-11 items-center gap-3 px-4 py-2.5 hover:bg-soft">{inner}</Link>
               : <div className="flex min-h-11 items-center gap-3 px-4 py-2.5">{inner}</div>}
           </li>
         );

@@ -38,7 +38,7 @@ export default async function AreasPage() {
           <ul className="card divide-y divide-line overflow-hidden">
             {areas.map((a) => (
               <li key={a.id}>
-                <Link href={`/settings/areas/${a.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-bg">
+                <Link href={`/settings/areas/${a.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-soft">
                   <span className="h-4 w-4 shrink-0 rounded-full" style={{ background: a.color }} aria-hidden />
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold">{a.name}</span>

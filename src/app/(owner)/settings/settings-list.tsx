@@ -34,7 +34,7 @@ export function SettingsList({ groups }: { groups: SettingsGroup[] }) {
           <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface">
             {g.links.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="flex items-center gap-3 px-4 py-3 hover:bg-bg">
+                <Link href={l.href} className="flex items-center gap-3 px-4 py-3 hover:bg-soft">
                   <div className="flex-1">
                     <div className="font-semibold">{l.title}</div>
                     <div className="text-sm text-muted">{l.text}</div>

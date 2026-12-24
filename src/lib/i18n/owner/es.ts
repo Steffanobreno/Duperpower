@@ -2136,4 +2136,5 @@ export const es: string[] = ["Reserva abandonada",
 "Todas las paradas terminadas",
 "Próxima parada",
 "Tiempo de viaje no disponible",
-"Esta hora ya pasó. Si terminó, márcala como hecha."];
+"Esta hora ya pasó. Si terminó, márcala como hecha.",
+"Más tarde hoy"];

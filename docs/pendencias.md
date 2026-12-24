@@ -2,6 +2,26 @@
 
 Atualizado em 2026-11-21. Última publicação na master: 2026-11-30 (PR #9: relatórios contam o dinheiro no dia da visita). Antes: 2026-11-25 (PR #8: tela Pending, repetir com outro horário, Payment received, pets na visita), 2026-11-23 (PR #7: pedidos online que sumiam, escolher quem recebe no Send to all), 2026-11-22 (PR #6: Abandonados com 20 mensagens, Limpar recuperados, aviso de horário estimado, cópia do banco corrigida). Antes: 2026-11-21 (PR #5, sem tempo de deslocamento), 2026-11-21 (PR #4), 2026-11-20 (PR #3) e 2026-11-15 (a Onda 1, o modo de teste dos pagamentos, as correções jurídicas, o limite por tempo de carro e o botão de voltar). Marque com [x] o que for feito.
 
+## 🆕 Para publicar: redesenho, etapa 1 (cores, fonte, botões e tela Today, 2026-12-23)
+
+Só visual: nenhuma regra de agenda, preço, pagamento ou mensagem mudou. Sem migração de banco. Prints de antes e depois em `docs/redesign/`.
+
+- **Cores, fonte (Instrument Sans) e botões** novos no app inteiro e também na página de agendamento dos clientes, que usa as mesmas peças. As outras telas mantêm o layout.
+- **Today:** mapa com a rota e as paradas numeradas em cima; embaixo, a próxima parada com um botão grande, e "Later today". Tocar na data abre a semana e o mês. "Map" abre o mapa grande com os cartões.
+- Se o mapa não carregar, ele some e a lista funciona sozinha.
+- Botão que muda o status mostra "Saving…" até o servidor responder.
+- Valor de cada visita na lista: só para quem tem permissão de ver relatórios.
+- Já inclui o PR #18 (publicado em 2026-12-24), com as cores novas nas telas dele. O destaque dourado de Reports e Marketing fica para a etapa dessas telas.
+- Teste novo: `tests/e2e/today-panel.mjs`. O `booking.mjs` parava em "Sign agreement" porque o teste desenhava a assinatura atrás do rodapé: era o teste, não o app. Corrigido.
+
+O que precisa de você:
+- [x] **Netlify:** Deploy Previews e Branch deploys desligados (confirmado pelo dono). Não religar enquanto as prévias usarem o banco de produção. Elas usam o banco de produção: abrem com clientes reais, e um PR com migração mudaria o banco antes da publicação.
+- [ ] **Google Maps:** com a chave do navegador ligada (`NEXT_PUBLIC_GOOGLE_MAPS_BROWSER_KEY`), cada abertura da Today passa a carregar um mapa do Google. Conferir o uso no Google Cloud na primeira semana.
+
+Como desfazer: no PR, botão **Revert** e publicar de novo. O layout anterior é o commit `b5a8cb7` da master.
+
+Próximas etapas, uma por vez: Calendar, Clients, Visit, Reports.
+
 ## 🆕 Para publicar (PR #17): correções do app do dono (dossiê "Fino owner app", 2026-12-23)
 
 - **Hoje** abre na próxima parada (hora, situação, botão principal), com as outras paradas em lista logo abaixo. O mapa é uma aba. Faturamento e ocupação ficam depois das paradas. Uma visita que passou da hora sem ser fechada mostra "Mark done".
@@ -461,7 +481,7 @@ Atualizado em 2026-11-07, durante a revisão do site de prévia. Não começar a
 8. **Configuração inicial, serviços:** o groomer tem que poder incluir e remover serviços e também categorias ali mesmo, sem ir aos Ajustes.
 9. **Primeiro cadastro de cão:** a raça é obrigatória.
 10. **Configuração inicial, clientes:** depois de cadastrar um cliente pela configuração inicial, voltar para a etapa de concluir a configuração, e não largar o groomer em outra tela.
-11. **Prévias do Netlify:** ligar "Deploy Previews" no site, para o PR #1 gerar o link de revisão (o dono está revisando pela prévia da sessão por enquanto).
+11. **Prévias do Netlify (não vale mais: elas usam o banco de produção e ficam desligadas):** ligar "Deploy Previews" no site, para o PR #1 gerar o link de revisão (o dono está revisando pela prévia da sessão por enquanto).
 
 ## Publicado em 2026-12-24
 Relatórios novos, "E-mails recentes", tela de revisar antes de aceitar um agendamento online, página de Marketing nova, relatório do cliente por período (com valores editáveis), números clicáveis no perfil do cliente e a página de agendamento tentando de novo sozinha quando não carrega.

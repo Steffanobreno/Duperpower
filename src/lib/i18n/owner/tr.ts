@@ -2136,4 +2136,5 @@ export const tr: string[] = ["Yarım kalan randevu",
 "Tüm duraklar tamamlandı",
 "Sonraki durak",
 "Sürüş süresi bilinmiyor",
-"Bu saat geçti. Bittiyse tamamlandı olarak işaretleyin."];
+"Bu saat geçti. Bittiyse tamamlandı olarak işaretleyin.",
+"Bugün daha sonra"];

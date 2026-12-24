@@ -25,7 +25,7 @@ export function ClockRow({ id, name, date, inT, outT }: { id: string; name: stri
   if (!editing) {
     return (
       <li>
-        <button type="button" onClick={() => setEditing(true)} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-bg"
+        <button type="button" onClick={() => setEditing(true)} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-soft"
           aria-label={tr("Edit {name} on {day}", { name, day })}>
           <span className="min-w-0 flex-1">
             <span className="block font-semibold">{name}</span>

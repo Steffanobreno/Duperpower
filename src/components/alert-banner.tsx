@@ -11,20 +11,14 @@ const ICONS = {
  */
 export function AlertBanner({ href, count, title, text, action, icon, compact = false }: {
   href: string; count: number; title: string; text: string; action: string; icon: keyof typeof ICONS;
-  /** One slim line (Today, where the map needs the room). */
+  /** One plain row (Today, in its list of what needs an answer). */
   compact?: boolean;
 }) {
   if (compact) {
     return (
-      <Link href={href}
-        className="group flex items-center gap-2.5 rounded-full bg-navy py-1 pl-1 pr-1">
-        <span aria-hidden className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/15 text-white">
-          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor"><path d={ICONS[icon]} /></svg>
-        </span>
-        <span className="min-w-0 flex-1 truncate text-sm font-extrabold text-white">{title}</span>
-        <span className="shrink-0 rounded-full bg-white px-3 py-1 text-xs font-bold text-navy transition-transform group-active:scale-95">
-          {action} ›
-        </span>
+      <Link href={href} className="flex min-h-12 items-center justify-between gap-3 text-[15px] font-semibold text-link">
+        <span className="min-w-0">{title}</span>
+        <span className="shrink-0">{action} ›</span>
       </Link>
     );
   }

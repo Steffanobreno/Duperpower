@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const STATUS: Record<string, { label: string; className: string }> = {
-  draft: { label: msg("Draft"), className: "bg-bg text-muted" },
+  draft: { label: msg("Draft"), className: "bg-soft text-muted" },
   scheduled: { label: msg("Scheduled"), className: "bg-brand-soft text-brand-strong" },
   sending: { label: msg("Sending"), className: "bg-warn-soft text-warn" },
   sent: { label: msg("Sent"), className: "bg-success-soft text-success" },
@@ -190,7 +190,7 @@ export default async function MarketingPage() {
                           // eslint-disable-next-line @next/next/no-img-element -- small static picture
                           <img src={c.banner} alt="" className="size-16 shrink-0 rounded-xl object-cover" />
                         ) : (
-                          <span className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-bg text-muted"><Chat size={24} /></span>
+                          <span className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-soft text-muted"><Chat size={24} /></span>
                         )}
                         <span className="min-w-0 flex-1">
                           <span className="flex items-start justify-between gap-2">
@@ -240,7 +240,7 @@ export default async function MarketingPage() {
                     <span className="block text-sm font-semibold">{t(a.label)}</span>
                     <span className="block text-xs text-muted">{t(a.hint)}</span>
                   </span>
-                  <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${on ? "bg-success-soft text-success" : "bg-bg text-muted"}`}>{on ? t("On") : t("Off")}</span>
+                  <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${on ? "bg-success-soft text-success" : "bg-soft text-muted"}`}>{on ? t("On") : t("Off")}</span>
                 </li>
               );
             })}

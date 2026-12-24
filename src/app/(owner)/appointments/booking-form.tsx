@@ -95,7 +95,7 @@ export function BookingForm({
           <fieldset key={pet.id} className={`card overflow-hidden ${on ? "border-2 border-brand" : ""}`}>
             <legend className="sr-only">{pet.name}</legend>
             <label className="flex cursor-pointer items-center gap-4 px-4 py-4">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-bg"><Dog size={26} /></span>
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-soft"><Dog size={26} /></span>
               <span className="min-w-0 flex-1">
                 <span className="block text-lg font-bold">{pet.name}</span>
                 <span className="block truncate text-sm text-muted">{[pet.breed, t(sizeLabel(pet.size_class, region))].filter(Boolean).join(" · ")}</span>

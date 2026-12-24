@@ -35,7 +35,7 @@ export default async function PaidPage({ params, searchParams }: PageProps<"/app
   const frequencies = appt.pets.map((p) => p.rebook_every_days).filter((d): d is number => d != null);
   const nextDate = addDaysYmd(ymd(appt.start_at, staff.timezone), frequencies.length ? Math.min(...frequencies) : 42);
   const methods = [...new Set(payments.map((p) => t(methodLabel(p.method))))].join(" + ");
-  const tile = "flex flex-col items-center justify-center gap-1 rounded-2xl bg-surface px-2 py-4 text-center text-sm font-semibold text-brand shadow-[var(--shadow-card)] hover:bg-brand-soft";
+  const tile = "flex flex-col items-center justify-center gap-1 rounded-2xl bg-surface px-2 py-4 text-center text-sm font-semibold text-brand border border-line hover:bg-brand-soft";
 
   return (
     <>

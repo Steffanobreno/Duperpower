@@ -21,9 +21,9 @@ export async function generateMetadata(): Promise<Metadata> {
 const OUTCOME: Record<RequestOutcome, { label: string; className: string }> = {
   accepted: { label: msg("Accepted"), className: "bg-success-soft text-success" },
   declined: { label: msg("Declined"), className: "bg-danger-soft text-danger" },
-  withdrawn: { label: msg("Cancelled by the client"), className: "bg-bg text-muted" },
+  withdrawn: { label: msg("Cancelled by the client"), className: "bg-soft text-muted" },
   expired: { label: msg("Not answered in time"), className: "bg-warn-soft text-warn" },
-  closed: { label: msg("Cancelled"), className: "bg-bg text-muted" },
+  closed: { label: msg("Cancelled"), className: "bg-soft text-muted" },
 };
 const tab = (on: boolean) => `rounded-xl py-2 text-center text-sm font-semibold ${on ? "bg-navy text-white" : "text-muted"}`;
 
@@ -61,7 +61,7 @@ export default async function RequestsPage({ searchParams }: PageProps<"/request
     <>
       <PageHeader title={t("Booking requests")} back="/today" />
       <Page>
-        <nav aria-label={t("View")} className="grid grid-cols-2 gap-1 rounded-2xl bg-surface p-1 shadow-[var(--shadow-card)]">
+        <nav aria-label={t("View")} className="grid grid-cols-2 gap-1 rounded-2xl border border-line bg-surface p-1">
           <Link href="/requests" aria-current={history ? undefined : "page"} className={tab(!history)}>{t("Waiting")} ({rows.length})</Link>
           <Link href="/requests?tab=history" aria-current={history ? "page" : undefined} className={tab(history)}>{t("History")}</Link>
         </nav>
@@ -122,7 +122,7 @@ export default async function RequestsPage({ searchParams }: PageProps<"/request
               <p className="text-sm">
                 {phoneLabel(r.phone)} · {money(r.total_cents)}
               </p>
-              {r.notes && <p className="whitespace-pre-line rounded-xl bg-bg p-2 text-sm">{r.notes}</p>}
+              {r.notes && <p className="whitespace-pre-line rounded-xl bg-soft p-2 text-sm">{r.notes}</p>}
               {(() => {
                 const w = warnings.get(r.id);
                 if (!w) return null;
@@ -136,7 +136,7 @@ export default async function RequestsPage({ searchParams }: PageProps<"/request
               })()}
               <div className="grid grid-cols-2 gap-2 pt-1">
                 <form action={setStatusAction.bind(null, r.id, "declined")}>
-                  <Button type="submit" kind="danger" className="w-full">{t("Decline")}</Button>
+                  <Button type="submit" kind="danger" className="h-full w-full">{t("Decline")}</Button>
                 </form>
                 {/* Accepting opens the review: the time can still change before the client is told. */}
                 <ButtonLink href={`/requests/${r.id}/accept`} className="w-full">{t("Accept")}</ButtonLink>

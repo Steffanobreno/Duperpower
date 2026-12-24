@@ -53,7 +53,7 @@ export default async function ClientAppointmentsPage({ params, searchParams }: P
             <ul className="card divide-y divide-line overflow-hidden">
               {list.map((a) => (
                 <li key={a.id}>
-                  <Link href={`/appointments/${a.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-bg">
+                  <Link href={`/appointments/${a.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-soft">
                     <div className="min-w-0 flex-1">
                       <div className="font-medium">{dayLabel(a.start_at, tz)} · {timeLabel(a.start_at, tz)}</div>
                       <div className="truncate text-sm text-muted">{a.pets}</div>

@@ -117,7 +117,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
             <h2 className="font-bold">{t("Money mix")}</h2>
             <Link href={`/reports/${pages[mix]}${q}`} className="text-sm font-semibold text-brand">{t("See all")} ›</Link>
           </div>
-          <nav aria-label={t("Money mix")} className="flex gap-1 rounded-full bg-bg p-1 text-sm font-semibold">
+          <nav aria-label={t("Money mix")} className="flex gap-1 rounded-full bg-soft p-1 text-sm font-semibold">
             {(["payment", "service", "found"] as MixView[]).map((v) => (
               <Link key={v} href={`/reports?${rangeQuery}&mix=${v}`} scroll={false} aria-current={mix === v ? "page" : undefined}
                 className={`flex min-h-10 flex-1 items-center justify-center rounded-full px-1 text-center text-xs leading-tight ${mix === v ? "bg-navy text-white shadow" : "text-muted"}`}>

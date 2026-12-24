@@ -2136,4 +2136,5 @@ export const de: string[] = ["Abgebrochene Buchung",
 "Alle Stopps erledigt",
 "Nächster Stopp",
 "Fahrzeit nicht verfügbar",
-"Diese Zeit ist vorbei. Wenn der Besuch fertig ist, markieren Sie ihn als erledigt."];
+"Diese Zeit ist vorbei. Wenn der Besuch fertig ist, markieren Sie ihn als erledigt.",
+"Später heute"];

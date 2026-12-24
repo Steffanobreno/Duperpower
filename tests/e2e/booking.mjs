@@ -76,7 +76,9 @@ async function requestVisit({ pet, size, zip, city, phone, pickDay, photo }) {
 
 async function sign() {
   const pad = page.getByLabel("Draw your signature here");
-  await pad.scrollIntoViewIfNeeded();
+  // Clear of the footer with "Sign agreement", which stays over the end of the sheet.
+  await pad.evaluate((el) => el.closest(".scroll-mb-40").scrollIntoView({ block: "end" }));
+  await page.waitForTimeout(300);
   const box = await pad.boundingBox();
   await page.mouse.move(box.x + 30, box.y + 60);
   await page.mouse.down();

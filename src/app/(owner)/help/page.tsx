@@ -31,7 +31,7 @@ export default async function HelpPage() {
               <ul className="card divide-y divide-line overflow-hidden">
                 {list.map((a) => (
                   <li key={a.slug}>
-                    <Link href={`/help/${a.slug}`} className="block px-4 py-3 hover:bg-bg">
+                    <Link href={`/help/${a.slug}`} className="block px-4 py-3 hover:bg-soft">
                       <span className="block font-semibold">{a.title}</span>
                       <span className="block text-sm text-muted">{a.summary}</span>
                     </Link>

@@ -59,13 +59,13 @@ export default async function AcceptRequestPage({ params }: PageProps<"/requests
           </ul>
           <p className="flex justify-between border-t border-line pt-2 font-semibold"><span>{t("Total")}</span><span className="tabular-nums">{money(r.total)}</span></p>
           {r.address_line && <p className="text-sm">{r.address_line}</p>}
-          {r.notes && <p className="whitespace-pre-line rounded-xl bg-bg p-2 text-sm">{r.notes}</p>}
+          {r.notes && <p className="whitespace-pre-line rounded-xl bg-soft p-2 text-sm">{r.notes}</p>}
         </Card>
         <Card>
           <AcceptForm action={acceptRequestAction.bind(null, id)} date={ymd(r.start_at, tz)} time={hm(r.start_at, tz)} />
         </Card>
         <form action={setStatusAction.bind(null, id, "declined")}>
-          <Button type="submit" kind="ghost" className="w-full text-danger">{t("Decline")}</Button>
+          <Button type="submit" kind="ghost" className="w-full text-danger!">{t("Decline")}</Button>
         </form>
       </Page>
     </>

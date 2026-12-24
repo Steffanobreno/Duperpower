@@ -26,7 +26,7 @@ export default async function ServicesPage() {
             <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface">
               {list.map((s, i) => (
                 <li key={s.id} className="flex items-center">
-                  <Link href={`/settings/services/${s.id}`} className="min-w-0 flex-1 px-4 py-3 hover:bg-bg">
+                  <Link href={`/settings/services/${s.id}`} className="min-w-0 flex-1 px-4 py-3 hover:bg-soft">
                     <div className={`truncate font-medium ${s.active ? "" : "text-muted line-through"}`}>{s.name}</div>
                     <div className="text-sm text-muted">
                       {t(minutesLabel(s.duration_min))}

@@ -208,7 +208,7 @@ export default async function MessagesSettingsPage() {
                       </span>
                     )
                   ) : (
-                    <span className="ml-2 rounded-full bg-bg px-2 py-0.5 text-[11px] font-semibold text-muted">{tr("Off")}</span>
+                    <span className="ml-2 rounded-full bg-soft px-2 py-0.5 text-[11px] font-semibold text-muted">{tr("Off")}</span>
                   )}
                   <span className="block text-xs text-muted">{tr(info.when)}</span>
                 </summary>

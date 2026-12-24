@@ -30,7 +30,7 @@ export function VisitEditor({ action, lines, tips, canTip }: {
     );
   }
   return (
-    <ActionForm action={formAction} className="mt-2 space-y-2 rounded-xl bg-bg p-3">
+    <ActionForm action={formAction} className="mt-2 space-y-2 rounded-xl bg-soft p-3">
       {state?.error && <Notice kind="error">{t(state.error)}</Notice>}
       {lines.map((l) => (
         <label key={l.id} className="flex items-center justify-between gap-3 text-sm">

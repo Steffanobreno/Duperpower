@@ -92,7 +92,7 @@ export default async function ClientAppointmentPage({ params, searchParams }: Pa
           </p>
           {a.pets && (
             <p className="flex items-center gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-bg">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-soft">
                 <Dog size={22} />
               </span>
               <span>
@@ -135,7 +135,7 @@ export default async function ClientAppointmentPage({ params, searchParams }: Pa
                 <input type="hidden" name="version" value={agreement.version} />
                 <p className="text-sm font-medium">{t("Please read and sign our service agreement (once a year).")}</p>
                 <div
-                  className="max-h-80 overflow-y-auto rounded-xl border border-line bg-bg p-3"
+                  className="max-h-80 overflow-y-auto rounded-xl border border-line bg-soft p-3"
                   tabIndex={0}
                   aria-label={t("Service agreement")}
                 >

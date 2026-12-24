@@ -11,7 +11,7 @@ export async function GroomerFilter({ groomers, current, href, allowAll = true }
   const { t } = await getOwnerI18n();
   if (groomers.length < 2) return null;
   const chip = (on: boolean) =>
-    `flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-semibold ${on ? "border-navy bg-navy text-white" : "border-line bg-surface"}`;
+    `flex shrink-0 items-center min-h-11 gap-1.5 rounded-xl border px-3.5 text-sm font-semibold ${on ? "border-brand bg-brand text-white" : "border-control bg-surface"}`;
   return (
     <nav aria-label={t("Groomer")} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
       {allowAll && <Link href={href(null)} aria-current={current === null ? "true" : undefined} className={chip(current === null)}>{t("All")}</Link>}

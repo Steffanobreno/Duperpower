@@ -56,7 +56,7 @@ export default async function ExpensesPage({ searchParams }: PageProps<"/expense
             <ul className="card divide-y divide-line">
               {list.map((e) => (
                 <li key={e.id}>
-                  <Link href={`/expenses/${e.id}`} className="flex min-h-11 items-center gap-3 px-4 py-3 hover:bg-bg">
+                  <Link href={`/expenses/${e.id}`} className="flex min-h-11 items-center gap-3 px-4 py-3 hover:bg-soft">
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold">{e.payee || t(e.category)}{e.has_receipt && <span aria-label={t("Receipt attached")}> 📎</span>}</span>
                       <span className="block truncate text-xs text-muted">

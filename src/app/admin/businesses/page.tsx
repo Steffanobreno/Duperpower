@@ -36,7 +36,7 @@ export default async function AdminBusinesses({ searchParams }: { searchParams: 
         <ul className="card divide-y divide-line overflow-hidden">
           {list.map((b) => (
             <li key={b.id}>
-              <Link href={`/admin/b/${b.id}`} className="grid gap-1 px-4 py-3 hover:bg-bg sm:grid-cols-[1fr_auto] sm:items-center">
+              <Link href={`/admin/b/${b.id}`} className="grid gap-1 px-4 py-3 hover:bg-soft sm:grid-cols-[1fr_auto] sm:items-center">
                 <span className="min-w-0">
                   <span className="block truncate font-semibold">{b.name}</span>
                   <span className="block truncate text-sm text-muted">{[b.owner, b.email, countryName(b.country, "pt")].filter(Boolean).join(" · ")}</span>

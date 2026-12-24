@@ -69,7 +69,7 @@ export function Field({
 }
 
 const inputClass =
-  "block w-full rounded-xl border border-line bg-surface px-3 py-2.5 text-ink placeholder:text-muted focus:border-brand focus:outline-none";
+  "block w-full rounded-xl border border-control bg-surface px-3 py-2.5 text-ink placeholder:text-muted focus:border-brand focus:outline-none";
 
 export function Input(props: ComponentProps<"input">) {
   return <input {...props} className={`${inputClass} ${props.className ?? ""}`} />;
@@ -106,7 +106,7 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
 
 export const STATUS: Record<string, { label: string; className: string }> = {
   requested: { label: msg("Requested"), className: "bg-warn-soft text-warn" },
-  waitlist: { label: msg("Waitlist"), className: "bg-bg text-muted" },
+  waitlist: { label: msg("Waitlist"), className: "bg-soft text-muted" },
   // Whether the client confirmed from the reminder; the visit is booked either way.
   unconfirmed: { label: msg("Not confirmed"), className: "bg-danger-soft text-danger" },
   confirmed: { label: msg("Confirmed"), className: "bg-success-soft text-success" },
@@ -115,9 +115,9 @@ export const STATUS: Record<string, { label: string; className: string }> = {
   completed_unpaid: { label: msg("Unpaid"), className: "bg-danger-soft text-danger" },
   completed: { label: msg("Done"), className: "bg-success-soft text-success" },
   paid: { label: msg("Paid"), className: "bg-success-soft text-success" },
-  cancelled: { label: msg("Cancelled"), className: "bg-bg text-muted line-through" },
+  cancelled: { label: msg("Cancelled"), className: "bg-soft text-muted line-through" },
   no_show: { label: msg("No-show"), className: "bg-danger-soft text-danger" },
-  declined: { label: msg("Declined"), className: "bg-bg text-muted" },
+  declined: { label: msg("Declined"), className: "bg-soft text-muted" },
 };
 
 export { StatusBadge } from "./status-badge";

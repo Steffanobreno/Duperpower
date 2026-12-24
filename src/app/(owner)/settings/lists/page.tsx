@@ -33,7 +33,7 @@ export default async function ListsPage() {
                 const sample = k === "pet-codes" ? codes.map((c) => c.label) : lists[k].map((o) => o.label);
                 return (
                   <li key={k}>
-                    <Link href={`/settings/lists/${k}`} className="flex items-center gap-3 px-4 py-3 hover:bg-bg">
+                    <Link href={`/settings/lists/${k}`} className="flex items-center gap-3 px-4 py-3 hover:bg-soft">
                       <div className="min-w-0 flex-1">
                         <div className="font-semibold">{title}</div>
                         <div className="truncate text-sm text-muted">
@@ -48,7 +48,7 @@ export default async function ListsPage() {
               })}
               {row.title === "Pets" && (
                 <li>
-                  <Link href="/settings/services" className="flex items-center gap-3 px-4 py-3 hover:bg-bg">
+                  <Link href="/settings/services" className="flex items-center gap-3 px-4 py-3 hover:bg-soft">
                     <div className="min-w-0 flex-1">
                       <div className="font-semibold">{t("Pet sizes")}</div>
                       <div className="text-sm text-muted">{t("Small, Medium, Large, X-Large by height. Each service has a price per size.")}</div>

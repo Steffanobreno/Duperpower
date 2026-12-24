@@ -10,7 +10,7 @@ import { useState } from "react";
 export function CopyField({ label, value, multiline = false }: { label: string; value: string; multiline?: boolean }) {
   const { t } = useT();
   const [copied, setCopied] = useState(false);
-  const box = "min-w-0 flex-1 rounded-xl border border-line bg-bg px-3 py-2 text-sm text-muted";
+  const box = "min-w-0 flex-1 rounded-xl border border-line bg-soft px-3 py-2 text-sm text-muted";
   return (
     <div className="space-y-1">
       <span className="text-sm font-medium">{label}</span>
