@@ -14,8 +14,6 @@ export const id: Messages = {
   Back: "Kembali",
   "The Woofers Dog Spa grooming van": "Mobil grooming Woofers Dog Spa",
   "Welcome!": "Selamat datang!",
-  "Mobile grooming at your door, anywhere in the Bay Area. Book in a minute: we'll bring the spa to you.": "Grooming keliling di depan pintu Anda, di mana saja di Bay Area. Pesan dalam satu menit: kami bawa spa ke tempat Anda.",
-  "Mobile grooming at your door. Book in a minute: we'll bring the spa to you.": "Grooming keliling di depan pintu Anda. Pesan dalam satu menit: kami bawa spa ke tempat Anda.",
   "Start with your phone number": "Mulai dengan nomor telepon Anda",
   "Mobile phone": "Nomor ponsel",
   "Been here before? We'll find your pets and address, so you don't type them again.":
@@ -146,8 +144,6 @@ export const id: Messages = {
   "Read and sign": "Baca dan tanda tangani",
   "Sending…": "Mengirim…",
   "Submit booking request": "Kirim permintaan pemesanan",
-  "This is a request: we'll text you to confirm. The final price can change for matting or behavior.":
-    "Ini adalah permintaan: kami akan mengirim SMS untuk konfirmasi. Harga akhir bisa berubah karena bulu kusut atau perilaku.",
   "I have read and agree to the service agreement.": "Saya telah membaca dan menyetujui perjanjian layanan.",
   "Your full name": "Nama lengkap Anda",
   "Type your full name to sign": "Ketik nama lengkap Anda untuk menandatangani",
@@ -161,11 +157,8 @@ export const id: Messages = {
   "You're booked.": "Hore! Pemesanan Anda berhasil.",
   Booked: "Dipesan",
   "See you then!": "Sampai jumpa!",
-  "We'll text you a reminder before the visit. Questions? Text us at {phone}.": "Kami akan mengirim pengingat sebelum kunjungan. Ada pertanyaan? Kirim pesan ke {phone}.",
   "Request sent": "Permintaan terkirim",
   "Waiting for confirmation": "Menunggu konfirmasi",
-  "We'll text you as soon as it's confirmed. Questions? Text us at {phone}.":
-    "Kami akan kirim pesan begitu dikonfirmasi. Ada pertanyaan? Kirim pesan ke {phone}.",
   "Book another appointment": "Pesan janji temu lain",
 
   "Choose between 1 and 4 pets.": "Pilih 1 sampai 4 hewan.",
@@ -183,7 +176,7 @@ export const id: Messages = {
   "Please read the service agreement, tick the box and type your full name.":
     "Baca perjanjian layanan, centang kotaknya, dan ketik nama lengkap Anda.",
   "Please refresh the page and pick your pets again.": "Muat ulang halaman dan pilih hewan Anda lagi.",
-  "Sorry, that time was just taken. Please pick another one.": "Maaf, waktu itu baru saja diambil. Pilih waktu lain.",
+  "Sorry, that time is no longer available. Please pick another one.": "Maaf, waktu itu sudah tidak tersedia. Silakan pilih yang lain.",
   "Too many tries. Please wait a few minutes or text us.": "Terlalu banyak percobaan. Tunggu beberapa menit atau kirim pesan.",
   "You already sent a few requests today. We'll be in touch soon!": "Anda sudah mengirim beberapa permintaan hari ini. Kami akan segera menghubungi Anda!",
   "Pick {name}'s size.": "Pilih ukuran {name}.",
@@ -325,4 +318,21 @@ export const id: Messages = {
   "Most {breeds} are Large or X-Large.": "Sebagian besar {breeds} berukuran Besar atau Sangat besar.",
   "Smaller (mini or toy)": "Lebih kecil (mini atau toy)",
   "We check the size at the visit and adjust the price if it's different.": "Kami memeriksa ukuran saat kunjungan dan menyesuaikan harga jika berbeda.",
+
+  "Mobile grooming at your door. We'll bring the spa to you.": "Grooming keliling di depan pintu Anda. Kami membawa spa ke tempat Anda.",
+  "{service} from {price}": "{service} mulai {price}",
+  "No payment to request a visit.": "Tanpa pembayaran untuk meminta kunjungan.",
+  "See prices by size": "Lihat harga per ukuran",
+  "New here? Check if we serve your area.": "Baru di sini? Cek apakah kami melayani area Anda.",
+  Check: "Cek",
+  "Good news: we serve {zip}.": "Kabar baik: kami melayani {zip}.",
+  "Step {n} of {total}": "Langkah {n} dari {total}",
+  "This is a request: we'll confirm it with you.": "Ini adalah permintaan: kami akan mengonfirmasinya kepada Anda.",
+  "We'll ask you to sign our service agreement before you submit.": "Kami akan meminta Anda menandatangani perjanjian layanan sebelum mengirim.",
+  "Cancel at least {n} hours before your visit at no charge.": "Batalkan paling lambat {n} jam sebelum kunjungan tanpa biaya.",
+  "Expected arrival": "Perkiraan kedatangan",
+  "Estimated grooming time": "Perkiraan lama grooming",
+  "The final price can change for matting or behavior.": "Harga akhir bisa berubah karena bulu kusut atau perilaku.",
+  "We'll let you know as soon as it's confirmed. Questions? Text us at {phone}.": "Kami akan memberi tahu Anda begitu dikonfirmasi. Ada pertanyaan? Kirim pesan ke {phone}.",
+  "We'll remind you before the visit. Questions? Text us at {phone}.": "Kami akan mengingatkan Anda sebelum kunjungan. Ada pertanyaan? Kirim pesan ke {phone}.",
 };

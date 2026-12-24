@@ -14,8 +14,6 @@ export const ja: Messages = {
   Back: "戻る",
   "The Woofers Dog Spa grooming van": "Woofers Dog Spa のトリミングカー",
   "Welcome!": "ようこそ！",
-  "Mobile grooming at your door, anywhere in the Bay Area. Book in a minute: we'll bring the spa to you.": "ベイエリアならどこでも、ご自宅の前で出張トリミング。1分で予約完了：スパをお届けします。",
-  "Mobile grooming at your door. Book in a minute: we'll bring the spa to you.": "ご自宅の前で出張トリミング。1分で予約完了：スパをお届けします。",
   "Start with your phone number": "まず電話番号を入力してください",
   "Mobile phone": "携帯電話番号",
   "Been here before? We'll find your pets and address, so you don't type them again.":
@@ -146,8 +144,6 @@ export const ja: Messages = {
   "Read and sign": "読んで署名する",
   "Sending…": "送信中…",
   "Submit booking request": "予約リクエストを送信",
-  "This is a request: we'll text you to confirm. The final price can change for matting or behavior.":
-    "これはリクエストです。確定はSMSでお知らせします。毛玉や様子により最終料金が変わることがあります。",
   "I have read and agree to the service agreement.": "サービス同意書を読み、同意します。",
   "Your full name": "フルネーム",
   "Type your full name to sign": "署名としてフルネームを入力してください",
@@ -161,11 +157,8 @@ export const ja: Messages = {
   "You're booked.": "ご予約が確定しました！",
   Booked: "予約済み",
   "See you then!": "当日お会いしましょう！",
-  "We'll text you a reminder before the visit. Questions? Text us at {phone}.": "訪問前にリマインダーをお送りします。ご質問は {phone} までメッセージをどうぞ。",
   "Request sent": "リクエスト送信済み",
   "Waiting for confirmation": "確認待ち",
-  "We'll text you as soon as it's confirmed. Questions? Text us at {phone}.":
-    "確定しだいメッセージでお知らせします。ご質問は {phone} までどうぞ。",
   "Book another appointment": "別の予約をする",
 
   "Choose between 1 and 4 pets.": "ペットは1〜4匹選んでください。",
@@ -183,7 +176,7 @@ export const ja: Messages = {
   "Please read the service agreement, tick the box and type your full name.":
     "同意書を読み、チェックを入れて、フルネームを入力してください。",
   "Please refresh the page and pick your pets again.": "ページを更新して、もう一度ペットを選んでください。",
-  "Sorry, that time was just taken. Please pick another one.": "申し訳ありません、その時間はちょうど埋まりました。別の時間を選んでください。",
+  "Sorry, that time is no longer available. Please pick another one.": "申し訳ありません。その時間は予約できなくなりました。別の時間をお選びください。",
   "Too many tries. Please wait a few minutes or text us.": "試行回数が多すぎます。数分待つか、メッセージでご連絡ください。",
   "You already sent a few requests today. We'll be in touch soon!": "本日はすでに複数のリクエストをいただいています。まもなくご連絡します！",
   "Pick {name}'s size.": "{name}のサイズを選んでください。",
@@ -325,4 +318,21 @@ export const ja: Messages = {
   "Most {breeds} are Large or X-Large.": "{breeds}の多くは大型または特大です。",
   "Smaller (mini or toy)": "小さめ（ミニ・トイ）",
   "We check the size at the visit and adjust the price if it's different.": "サイズは訪問時に確認し、違う場合は料金を調整します。",
+
+  "Mobile grooming at your door. We'll bring the spa to you.": "ご自宅前での出張グルーミング。スパをお届けします。",
+  "{service} from {price}": "{service} {price}〜",
+  "No payment to request a visit.": "訪問のリクエストにお支払いは不要です。",
+  "See prices by size": "サイズ別の料金を見る",
+  "New here? Check if we serve your area.": "初めての方へ：対応エリアかご確認ください。",
+  Check: "確認",
+  "Good news: we serve {zip}.": "{zip} は対応エリアです。",
+  "Step {n} of {total}": "ステップ {n} / {total}",
+  "This is a request: we'll confirm it with you.": "これはリクエストです。確定はこちらからご連絡します。",
+  "We'll ask you to sign our service agreement before you submit.": "送信前にサービス契約への署名をお願いします。",
+  "Cancel at least {n} hours before your visit at no charge.": "訪問の {n} 時間前までキャンセル無料です。",
+  "Expected arrival": "到着予定",
+  "Estimated grooming time": "グルーミングの目安時間",
+  "The final price can change for matting or behavior.": "毛玉や様子により最終料金が変わることがあります。",
+  "We'll let you know as soon as it's confirmed. Questions? Text us at {phone}.": "確定しだいお知らせします。ご質問は {phone} までどうぞ。",
+  "We'll remind you before the visit. Questions? Text us at {phone}.": "訪問前にお知らせします。ご質問は {phone} までどうぞ。",
 };

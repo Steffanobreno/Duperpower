@@ -14,6 +14,7 @@ const db = postgres(process.env.DATABASE_URL ?? "postgres://postgres@127.0.0.1:5
 const [visit] = await db`select id, public_token from appointments order by created_at limit 1`;
 const [bill] = await db`select public_token from invoices where public_token is not null limit 1`;
 const [client] = await db`select id, marketing_token from clients order by created_at limit 1`;
+const [pet] = await db`select id from pets where client_id = ${client.id} limit 1`;
 // The first visit's report card (the token is made once and kept, as when the groomer sends it).
 const [card] = visit ? await db`update appointments set report_token = coalesce(report_token, md5(random()::text))
   where id = ${visit.id} returning report_token` : [];
@@ -57,7 +58,7 @@ for (const width of [390, 1280]) {
   await page.fill('input[name="password"]', "correct horse battery");
   await page.click('button[type="submit"]');
   await page.waitForURL(/\/today/);
-  for (const path of ["/today", "/today?view=list", "/calendar", "/clients", `/clients/${client.id}`, `/appointments/${visit.id}`,
+  for (const path of ["/today", "/today?view=map", "/calendar?view=week", "/calendar?view=month", "/requests?tab=history", `/clients/${client.id}/pets/${pet.id}/care`, "/calendar", "/clients", `/clients/${client.id}`, `/appointments/${visit.id}`,
     `/appointments/${visit.id}/checkout`, "/appointments/new", "/reports", "/settings", "/settings/business", "/settings/services",
     "/settings/booking", "/settings/messages", "/settings/team", "/help", "/billing", "/marketing", "/waitlist", "/requests", "/pending", "/pending?view=month", `/fill/${fillDay}`]) {
     await check(page, path);

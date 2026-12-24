@@ -90,7 +90,7 @@ await owner.getByLabel(/Day starts at/).fill("100 Home St, San Mateo, CA");
 await owner.getByLabel(/Day ends at/).fill("100 Home St, San Mateo, CA");
 await owner.getByRole("button", { name: "Save van and route" }).click();
 await owner.getByText("Saved.").first().waitFor();
-await owner.goto(`${BASE}/today?date=${DATE}`);
+await owner.goto(`${BASE}/today?date=${DATE}&view=map`);
 // The map view is Google's (the fake Maps JavaScript API), with the road path, not the dashed line.
 await owner.locator("[data-fake-google-map] .gmap-pin").first().waitFor();
 if ((await owner.locator(".leaflet-container").count()) !== 0) fail("the map should be Google's, not OpenStreetMap");
@@ -98,7 +98,7 @@ if ((await owner.locator('.gmap-line[data-dashed="0"]').count()) !== 1) fail("th
 if (!(await owner.locator(".gmap-pin").first().getAttribute("data-icon")).includes("#f97316")) fail("the first visit's pin should be highlighted");
 await owner.getByText("10min drive").first().waitFor();
 // The list view: every leg and the day's total.
-await owner.goto(`${BASE}/today?date=${DATE}&view=list`);
+await owner.goto(`${BASE}/today?date=${DATE}`);
 await owner.getByText("Driving", { exact: true }).waitFor();
 await owner.getByText("10min drive from the start").waitFor();
 await owner.getByText("20min drive back to the end of the day").waitFor();

@@ -86,6 +86,7 @@ step("client: referral source and two tags");
 
 // The pet: coat, spayed, behavior, codes.
 await page.locator(`a[href*="/pets/"]`).filter({ hasNotText: "Add pet" }).first().click();
+await page.getByRole("link", { name: "Edit pet", exact: true }).click();
 await page.waitForURL(/\/pets\/[0-9a-f-]+$/);
 await page.getByLabel("Coat").selectOption("Curly");
 await page.getByLabel("Spayed / neutered").selectOption("yes");
@@ -93,6 +94,7 @@ await page.getByText("Shy", { exact: true }).click();
 await page.getByRole("button", { name: "Save pet" }).click();
 await page.waitForURL((u) => u.pathname === new URL(clientUrl).pathname);
 await page.locator(`a[href*="/pets/"]`).filter({ hasNotText: "Add pet" }).first().click();
+await page.getByRole("link", { name: "Edit pet", exact: true }).click();
 await page.waitForURL(/\/pets\/[0-9a-f-]+$/);
 if ((await page.getByLabel("Coat").inputValue()) !== "Curly") fail("coat not saved");
 if ((await page.getByLabel("Spayed / neutered").inputValue()) !== "yes") fail("spayed not saved");

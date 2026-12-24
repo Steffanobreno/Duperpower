@@ -68,6 +68,7 @@ const savedBreed = async (petName) => {
 // 1. Edit a pet in the client profile.
 await page.goto(`${BASE}/clients/${maria.id}`);
 await page.getByRole("link", { name: /Biscuit/ }).first().tap();
+await page.getByRole("link", { name: "Edit pet", exact: true }).click();
 await page.waitForURL(/\/pets\/[0-9a-f-]+$/);
 await type("malt");
 const malt = await suggestions();
@@ -85,6 +86,7 @@ step("edit pet: \"malt\" lists the business's breeds first, picked one is saved"
 
 // Free text still saves (mixes and rare breeds).
 await page.getByRole("link", { name: /Biscuit/ }).first().tap();
+await page.getByRole("link", { name: "Edit pet", exact: true }).click();
 await page.waitForURL(/\/pets\/[0-9a-f-]+$/);
 if ((await breed().inputValue()) !== "Maltese x Yorkie") fail("the saved breed should show in the field");
 await breed().fill("Shelter mix, part terrier");

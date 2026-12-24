@@ -48,8 +48,8 @@ export async function submitIntakeAction(_: IntakeState, form: FormData): Promis
     let id: string;
     if (existing) {
       id = existing.id;
-      // Never overwrite what the owner has; only fill blanks.
-      await tx`update clients set email = coalesce(email, ${email}), address_line = coalesce(address_line, ${address}),
+      // Never overwrite what the owner has; only fill blanks. Someone who only asked for a visit is a client now.
+      await tx`update clients set provisional = false, email = coalesce(email, ${email}), address_line = coalesce(address_line, ${address}),
                  city = coalesce(city, ${city}), zip = coalesce(zip, ${zip}),
                  sms_consent_source = case when ${consent} and sms_opted_out_at is null and sms_consent_at is null then 'intake' else sms_consent_source end,
                  sms_consent_at = case when ${consent} and sms_opted_out_at is null then coalesce(sms_consent_at, now()) else sms_consent_at end

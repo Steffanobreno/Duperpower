@@ -64,8 +64,8 @@ try {
   // Tapping a pet on the visit opens the pet's profile.
   await page.goto(`${BASE}/appointments/${A}`);
   await page.getByRole("link", { name: /^Lola/ }).first().click();
-  await page.waitForURL(new RegExp(`/clients/${client}/pets/${lola}`));
-  step("tapping Lola on the visit opens her profile");
+  await page.waitForURL(new RegExp(`/clients/${client}/pets/${lola}/care`));
+  step("tapping Lola on the visit opens her care card");
 
   // Remove Lola from visit A.
   await page.goto(`${BASE}/appointments/${A}`);

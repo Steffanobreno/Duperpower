@@ -202,7 +202,7 @@ export async function cardNumbers(staff: StaffContext, from: string, to: string)
       select s.name from (${liveVisits(r)}) v join appointment_pets ap on ap.appointment_id = v.id
       join appointment_services s on s.appointment_pet_id = ap.id group by s.name order by sum(s.price_cents) desc limit 1`,
     sql<{ n: number }[]>`select count(*)::int as n from clients
-      where business_id = ${r.biz} and created_at >= ${r.start} and created_at < ${r.end} and source <> 'import'`,
+      where business_id = ${r.biz} and created_at >= ${r.start} and created_at < ${r.end} and source <> 'import' and not provisional`,
   ]);
   const profit = t.collected - t.expenses;
   return {

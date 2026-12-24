@@ -275,7 +275,7 @@ export default async function AppointmentPage({ params, searchParams }: PageProp
             <div key={p.appointment_pet_id} className="card divide-y divide-line">
               <div className="px-4 py-3">
                 {/* The pet's profile: name, notes, vaccines, "passed away". */}
-                <Link href={`/clients/${c.id}/pets/${p.pet_id}`} aria-label={t("{name}: pet profile", { name: p.name })} className="flex items-center gap-3">
+                <Link href={`/clients/${c.id}/pets/${p.pet_id}/care`} aria-label={t("{name}: pet profile", { name: p.name })} className="flex items-center gap-3">
                   <PetPhoto petId={p.pet_id} version={p.photo_version} name={p.name} />
                   <div className="min-w-0 flex-1">
                     <div className="text-lg font-bold">{p.name}</div>

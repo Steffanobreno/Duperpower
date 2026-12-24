@@ -163,8 +163,11 @@ export async function setStatusAction(appointmentId: string, status: string) {
   const staff = await requireStaff();
   const [appt] = await sql`select status from appointments where id = ${appointmentId} and business_id = ${staff.businessId}`;
   if (!appt || !NEXT_STATUS[appt.status]?.includes(status)) return;
+  let changed: boolean;
   try {
-    await sql`
+    // Only from the status it was read with: the same answer sent twice (a slow network, a second
+    // tab) changes it once and tells the client once.
+    changed = (await sql`
       update appointments set status = ${status},
         confirmed_at = case when ${status} = 'confirmed' then now() else confirmed_at end,
         cancelled_at = case when ${status} in ('cancelled', 'no_show') then now() else null end,
@@ -174,7 +177,8 @@ export async function setStatusAction(appointmentId: string, status: string) {
                              else checked_in_at end,
         checked_out_at = case when ${status} = 'completed' then coalesce(checked_out_at, now())
                               when ${status} = 'in_progress' then null else checked_out_at end
-      where id = ${appointmentId} and business_id = ${staff.businessId}`;
+      where id = ${appointmentId} and business_id = ${staff.businessId} and status = ${appt.status}
+      returning id`).length > 0;
   } catch (e) {
     // Re-opening a cancelled visit can collide with a booking made in its place.
     if (isExclusionViolation(e)) redirect(`/appointments/${appointmentId}?conflict=1`, RedirectType.replace);
@@ -182,13 +186,14 @@ export async function setStatusAction(appointmentId: string, status: string) {
   }
   // Tell the client when it affects them. An accepted online request gets the "booked"
   // message with the link to confirm; the reminder follows as for any visit.
-  if (status === "cancelled") await notifyAppointment(appointmentId, "cancelled");
-  if (status === "declined") await notifyAppointment(appointmentId, "request_declined");
-  if (appt.status === "requested" && status === "unconfirmed") await notifyAppointment(appointmentId, "booked");
+  if (changed && status === "cancelled") await notifyAppointment(appointmentId, "cancelled");
+  if (changed && status === "declined") await notifyAppointment(appointmentId, "request_declined");
+  if (changed && appt.status === "requested" && status === "unconfirmed") await notifyAppointment(appointmentId, "booked");
   revalidatePath(`/appointments/${appointmentId}`);
   revalidatePath("/today");
   revalidatePath("/calendar");
   revalidatePath("/requests");
+  revalidatePath("/clients");
   if (status === "completed") {
     await openInvoice(staff, appointmentId);
     redirect(`/appointments/${appointmentId}/checkout`);

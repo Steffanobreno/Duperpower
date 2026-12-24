@@ -1,8 +1,8 @@
 // Today as a map with the visits as cards, end to end. Run after slice.mjs (Maria's visit at
 // 10:00), with DATABASE_URL. Books two more visits that day (placed where geocoding would, since the
-// test server has no Google key) → map view by default, week strip,
+// test server has no Google key) → the map view, week strip,
 // three cards; swiping the cards changes the highlighted pin; Contact shows Call and Text; the
-// card's next step moves the visit along; the List view still has the list.
+// card's next step moves the visit along; the Stops view still has the list.
 // Usage: node tests/e2e/today-map.mjs [baseUrl] [screenshotDir]
 import { bookedVisit } from "./_visit.mjs";
 import { chromium } from "playwright";
@@ -49,7 +49,7 @@ for (const [i, a] of day.entries()) {
   const [lat, lng] = spots[i % spots.length];
   await db`update appointments set lat = ${lat}, lng = ${lng} where id = ${a.id} and lat is null`;
 }
-await page.goto(`${BASE}/today?date=${date}`);
+await page.goto(`${BASE}/today?date=${date}&view=map`);
 await page.getByRole("img", { name: "Map of the day's visits" }).waitFor();
 const cards = page.getByRole("list", { name: "Visits" }).getByRole("listitem");
 if ((await cards.count()) !== 3) fail(`3 cards expected, got ${await cards.count()}`);
@@ -80,7 +80,7 @@ await db`insert into appointments (business_id, client_id, staff_id, start_at, e
          values (${first.business_id}, ${first.client_id}, ${first.staff_id},
                  (${date}::date + '18:00'::time) at time zone 'America/Los_Angeles',
                  (${date}::date + '19:00'::time) at time zone 'America/Los_Angeles', 'cancelled', now())`;
-await page.goto(`${BASE}/today?date=${date}`);
+await page.goto(`${BASE}/today?date=${date}&view=map`);
 await page.getByRole("img", { name: "Map of the day's visits" }).waitFor();
 const dropped = page.getByRole("heading", { name: "Cancelled or no-show" });
 await dropped.waitFor();
@@ -132,12 +132,12 @@ await page.waitForURL((u) => !u.search.includes("cal=1"));
 step(`▾ opens the whole month (${monthCells} days) with a smaller map; ▴ goes back to the week`);
 
 // Map ↔ Agenda.
-await page.getByRole("link", { name: "Agenda", exact: true }).click();
+await page.getByRole("link", { name: "Open day in Calendar", exact: true }).click();
 await page.waitForURL(/\/calendar\?view=day/);
 await page.getByRole("link", { name: "Map", exact: true }).click();
 await page.waitForURL(/\/today\?date=/);
 await page.getByRole("img", { name: "Map of the day's visits" }).waitFor();
-step("Agenda opens the day's schedule; Map comes back");
+step("“Open day in Calendar” opens the day's schedule; Map comes back");
 
 // The client's receipt page opened from the app has a way back.
 const [{ token }] = await db`select public_token as token from invoices where status = 'closed' limit 1`;
@@ -146,12 +146,12 @@ await page.getByRole("link", { name: "← Back to the app" }).click();
 await page.waitForURL(/\/receipts\//);
 step("the client's receipt page has “Back to the app” for the team");
 
-// The list view is still there.
-await page.goto(`${BASE}/today?date=${date}`);
-await page.getByRole("link", { name: "List", exact: true }).click();
-await page.waitForURL(/view=list/);
+// The stops are one tap away.
+await page.goto(`${BASE}/today?date=${date}&view=map`);
+await page.getByRole("link", { name: "Stops", exact: true }).click();
+await page.waitForURL((u) => !u.search.includes("view=map"));
 await page.getByRole("link", { name: /Directions/ }).first().waitFor();
-step("the List view still shows the day as a list");
+step("the Stops view still shows the day as a list");
 
 await db.end();
 await browser.close();

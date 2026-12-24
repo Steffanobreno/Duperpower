@@ -116,6 +116,7 @@ step("edit client → the client; back and ← go to the list");
 await page.getByRole("link", { name: /Lopez/ }).first().click();
 await at(`/clients/${maria}`, "client again");
 await page.getByRole("link", { name: /Biscuit/ }).first().click();
+await page.getByRole("link", { name: "Edit pet", exact: true }).click();
 await page.waitForURL(/\/pets\/[0-9a-f-]+$/);
 await page.getByRole("button", { name: "Save pet" }).click();
 await at(`/clients/${maria}`, "edit pet: result");

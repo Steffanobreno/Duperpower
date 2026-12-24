@@ -40,6 +40,8 @@ export async function BookScreen({ slug, query }: { slug: string | null; query: 
             agreementVersion={agreement?.version ?? null}
             slug={slug}
             groomers={b.groomers}
+            arrival={{ before: b.arrival_before_min, after: b.arrival_after_min }}
+            cancellationHours={b.cancellation_hours}
             breeds={breeds}
             preferredDate={isYmd(preferredDate) ? preferredDate : null}
             initialPhone={typeof resumePhone !== "string" ? "" : b.country === "US" ? resumePhone.replace(/\D/g, "").slice(-10) : resumePhone.replace(/[^\d+]/g, "").slice(0, 16)}

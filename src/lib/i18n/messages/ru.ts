@@ -14,8 +14,6 @@ export const ru: Messages = {
   Back: "Назад",
   "The Woofers Dog Spa grooming van": "Груминг-фургон Woofers Dog Spa",
   "Welcome!": "Добро пожаловать!",
-  "Mobile grooming at your door, anywhere in the Bay Area. Book in a minute: we'll bring the spa to you.": "Выездной груминг у вашей двери в любой точке Bay Area. Запишитесь за минуту: мы привезём спа к вам.",
-  "Mobile grooming at your door. Book in a minute: we'll bring the spa to you.": "Выездной груминг у вашей двери. Запишитесь за минуту: мы привезём спа к вам.",
   "Start with your phone number": "Начните с номера телефона",
   "Mobile phone": "Мобильный телефон",
   "Been here before? We'll find your pets and address, so you don't type them again.":
@@ -146,8 +144,6 @@ export const ru: Messages = {
   "Read and sign": "Прочитать и подписать",
   "Sending…": "Отправка…",
   "Submit booking request": "Отправить заявку на запись",
-  "This is a request: we'll text you to confirm. The final price can change for matting or behavior.":
-    "Это заявка: мы подтвердим по SMS. Итоговая цена может измениться из-за колтунов или поведения.",
   "I have read and agree to the service agreement.": "Я прочитал(а) договор и согласен(на) с ним.",
   "Your full name": "Ваше полное имя",
   "Type your full name to sign": "Введите полное имя, чтобы подписать",
@@ -161,11 +157,8 @@ export const ru: Messages = {
   "You're booked.": "Ура! Вы записаны.",
   Booked: "Записано",
   "See you then!": "До встречи!",
-  "We'll text you a reminder before the visit. Questions? Text us at {phone}.": "Мы пришлём напоминание перед визитом. Вопросы? Пишите на {phone}.",
   "Request sent": "Заявка отправлена",
   "Waiting for confirmation": "Ожидает подтверждения",
-  "We'll text you as soon as it's confirmed. Questions? Text us at {phone}.":
-    "Мы напишем, как только подтвердим. Вопросы? Пишите на {phone}.",
   "Book another appointment": "Записаться ещё раз",
 
   "Choose between 1 and 4 pets.": "Выберите от 1 до 4 питомцев.",
@@ -183,7 +176,7 @@ export const ru: Messages = {
   "Please read the service agreement, tick the box and type your full name.":
     "Прочитайте договор, поставьте галочку и введите полное имя.",
   "Please refresh the page and pick your pets again.": "Обновите страницу и снова выберите питомцев.",
-  "Sorry, that time was just taken. Please pick another one.": "Извините, это время только что заняли. Выберите другое.",
+  "Sorry, that time is no longer available. Please pick another one.": "К сожалению, это время больше недоступно. Выберите другое.",
   "Too many tries. Please wait a few minutes or text us.": "Слишком много попыток. Подождите несколько минут или напишите нам.",
   "You already sent a few requests today. We'll be in touch soon!": "Вы уже отправили несколько заявок сегодня. Скоро свяжемся с вами!",
   "Pick {name}'s size.": "Выберите размер {name}.",
@@ -325,4 +318,21 @@ export const ru: Messages = {
   "Most {breeds} are Large or X-Large.": "Большинство {breeds} — Большой или Очень большой.",
   "Smaller (mini or toy)": "Меньше (мини или той)",
   "We check the size at the visit and adjust the price if it's different.": "Мы проверяем размер на визите и меняем цену, если он другой.",
+
+  "Mobile grooming at your door. We'll bring the spa to you.": "Мобильный груминг у вашей двери. Мы привезём спа к вам.",
+  "{service} from {price}": "{service} от {price}",
+  "No payment to request a visit.": "Заявка на визит не требует оплаты.",
+  "See prices by size": "Цены по размеру",
+  "New here? Check if we serve your area.": "Впервые у нас? Проверьте, приезжаем ли мы в ваш район.",
+  Check: "Проверить",
+  "Good news: we serve {zip}.": "Хорошая новость: мы приезжаем в {zip}.",
+  "Step {n} of {total}": "Шаг {n} из {total}",
+  "This is a request: we'll confirm it with you.": "Это заявка: мы подтвердим её вам.",
+  "We'll ask you to sign our service agreement before you submit.": "Перед отправкой мы попросим вас подписать договор об услугах.",
+  "Cancel at least {n} hours before your visit at no charge.": "Бесплатная отмена не позднее чем за {n} ч до визита.",
+  "Expected arrival": "Ожидаемое прибытие",
+  "Estimated grooming time": "Примерная длительность груминга",
+  "The final price can change for matting or behavior.": "Итоговая цена может измениться из-за колтунов или поведения.",
+  "We'll let you know as soon as it's confirmed. Questions? Text us at {phone}.": "Мы сообщим вам, как только визит подтвердят. Вопросы? Пишите на {phone}.",
+  "We'll remind you before the visit. Questions? Text us at {phone}.": "Мы напомним вам перед визитом. Вопросы? Пишите на {phone}.",
 };

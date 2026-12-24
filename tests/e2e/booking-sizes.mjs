@@ -51,6 +51,12 @@ for (const name of ["Mini Goldendoodle", "Maltese"]) {
   const order = await sizeOrder();
   if (order.join(",") !== "Small,Medium,Large,X-Large") fail(`${name}: the four sizes as usual: ${order}`);
 }
+for (const [size, dog] of [["Small", "Chihuahua"], ["Medium", "Beagle"], ["Large", "Border Collie"], ["X-Large", "German Shepherd"]]) {
+  const option = page.getByRole("radio", { name: new RegExp(`^${size} .*${dog}`) });
+  if (!(await option.count()) || !(await option.innerText()).includes(dog)) fail(`${size} should give examples like ${dog}`);
+}
+console.log("✓ each size names example breeds, read out loud too");
+if (SHOTS) await page.screenshot({ path: `${SHOTS}/B02-size-examples.png`, fullPage: true });
 console.log("✓ Mini Goldendoodle and Maltese: the four sizes as usual");
 
 await browser.close();

@@ -110,7 +110,7 @@ if (farDays.includes(day)) fail(`Santa Cruz was offered ${day}, which already ha
 step("a stop 40 miles away is not offered that day");
 
 await page.goto(`${BASE}/today`);
-await page.getByRole("link", { name: /booking request/ }).click();
+await page.getByRole("link", { name: /Booking requests · 1 waiting/ }).click();
 await page.getByText("Ana Silva").waitFor();
 await shot("S08-requests");
 await page.getByRole("link", { name: "Accept" }).click();

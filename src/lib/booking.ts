@@ -36,6 +36,10 @@ export type PublicBusiness = {
   website_url: string | null;
   email: string | null;
   max_drive_minutes: number;
+  cancellation_hours: number;
+  /** The arrival window around the start time, in minutes. */
+  arrival_before_min: number;
+  arrival_after_min: number;
   booking_days_ahead: number;
   min_notice_hours: number;
   slot_minutes: number;
@@ -56,7 +60,7 @@ export async function getPublicBusiness(slug?: string | null) {
   const key = typeof slug === "string" && /^[a-z0-9-]{2,60}$/.test(slug) ? slug : null;
   const [b] = await sql<PublicBusiness[]>`
     select b.id, b.name, b.phone, b.timezone, b.country, b.currency, b.size_by, b.length_unit, b.weight_unit, b.website_url, b.email,
-           b.max_drive_minutes, b.booking_days_ahead, b.min_notice_hours, b.slot_minutes,
+           b.max_drive_minutes, b.cancellation_hours, b.arrival_before_min, b.arrival_after_min, b.booking_days_ahead, b.min_notice_hours, b.slot_minutes,
            b.start_zip, b.service_radius_miles::float8 as service_radius_miles,
            -- A business whose trial ended unpaid (with billing on) has its booking page paused.
            b.online_booking_enabled and (${!billingOn()} or b.plan_status in ('active', 'free', 'past_due')

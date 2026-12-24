@@ -80,6 +80,7 @@ await page.getByRole("button", { name: "Save pet" }).click();
 await page.waitForURL(/\/clients\/[0-9a-f-]+(\?saved=1)?$/);
 await page.getByText(/\(21\) 99876-5432/).first().waitFor();
 await page.getByRole("link", { name: /Bolinha/ }).first().click();
+await page.getByRole("link", { name: "Edit pet", exact: true }).click();
 await page.getByLabel("Weight (kg)").waitFor();
 if ((await page.getByLabel("Weight (kg)").inputValue()) !== "8.5") fail(`8,5 kg should read back as 8.5, got ${await page.getByLabel("Weight (kg)").inputValue()}`);
 await shot("W02-pet-metric");

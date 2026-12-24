@@ -1,7 +1,7 @@
 import { getOwnerI18n } from "@/lib/i18n/server";
 
 // Today's own shape while it loads (from a tab, or another day): the bar, the day, the week and
-// the map, so the screen comes in where the eye already is instead of after a generic one.
+// the stops, so the screen comes in where the eye already is instead of after a generic one.
 export default async function Loading() {
   const { t } = await getOwnerI18n();
   return (
@@ -19,7 +19,8 @@ export default async function Loading() {
           ))}
         </div>
         <div className="h-4 w-40 rounded bg-line" />
-        <div className="-mx-4 h-[calc(100dvh-18rem)] min-h-64 bg-line/60" />
+        <div className="h-56 rounded-2xl bg-line/60" />
+        <div className="h-40 rounded-2xl bg-line/60" />
       </div>
     </div>
   );

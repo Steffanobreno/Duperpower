@@ -53,7 +53,7 @@ export function audience(businessId: string, f: Filters) {
         greatest((select max(a.start_at) from appointments a where a.client_id = c.id and a.status = 'completed'),
                  c.imported_last_service_at) as last_visit
       from clients c
-      where c.business_id = ${businessId} and c.archived_at is null and c.email_unsubscribed_at is null
+      where c.business_id = ${businessId} and c.archived_at is null and not c.provisional and c.email_unsubscribed_at is null
         and c.email ~ '^\\S+@\\S+\\.\\S+$'
         ${f.upcoming === "none" ? sql`and not exists (select 1 from appointments a where a.client_id = c.id and a.start_at > now() and a.status = any(${live}))` : sql``}
         ${f.upcoming === "has" ? sql`and exists (select 1 from appointments a where a.client_id = c.id and a.start_at > now() and a.status = any(${live}))` : sql``}
@@ -75,7 +75,7 @@ export function audience(businessId: string, f: Filters) {
 export async function clientCities(businessId: string) {
   const rows = await sql<{ city: string; n: number }[]>`
     select initcap(trim(city)) as city, count(*)::int as n from clients
-    where business_id = ${businessId} and archived_at is null and coalesce(trim(city), '') <> ''
+    where business_id = ${businessId} and archived_at is null and not provisional and coalesce(trim(city), '') <> ''
     group by 1 order by 2 desc, 1 limit 40`;
   return rows;
 }

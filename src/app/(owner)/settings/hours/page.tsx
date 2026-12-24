@@ -22,6 +22,9 @@ export default async function HoursPage() {
       <PageHeader title={t("Working hours")} back="/settings" />
       <Page>
         <Card>
+          <p className="mb-3 text-sm text-muted">
+            {t("These are also the hours customers can request on your booking page: the whole visit has to fit before closing. Changing them does not move existing appointments.")}
+          </p>
           <HoursForm action={saveHoursAction} hours={rows} />
         </Card>
       </Page>

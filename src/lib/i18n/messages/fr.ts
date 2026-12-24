@@ -14,8 +14,6 @@ export const fr: Messages = {
   Back: "Retour",
   "The Woofers Dog Spa grooming van": "Le camion de toilettage Woofers Dog Spa",
   "Welcome!": "Bienvenue !",
-  "Mobile grooming at your door, anywhere in the Bay Area. Book in a minute: we'll bring the spa to you.": "Toilettage mobile à votre porte, partout dans la Bay Area. Réservez en une minute : nous venons avec le spa.",
-  "Mobile grooming at your door. Book in a minute: we'll bring the spa to you.": "Toilettage mobile à votre porte. Réservez en une minute : nous venons avec le spa.",
   "Start with your phone number": "Commencez par votre numéro de téléphone",
   "Mobile phone": "Téléphone portable",
   "Been here before? We'll find your pets and address, so you don't type them again.":
@@ -146,8 +144,6 @@ export const fr: Messages = {
   "Read and sign": "Lire et signer",
   "Sending…": "Envoi…",
   "Submit booking request": "Envoyer la demande de réservation",
-  "This is a request: we'll text you to confirm. The final price can change for matting or behavior.":
-    "Ceci est une demande : nous vous écrirons pour confirmer. Le prix final peut changer selon les nœuds ou le comportement.",
   "I have read and agree to the service agreement.": "J'ai lu et j'accepte le contrat de service.",
   "Your full name": "Votre nom complet",
   "Type your full name to sign": "Saisissez votre nom complet pour signer",
@@ -161,11 +157,8 @@ export const fr: Messages = {
   "You're booked.": "Super ! Votre rendez-vous est réservé.",
   Booked: "Réservé",
   "See you then!": "À bientôt !",
-  "We'll text you a reminder before the visit. Questions? Text us at {phone}.": "Nous vous enverrons un rappel avant la visite. Des questions ? Écrivez-nous au {phone}.",
   "Request sent": "Demande envoyée",
   "Waiting for confirmation": "En attente de confirmation",
-  "We'll text you as soon as it's confirmed. Questions? Text us at {phone}.":
-    "Nous vous écrirons dès que c'est confirmé. Des questions ? Écrivez-nous au {phone}.",
   "Book another appointment": "Réserver un autre rendez-vous",
 
   "Choose between 1 and 4 pets.": "Choisissez entre 1 et 4 animaux.",
@@ -183,7 +176,7 @@ export const fr: Messages = {
   "Please read the service agreement, tick the box and type your full name.":
     "Lisez le contrat de service, cochez la case et saisissez votre nom complet.",
   "Please refresh the page and pick your pets again.": "Actualisez la page et choisissez à nouveau vos animaux.",
-  "Sorry, that time was just taken. Please pick another one.": "Désolé, ce créneau vient d'être pris. Choisissez-en un autre.",
+  "Sorry, that time is no longer available. Please pick another one.": "Désolé, ce créneau n'est plus disponible. Choisissez-en un autre.",
   "Too many tries. Please wait a few minutes or text us.": "Trop de tentatives. Attendez quelques minutes ou écrivez-nous.",
   "You already sent a few requests today. We'll be in touch soon!": "Vous avez déjà envoyé plusieurs demandes aujourd'hui. Nous vous contacterons bientôt !",
   "Pick {name}'s size.": "Choisissez la taille de {name}.",
@@ -325,4 +318,21 @@ export const fr: Messages = {
   "Most {breeds} are Large or X-Large.": "La plupart des {breeds} sont Grand ou Très grand.",
   "Smaller (mini or toy)": "Plus petit (mini ou toy)",
   "We check the size at the visit and adjust the price if it's different.": "Nous vérifions la taille lors de la visite et ajustons le prix si elle est différente.",
+
+  "Mobile grooming at your door. We'll bring the spa to you.": "Toilettage mobile à votre porte. Nous venons avec le spa.",
+  "{service} from {price}": "{service} à partir de {price}",
+  "No payment to request a visit.": "Aucun paiement pour demander une visite.",
+  "See prices by size": "Voir les prix par taille",
+  "New here? Check if we serve your area.": "Première visite ? Vérifiez si nous desservons votre secteur.",
+  Check: "Vérifier",
+  "Good news: we serve {zip}.": "Bonne nouvelle : nous desservons {zip}.",
+  "Step {n} of {total}": "Étape {n} sur {total}",
+  "This is a request: we'll confirm it with you.": "Ceci est une demande : nous la confirmerons avec vous.",
+  "We'll ask you to sign our service agreement before you submit.": "Nous vous demanderons de signer notre contrat de service avant l'envoi.",
+  "Cancel at least {n} hours before your visit at no charge.": "Annulez sans frais jusqu'à {n} heures avant la visite.",
+  "Expected arrival": "Arrivée prévue",
+  "Estimated grooming time": "Durée estimée du toilettage",
+  "The final price can change for matting or behavior.": "Le prix final peut changer selon les nœuds ou le comportement.",
+  "We'll let you know as soon as it's confirmed. Questions? Text us at {phone}.": "Nous vous préviendrons dès que c'est confirmé. Des questions ? Écrivez-nous au {phone}.",
+  "We'll remind you before the visit. Questions? Text us at {phone}.": "Nous vous enverrons un rappel avant la visite. Des questions ? Écrivez-nous au {phone}.",
 };
