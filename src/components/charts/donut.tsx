@@ -46,7 +46,7 @@ export function Donut({ slices, center, href, active, format, label, legend = "l
           const a = ((starts[i] + len / 2) / c) * 2 * Math.PI;
           return (
             <span key={s.key} aria-hidden style={{ left: `${((110 + r * Math.sin(a)) / 220) * 100}%`, top: `${((110 - r * Math.cos(a)) / 220) * 100}%` }}
-              className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-md bg-white px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-ink shadow">
+              className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-md bg-surface px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-ink shadow">
               {pct(s.value)}%
             </span>
           );

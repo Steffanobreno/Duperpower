@@ -28,6 +28,7 @@ import { AlertBanner } from "@/components/alert-banner";
 import { waitlistOpenings } from "@/lib/data/waitlist";
 import { fillSummary } from "@/lib/data/fill-gap";
 import { todayKpis, type Kpi } from "@/lib/data/kpis";
+import { MonthMoney } from "@/components/month-money";
 import { KpiTiles } from "@/components/kpi-tiles";
 import { pendingCount } from "@/lib/data/pending";
 import { buttonClass } from "@/components/button-styles";
@@ -173,7 +174,12 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
   const kpis = staff.can.reports && date === today ? todayKpis(staff, today) : Promise.resolve(null);
   for (const p of [fill, kpis]) p.catch(() => null); // (a failure shows where they're drawn)
   const tiles = (className?: string) => (
-    <Suspense fallback={null}><Tiles kpis={kpis} t={t} today={today} className={className} /></Suspense>
+    <>
+      {staff.can.reports && date === today && (
+        <Suspense fallback={null}><div className={className}><MonthMoney staff={staff} today={today} t={t} /></div></Suspense>
+      )}
+      <Suspense fallback={null}><Tiles kpis={kpis} t={t} today={today} className={className} /></Suspense>
+    </>
   );
   // Today leads with the visit that's next: the first one not done (a request still waiting for an
   // answer isn't a stop to drive to). The map opens on it too; with every visit done, on the last

@@ -141,11 +141,12 @@ textarea {
    over the button's own text color). */
 .header-action .bg-brand {
   background-color: #fff;
-  color: var(--color-brand-strong);
+  /* Navy on white in both themes (the dark theme's brand is a light blue). */
+  color: #0b1f3a;
   font-weight: 700;
 }
 .header-action .bg-brand:is(:hover, :active) {
-  background-color: var(--color-brand-soft);
+  background-color: #e8eef7;
 }
 
 /* Numbered pins on the route map (Today). */
@@ -186,4 +187,70 @@ textarea {
   body:has(#qr-poster) * { visibility: hidden; }
   #qr-poster, #qr-poster * { visibility: visible; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   #qr-poster { position: absolute; inset: 0 auto auto 50%; transform: translateX(-50%); width: 4.5in; max-width: none; }
+}
+
+/* Dark theme for the owner app, when picked in Settings → Look ("auto" follows the phone): the
+   same token names with dark values, so every screen follows without dark classes of its own. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #0b1220;
+  --color-surface: #141d2f;
+  --color-ink: #eef2f8;
+  --color-muted: #9aa8bf;
+  --color-line: #26324a;
+  --color-brand: #8ec5ff;
+  --color-brand-strong: #b9dcff;
+  --color-brand-soft: #1b2942;
+  --color-on-brand: #0b1220;
+  /* Navy pills and the text on the gold card stay dark but stand out from the dark page. */
+  --color-navy: #23365c;
+  --color-success: #5ee08f;
+  --color-success-soft: #123322;
+  --color-danger: #ff8a7a;
+  --color-danger-soft: #3a1714;
+  --color-warn: #f5c062;
+  --color-warn-soft: #33270f;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.35);
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+@media (prefers-color-scheme: dark) {
+  [data-theme="auto"] {
+    color-scheme: dark;
+    --color-bg: #0b1220;
+    --color-surface: #141d2f;
+    --color-ink: #eef2f8;
+    --color-muted: #9aa8bf;
+    --color-line: #26324a;
+    --color-brand: #8ec5ff;
+    --color-brand-strong: #b9dcff;
+    --color-brand-soft: #1b2942;
+    --color-on-brand: #0b1220;
+    /* Navy pills and the text on the gold card stay dark but stand out from the dark page. */
+    --color-navy: #23365c;
+    --color-success: #5ee08f;
+    --color-success-soft: #123322;
+    --color-danger: #ff8a7a;
+    --color-danger-soft: #3a1714;
+    --color-warn: #f5c062;
+    --color-warn-soft: #33270f;
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.35);
+    background: var(--color-bg);
+    color: var(--color-ink);
+}
+}
+/* In the dark theme the brand, success and danger colors are light, so the text on them is dark;
+   and the picked tab, navy in the light theme, takes the brand color. */
+[data-theme="dark"] :is(.bg-brand, .bg-success, .bg-danger, .bg-sky).text-white,
+[data-theme="dark"] :is(.bg-brand, .bg-success, .bg-danger, .bg-sky) .text-white { color: #0b1220; }
+[data-theme="dark"] nav[aria-label="Main"] .text-navy { color: var(--color-brand); }
+@media (prefers-color-scheme: dark) {
+  [data-theme="auto"] :is(.bg-brand, .bg-success, .bg-danger, .bg-sky).text-white,
+  [data-theme="auto"] :is(.bg-brand, .bg-success, .bg-danger, .bg-sky) .text-white { color: #0b1220; }
+  [data-theme="auto"] nav[aria-label="Main"] .text-navy { color: var(--color-brand); }
+}
+/* The page behind the app (above and below the screens) goes dark with it. */
+body:has(.owner-app[data-theme="dark"]) { background: #0b1220; }
+@media (prefers-color-scheme: dark) {
+  body:has(.owner-app[data-theme="auto"]) { background: #0b1220; }
 }

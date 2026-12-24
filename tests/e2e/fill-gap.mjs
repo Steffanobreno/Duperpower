@@ -231,6 +231,7 @@ await page.goto(`${BASE}/today?date=${DAY}&view=map`);
 // Map mode with a stop: the chip sits over the map, and the visit cards stay above the tab bar.
 await page.getByRole("img", { name: "Map of the day's visits" }).waitFor();
 if (!(await page.locator('[aria-label="Visits"]').count())) fail("the day's visit cards should show in map mode");
+await page.waitForFunction(() => document.querySelector('nav[aria-label="Main"]').getBoundingClientRect().top >= document.querySelector('[aria-label="Visits"]').getBoundingClientRect().bottom, null, { timeout: 5000 }).catch(() => {});
 const mapGap = await page.evaluate(() =>
   document.querySelector('nav[aria-label="Main"]').getBoundingClientRect().top - document.querySelector('[aria-label="Visits"]').getBoundingClientRect().bottom);
 if (mapGap < 0) fail(`the cards are ${-mapGap}px under the tab bar`);

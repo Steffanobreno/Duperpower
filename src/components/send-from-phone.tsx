@@ -23,7 +23,7 @@ export function SendFromPhone({ phone, text, smsAllowed = true, className = "", 
         </a>
       )}
       <a href={whatsappHref(phone, text)} target="_blank" rel="noreferrer"
-        className={`rounded-full border-2 border-[#13703a] py-2.5 text-center text-[#13703a] ${className}`.trim()}>
+        className={`rounded-full border-2 border-success py-2.5 text-center text-success ${className}`.trim()}>
         {t("WhatsApp")}
       </a>
     </>

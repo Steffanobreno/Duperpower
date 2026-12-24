@@ -34,6 +34,7 @@ const GROUPS: SettingsGroup[] = [
   {
     title: msg("Calendar"),
     links: [
+      { href: "/settings/look", title: msg("Look"), text: msg("Light, dark or automatic") },
       { href: "/settings/calendar-view", title: msg("Calendar look"), text: msg("What each visit shows, hours shown and colors") },
       { href: "/settings/calendar", title: msg("Google Calendar"), text: msg("See every visit in your Google Calendar") },
     ],
@@ -74,6 +75,7 @@ const MINE: SettingsGroup[] = [
     links: [
       { href: "/settings/account", title: msg("Account"), text: msg("Your name, login email, password and devices") },
       { href: "/settings/notifications", title: msg("Notifications"), text: msg("Pop-ups on your phone for new bookings, cancellations and reschedules") },
+      { href: "/settings/look", title: msg("Look"), text: msg("Light, dark or automatic") },
       { href: "/help", title: msg("Help and tutorials"), text: msg("Step-by-step guides, the assistant, and a person when you need one") },
     ],
   },

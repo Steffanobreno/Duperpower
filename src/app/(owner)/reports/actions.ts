@@ -13,3 +13,4 @@ export async function setGoalAction(month: string, form: FormData) {
   await saveGoal(staff, month, cents);
   revalidatePath("/reports");
 }
+
