@@ -2151,4 +2151,6 @@ export const fr: string[] = ["Réservation abandonnée",
 "Automatique",
 "Suit votre téléphone : clair le jour, sombre quand le téléphone est en mode sombre",
 "Enregistré sur ce téléphone. Chaque membre de l'équipe choisit le sien.",
-"Clair, sombre ou automatique"];
+"Clair, sombre ou automatique",
+"Points clés",
+"Touchez un mois pour l'ouvrir"];

@@ -99,9 +99,9 @@ try {
   if (!/Collected \$340\.00/.test(hero)) fail(`hero should show $340 collected: ${hero.slice(0, 160)}`);
   if (cents(await card("Services")) !== 32000) fail(`Services card should be $320: ${await card("Services")}`);
   step("home: collected $340 (with the $20 tip), services $320");
-  // The charts on the home: a trend line in the hero, one bar per day that add up to what came in,
+  // The charts on the home: the evolution line in the hero, one point per day that add up to what came in,
   // the money-mix donut whose slices add up too, and the last payments.
-  await page.locator('section[aria-label="Collected"] svg[aria-label="Trend"]').waitFor();
+  await page.locator('section[aria-label="Collected"] figure[aria-label="By day"]').waitFor();
   const dayBars = await page.locator('figure[aria-label="By day"] [aria-label*=": $"]').evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
   if (dayBars.length !== 7) fail(`a week should have 7 day bars: ${dayBars.length}`);
   if (dayBars.reduce((n, l) => n + cents(l.split(": ")[1]), 0) !== 34000) fail(`the day bars should add up to $340: ${dayBars.join(" | ")}`);

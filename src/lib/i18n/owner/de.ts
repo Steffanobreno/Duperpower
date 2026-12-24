@@ -2151,4 +2151,6 @@ export const de: string[] = ["Abgebrochene Buchung",
 "Automatisch",
 "Folgt deinem Handy: hell am Tag, dunkel im Dunkelmodus",
 "Auf diesem Handy gespeichert. Jede Person im Team wählt selbst.",
-"Hell, dunkel oder automatisch"];
+"Hell, dunkel oder automatisch",
+"Highlights",
+"Tippe auf einen Monat, um ihn zu öffnen"];

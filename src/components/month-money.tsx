@@ -24,8 +24,9 @@ export async function MonthMoney({ staff, today, t }: { staff: StaffContext; tod
   const todayIn = now.days.at(-1)?.value ?? 0;
   const climb = now.days.reduce<number[]>((out, d) => [...out, (out.at(-1) ?? 0) + d.value], []);
   return (
-      <Link href={`/reports?from=${current.from}&to=${current.to}`} aria-label={`${t("This month")}: ${money(total)}`}
-        className="card block space-y-1 p-4">
+      <Link data-theme="dark" href={`/reports?from=${current.from}&to=${current.to}`} aria-label={`${t("This month")}: ${money(total)}`}
+        className="relative block space-y-1 overflow-hidden rounded-3xl bg-gradient-to-br from-[#1a2a4a] via-[#121c31] to-[#0b1220] p-4 text-ink shadow-lg">
+        <span aria-hidden className="pointer-events-none absolute -right-12 -top-12 size-36 rounded-full bg-gold/20 blur-3xl" />
         <span className="flex items-center justify-between gap-2 text-sm font-semibold text-muted">
           {t("This month")}
           <span className="flex items-center gap-2"><Delta now={total} before={prev} /><span aria-hidden>›</span></span>

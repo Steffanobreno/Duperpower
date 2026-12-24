@@ -2151,4 +2151,6 @@ export const vi: string[] = ["Lịch đặt bị bỏ dở",
 "Tự động",
 "Theo điện thoại: sáng ban ngày, tối khi điện thoại ở chế độ tối",
 "Lưu trên điện thoại này. Mỗi người trong nhóm tự chọn.",
-"Sáng, tối hoặc tự động"];
+"Sáng, tối hoặc tự động",
+"Điểm nổi bật",
+"Chạm vào một tháng để mở"];

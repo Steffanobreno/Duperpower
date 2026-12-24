@@ -2151,4 +2151,6 @@ export const id: string[] = ["Pemesanan yang ditinggalkan",
 "Otomatis",
 "Mengikuti ponsel: terang di siang hari, gelap saat ponsel dalam mode gelap",
 "Disimpan di ponsel ini. Setiap orang di tim memilih sendiri.",
-"Terang, gelap, atau otomatis"];
+"Terang, gelap, atau otomatis",
+"Sorotan",
+"Ketuk bulan untuk membukanya"];

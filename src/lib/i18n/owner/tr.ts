@@ -2151,4 +2151,6 @@ export const tr: string[] = ["Yarım kalan randevu",
 "Otomatik",
 "Telefonunuzu izler: gündüz açık, telefon koyu moddayken koyu",
 "Bu telefonda kaydedilir. Ekipteki herkes kendisi seçer.",
-"Açık, koyu veya otomatik"];
+"Açık, koyu veya otomatik",
+"Öne çıkanlar",
+"Açmak için bir aya dokunun"];
